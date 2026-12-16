@@ -1,0 +1,13 @@
+# Copy to infra/terraform.tfvars (do not commit personal emails if private)
+# or pass via TF_VAR_* in GitHub Actions.
+
+project_name             = "packme"
+environment              = "dev"
+aws_region               = "il-central-1"
+github_repo              = "migor1/packme_website"
+instance_type            = "t4g.small"
+pgdata_volume_size_gb    = 20
+backup_retention_days    = 30
+tailscale_hostname       = "packme-dev"
+monthly_budget_limit_usd = "15"
+budget_alert_email       = ""

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEPLOY_DIR="/opt/packme/deploy"
+ENV_FILE="/opt/packme/.env"
+
+if [[ ! -f "${ENV_FILE}" ]]; then
+  echo "ERROR: ${ENV_FILE} not found" >&2
+  exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+source "${ENV_FILE}"
+set +a
+
+if [[ -z "${BACKUP_S3_BUCKET:-}" ]]; then
+  echo "ERROR: BACKUP_S3_BUCKET is not set in ${ENV_FILE}" >&2
+  exit 1
+fi
+
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+TMP_DUMP="/tmp/packme-${TIMESTAMP}.dump"
+S3_URI="s3://${BACKUP_S3_BUCKET}/pg-backups/packme-${TIMESTAMP}.dump"
+
+trap 'rm -f "${TMP_DUMP}"' EXIT
+
+echo "[$(date -u +%FT%TZ)] Starting PostgreSQL backup..."
+docker compose --env-file "${ENV_FILE}" -f "${DEPLOY_DIR}/docker-compose.yml" exec -T db \
+  pg_dump -U "${POSTGRES_USER:-packme}" -d "${POSTGRES_DB:-packme}" -Fc > "${TMP_DUMP}"
+
+if [[ ! -s "${TMP_DUMP}" ]]; then
+  echo "ERROR: Dump file is empty" >&2
+  exit 1
+fi
+
+aws s3 cp "${TMP_DUMP}" "${S3_URI}" \
+  --region "${AWS_DEFAULT_REGION:-il-central-1}" \
+  --sse AES256 \
+  --only-show-errors
+
+echo "[$(date -u +%FT%TZ)] Backup uploaded successfully to ${S3_URI}"

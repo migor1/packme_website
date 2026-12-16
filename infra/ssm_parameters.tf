@@ -1,0 +1,97 @@
+# ==============================================================================
+# AWS SSM Parameter Store (SecureString) — Runtime Secrets
+# - POSTGRES_PASSWORD and JWT_SECRET are auto-generated with high entropy.
+# - ADMIN_EMAIL, ADMIN_PASSWORD, and TS_AUTHKEY start as placeholders and should
+#   be updated out-of-band via AWS CLI / Console (Terraform ignores value edits).
+# ==============================================================================
+
+locals {
+  ssm_prefix = "/${var.project_name}/${var.environment}"
+}
+
+resource "random_password" "postgres_password" {
+  length  = 32
+  special = false
+}
+
+resource "random_password" "jwt_secret" {
+  length  = 48
+  special = false
+}
+
+resource "aws_ssm_parameter" "postgres_password" {
+  name        = "${local.ssm_prefix}/POSTGRES_PASSWORD"
+  description = "PostgreSQL 17 database password for PackMe"
+  type        = "SecureString"
+  value       = random_password.postgres_password.result
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "jwt_secret" {
+  name        = "${local.ssm_prefix}/JWT_SECRET"
+  description = "HMAC signing secret for PackMe JWT session cookies"
+  type        = "SecureString"
+  value       = random_password.jwt_secret.result
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "admin_email" {
+  name        = "${local.ssm_prefix}/ADMIN_EMAIL"
+  description = "Initial admin account email (update via AWS CLI/Console before first deploy)"
+  type        = "SecureString"
+  value       = "admin@packme.local"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "admin_password" {
+  name        = "${local.ssm_prefix}/ADMIN_PASSWORD"
+  description = "Initial admin account password (update via AWS CLI/Console before first deploy)"
+  type        = "SecureString"
+  value       = "ChangeMeImmediately123!"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "ts_authkey" {
+  name        = "${local.ssm_prefix}/TS_AUTHKEY"
+  description = "Tailscale reusable auth key for private tailnet access (update via AWS CLI/Console)"
+  type        = "SecureString"
+  value       = "PLACEHOLDER_REPLACE_ME"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "cookie_secure" {
+  name        = "${local.ssm_prefix}/COOKIE_SECURE"
+  description = "Set true when using Tailscale/HTTPS; set false if testing strictly over HTTP SSM port-forward"
+  type        = "String"
+  value       = var.environment == "prod" ? "true" : "false"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "allow_public_signup" {
+  name        = "${local.ssm_prefix}/ALLOW_PUBLIC_SIGNUP"
+  description = "Toggle self-registration ('false' in private mode, 'true' when opening publicly)"
+  type        = "String"
+  value       = var.allow_public_signup
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}

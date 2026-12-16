@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="packme-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="55%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Background -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#packme-bg)" />
+
+  <!-- Suitcase Handle -->
+  <path
+    d="M196 146 V126 C196 109.431 209.431 96 226 96 H286 C302.569 96 316 109.431 316 126 V146"
+    stroke="#ffffff"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Suitcase Body -->
+  <rect x="116" y="142" width="280" height="258" rx="44" fill="#ffffff" />
+
+  <!-- Row 1: Checkmark + Top Checklist Line -->
+  <path
+    d="M162 214 L182 234 L218 196"
+    stroke="#0d9488"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="246" y="206" width="104" height="22" rx="11" fill="#0d9488" />
+
+  <!-- Row 2: Full Checklist Line -->
+  <rect x="162" y="268" width="188" height="22" rx="11" fill="#0d9488" />
+
+  <!-- Row 3: Bottom Checklist Line -->
+  <rect x="162" y="328" width="188" height="22" rx="11" fill="#14b8a6" />
+</svg>

@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee /var/log/packme-bootstrap.log | logger -t packme-bootstrap -s 2>/dev/console) 2>&1
+
+AWS_REGION="${aws_region}"
+SSM_PREFIX="${ssm_prefix}"
+BACKUP_S3_BUCKET="${backup_s3_bucket}"
+TS_HOSTNAME="${tailscale_hostname}"
+EBS_BY_ID="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${ebs_vol_id_no_dash}"
+MOUNT_POINT="/mnt/pgdata"
+
+echo "[bootstrap] Installing prerequisites (Docker, AWS CLI v2, jq, unzip)..."
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y ca-certificates curl gnupg jq unzip
+
+# Install Docker Engine + Compose Plugin
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  > /etc/apt/sources.list.d/docker.list
+apt-get update -y
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+systemctl enable --now docker
+
+# Install AWS CLI v2 (ARM64)
+if ! command -v aws >/dev/null 2>&1; then
+  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o /tmp/awscliv2.zip
+  unzip -q /tmp/awscliv2.zip -d /tmp
+  /tmp/aws/install
+  rm -rf /tmp/aws /tmp/awscliv2.zip
+fi
+
+# Wait for dedicated EBS gp3 PostgreSQL data volume to attach
+echo "[bootstrap] Waiting for EBS volume $${EBS_BY_ID}..."
+DEVICE=""
+for i in $(seq 1 60); do
+  if [[ -e "$${EBS_BY_ID}" ]]; then
+    DEVICE="$(readlink -f "$${EBS_BY_ID}")"
+    break
+  fi
+  sleep 2
+done
+
+if [[ -z "$${DEVICE}" ]]; then
+  echo "[bootstrap] ERROR: Persistent EBS volume did not appear at $${EBS_BY_ID}" >&2
+  exit 1
+fi
+
+echo "[bootstrap] Found persistent EBS volume at $${DEVICE}"
+if ! blkid "$${DEVICE}" >/dev/null 2>&1; then
+  echo "[bootstrap] Unformatted volume detected — creating ext4 filesystem..."
+  mkfs.ext4 -F "$${DEVICE}"
+else
+  echo "[bootstrap] Existing filesystem detected — preserving PostgreSQL data!"
+fi
+
+mkdir -p "$${MOUNT_POINT}"
+UUID="$(blkid -s UUID -o value "$${DEVICE}")"
+if ! grep -q "$${UUID}" /etc/fstab; then
+  echo "UUID=$${UUID} $${MOUNT_POINT} ext4 defaults,nofail 0 2" >> /etc/fstab
+fi
+mount -a
+mkdir -p "$${MOUNT_POINT}/postgres"
+chmod 700 "$${MOUNT_POINT}/postgres"
+
+# Create application directory and write deployment configs
+mkdir -p /opt/packme/deploy/tailscale /opt/packme/deploy/scripts
+echo "${compose_b64}" | base64 -d > /opt/packme/deploy/docker-compose.yml
+echo "${caddyfile_b64}" | base64 -d > /opt/packme/deploy/Caddyfile
+echo "${tailscale_serve_b64}" | base64 -d > /opt/packme/deploy/tailscale/serve.json
+echo "${backup_script_b64}" | base64 -d > /opt/packme/deploy/scripts/backup_pg.sh
+echo "${deploy_script_b64}" | base64 -d > /opt/packme/deploy/scripts/deploy_ec2.sh
+chmod +x /opt/packme/deploy/scripts/backup_pg.sh /opt/packme/deploy/scripts/deploy_ec2.sh
+
+# Helper script to pull secrets from SSM Parameter Store into root-owned /opt/packme/.env
+cat <<'EOF' > /usr/local/bin/packme-sync-env.sh
+#!/usr/bin/env bash
+set -euo pipefail
+REGION="$${1:-${aws_region}}"
+PREFIX="$${2:-${ssm_prefix}}"
+ENV_FILE="/opt/packme/.env"
+TMP_FILE="/opt/packme/.env.tmp"
+
+# Preserve existing BACKEND_IMAGE if present
+EXISTING_IMAGE=""
+if [[ -f "$${ENV_FILE}" ]]; then
+  EXISTING_IMAGE="$(grep '^BACKEND_IMAGE=' "$${ENV_FILE}" | cut -d= -f2- || true)"
+fi
+
+{
+  echo "POSTGRES_DB=packme"
+  echo "POSTGRES_USER=packme"
+  echo "APP_ENV=${environment}"
+  echo "ADMIN_DISPLAY_NAME=Admin"
+  echo "TS_HOSTNAME=${tailscale_hostname}"
+  echo "BACKUP_S3_BUCKET=${backup_s3_bucket}"
+  echo "AWS_DEFAULT_REGION=$${REGION}"
+  if [[ -n "$${EXISTING_IMAGE}" ]]; then
+    echo "BACKEND_IMAGE=$${EXISTING_IMAGE}"
+  fi
+} > "$${TMP_FILE}"
+
+aws ssm get-parameters-by-path \
+  --region "$${REGION}" \
+  --path "$${PREFIX}" \
+  --with-decryption \
+  --query 'Parameters[*].[Name,Value]' \
+  --output json | jq -r '.[] | "\(.[0] | split("/") | last)=\(.[1])"' >> "$${TMP_FILE}"
+
+chmod 600 "$${TMP_FILE}"
+mv "$${TMP_FILE}" "$${ENV_FILE}"
+EOF
+chmod 700 /usr/local/bin/packme-sync-env.sh
+
+/usr/local/bin/packme-sync-env.sh "$${AWS_REGION}" "$${SSM_PREFIX}"
+
+# Register daily automated PostgreSQL backup systemd service & timer (03:15 UTC)
+cat <<'EOF' > /etc/systemd/system/packme-pg-backup.service
+[Unit]
+Description=PackMe PostgreSQL Encrypted Backup to S3
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/packme/deploy/scripts/backup_pg.sh
+EOF
+
+cat <<'EOF' > /etc/systemd/system/packme-pg-backup.timer
+[Unit]
+Description=Run PackMe PostgreSQL Backup Daily
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now packme-pg-backup.timer
+
+echo "[bootstrap] PackMe host bootstrap complete! Ready for first GitHub Actions ECR deploy."

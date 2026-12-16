@@ -1,0 +1,191 @@
+name: Infrastructure (Terraform)
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - prod
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches:
+      - dev
+      - prod
+    paths:
+      - "infra/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target AWS environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+env:
+  AWS_REGION: il-central-1
+  TF_WORKING_DIR: infra
+
+jobs:
+  detect-env:
+    name: Resolve Target Environment
+    runs-on: ubuntu-latest
+    outputs:
+      env: ${{ steps.resolve.outputs.env }}
+    steps:
+      - id: resolve
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TARGET="${{ inputs.environment }}"
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            TARGET="${{ github.base_ref }}"
+          else
+            TARGET="${{ github.ref_name }}"
+          fi
+          if [[ "$TARGET" != "dev" && "$TARGET" != "prod" ]]; then
+            echo "Unsupported target environment: $TARGET" >&2
+            exit 1
+          fi
+          echo "env=${TARGET}" >> "$GITHUB_OUTPUT"
+          echo "Resolved target environment: ${TARGET}"
+
+  plan:
+    name: Terraform Validate & Plan (${{ needs.detect-env.outputs.env }})
+    needs: detect-env
+    runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-packme-${{ needs.detect-env.outputs.env }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+    env:
+      TARGET_ENV: ${{ needs.detect-env.outputs.env }}
+      TF_VAR_budget_alert_email: ${{ vars.BUDGET_ALERT_EMAIL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform (>= 1.10)
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Configure AWS credentials via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init (isolated state per environment)
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=packme/${TARGET_ENV}/terraform.tfstate"
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Run Checkov IaC security scan
+        uses: bridgecrewio/checkov-action@v12
+        continue-on-error: true
+        with:
+          directory: infra
+          framework: terraform
+          soft_fail: true
+
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -no-color -var-file="environments/${TARGET_ENV}.tfvars" -out=tfplan
+        continue-on-error: true
+
+      - name: Post Terraform Plan on Pull Request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const envName = process.env.TARGET_ENV;
+            const output = `#### Terraform Plan — \`${envName}\` (\`il-central-1\`)
+            <details><summary>Show Plan</summary>
+
+            \`\`\`terraform
+            ${{ steps.plan.outputs.stdout }}
+            \`\`\`
+
+            </details>`;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: output.slice(0, 64000)
+            });
+
+      - name: Fail if Plan failed
+        if: steps.plan.outcome == 'failure'
+        run: exit 1
+
+      - name: Upload Terraform Plan Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ needs.detect-env.outputs.env }}
+          path: infra/tfplan
+          retention-days: 1
+
+  apply:
+    name: Terraform Apply (${{ needs.detect-env.outputs.env }})
+    needs: [detect-env, plan]
+    if: github.event_name != 'pull_request'
+    environment: ${{ needs.detect-env.outputs.env }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-packme-${{ needs.detect-env.outputs.env }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+    env:
+      TARGET_ENV: ${{ needs.detect-env.outputs.env }}
+      TF_VAR_budget_alert_email: ${{ vars.BUDGET_ALERT_EMAIL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform (>= 1.10)
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: Configure AWS credentials via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=packme/${TARGET_ENV}/terraform.tfstate"
+
+      - name: Download Terraform Plan Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ needs.detect-env.outputs.env }}
+          path: infra
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan

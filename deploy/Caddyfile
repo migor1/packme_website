@@ -1,0 +1,20 @@
+:80 {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Ensure PWA shell & service worker always revalidate cleanly
+	@nocache path / /index.html /sw.js /manifest.webmanifest
+	header @nocache Cache-Control "no-cache, must-revalidate"
+
+	# Reverse proxy both API and bundled frontend to FastAPI container
+	reverse_proxy backend:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+}

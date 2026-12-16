@@ -1,0 +1,1158 @@
+from collections import Counter
+from contextlib import asynccontextmanager
+from pathlib import Path
+import uuid
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session, selectinload
+
+from app.auth import (
+    clear_session_cookie,
+    create_access_token,
+    get_current_user,
+    get_optional_user,
+    hash_password,
+    require_admin,
+    set_session_cookie,
+    verify_password,
+)
+from app.config import get_settings
+from app.database import SessionLocal, get_db
+from app.models import ChecklistItem, MasterList, MasterListItem, PackingEvent, Trip, User, utcnow
+from app.presets import (
+    ALL_PRESET_ITEMS_BY_KEY,
+    LanguageCode,
+    compose_preset_items,
+    list_preset_catalog,
+)
+from app.schemas import (
+    AdminCreateUserRequest,
+    AdminUpdateUserRequest,
+    AuthStatusResponse,
+    CategoryStat,
+    ChangePasswordRequest,
+    ChecklistItemCreate,
+    ChecklistItemResponse,
+    ChecklistItemUpdate,
+    CreateTripFromMasterRequest,
+    LoginRequest,
+    MasterListCreate,
+    MasterListDetailResponse,
+    MasterListFromPresetsRequest,
+    MasterListItemCreate,
+    MasterListItemResponse,
+    MasterListItemUpdate,
+    MasterListSummaryResponse,
+    MasterListUpdate,
+    PresetComposeRequest,
+    PresetPreviewItem,
+    PresetPreviewResponse,
+    PruneFromMasterRequest,
+    PruningSuggestion,
+    RegisterRequest,
+    SkippedItemStat,
+    TripCreate,
+    TripDetailResponse,
+    TripProgressSummary,
+    TripResetRequest,
+    TripSummaryResponse,
+    TripUpdate,
+    UserPreferencesUpdate,
+    UserResponse,
+    UserStatsResponse,
+)
+from app.seed import (
+    bootstrap_admin_user,
+    create_starter_workspace_for_user,
+    seed_default_items_for_master_list,
+    seed_default_items_for_trip,
+)
+
+CATEGORY_ORDER = ["clothing", "electronics", "toiletries", "flight"]
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db = SessionLocal()
+    try:
+        bootstrap_admin_user(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title="PackMe Packing Checklist API", version="2.0.0", lifespan=lifespan)
+
+
+# ==============================================================================
+# Helper Functions
+# ==============================================================================
+
+def compute_trip_progress(items: list[ChecklistItem]) -> TripProgressSummary:
+    total = len(items)
+    packed = sum(1 for i in items if i.status == "packed")
+    skipped = sum(1 for i in items if i.status == "skipped")
+    pending = sum(1 for i in items if i.status == "pending")
+    active_required = max(0, total - skipped)
+    if active_required > 0:
+        percent = round((packed / active_required) * 100)
+    elif total > 0 and skipped == total:
+        percent = 100
+    else:
+        percent = 0
+    return TripProgressSummary(
+        total=total,
+        packed=packed,
+        pending=pending,
+        skipped=skipped,
+        active_required=active_required,
+        readiness_percent=percent,
+    )
+
+
+def sync_trip_completion_timestamp(trip: Trip, items: list[ChecklistItem]) -> None:
+    progress = compute_trip_progress(items)
+    if progress.active_required > 0 and progress.packed == progress.active_required:
+        if trip.completed_at is None:
+            trip.completed_at = utcnow()
+    else:
+        trip.completed_at = None
+    trip.updated_at = utcnow()
+
+
+def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
+    return TripSummaryResponse(
+        id=trip.id,
+        source_master_list_id=trip.source_master_list_id,
+        source_master_list_title=trip.source_master_list.title if trip.source_master_list else None,
+        title=trip.title,
+        destination=trip.destination,
+        start_date=trip.start_date,
+        end_date=trip.end_date,
+        status=trip.status,
+        created_at=trip.created_at,
+        updated_at=trip.updated_at,
+        completed_at=trip.completed_at,
+        progress=compute_trip_progress(trip.items),
+    )
+
+
+def serialize_trip_detail(trip: Trip) -> TripDetailResponse:
+    summary = serialize_trip_summary(trip)
+    return TripDetailResponse(
+        **summary.model_dump(),
+        items=[ChecklistItemResponse.model_validate(i) for i in trip.items],
+    )
+
+
+def serialize_master_summary(ml: MasterList) -> MasterListSummaryResponse:
+    return MasterListSummaryResponse(
+        id=ml.id,
+        title=ml.title,
+        description=ml.description,
+        activity_tag=ml.activity_tag,
+        profile_tags=ml.profile_tags or {},
+        item_count=len(ml.items),
+        created_at=ml.created_at,
+        updated_at=ml.updated_at,
+    )
+
+
+def serialize_master_detail(ml: MasterList) -> MasterListDetailResponse:
+    summary = serialize_master_summary(ml)
+    return MasterListDetailResponse(
+        **summary.model_dump(),
+        items=[MasterListItemResponse.model_validate(i) for i in ml.items],
+    )
+
+
+def get_owned_trip_or_404(db: Session, trip_id: uuid.UUID, user: User) -> Trip:
+    stmt = (
+        select(Trip)
+        .options(selectinload(Trip.items), selectinload(Trip.source_master_list))
+        .where(Trip.id == trip_id, Trip.user_id == user.id)
+    )
+    trip = db.scalar(stmt)
+    if not trip:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
+    return trip
+
+
+def get_owned_master_or_404(db: Session, master_id: uuid.UUID, user: User) -> MasterList:
+    stmt = (
+        select(MasterList)
+        .options(selectinload(MasterList.items))
+        .where(MasterList.id == master_id, MasterList.user_id == user.id)
+    )
+    ml = db.scalar(stmt)
+    if not ml:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Master list not found")
+    return ml
+
+
+# ==============================================================================
+# Health Check
+# ==============================================================================
+
+@app.get("/api/health")
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "service": "packme-api"}
+
+
+# ==============================================================================
+# Authentication & Current User Routes
+# ==============================================================================
+
+@app.get("/api/auth/me", response_model=AuthStatusResponse)
+def auth_me(user: User | None = Depends(get_optional_user)):
+    settings = get_settings()
+    return AuthStatusResponse(
+        authenticated=user is not None,
+        allow_public_signup=settings.allow_public_signup,
+        user=UserResponse.model_validate(user) if user else None,
+    )
+
+
+@app.post("/api/auth/login", response_model=UserResponse)
+def auth_login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if not user or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+        )
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is disabled. Contact administrator.",
+        )
+
+    user.last_login_at = utcnow()
+    db.commit()
+    db.refresh(user)
+
+    token = create_access_token(user)
+    set_session_cookie(response, token)
+    return UserResponse.model_validate(user)
+
+
+@app.post("/api/auth/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def auth_register(payload: RegisterRequest, response: Response, db: Session = Depends(get_db)):
+    settings = get_settings()
+    if not settings.allow_public_signup:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public signup is disabled in development mode.",
+        )
+
+    email = payload.email.strip().lower()
+    if db.scalar(select(User).where(User.email == email)):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
+
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        display_name=payload.display_name.strip(),
+        role="user",
+        is_active=True,
+        preferences={"dark_mode": False, "sound_enabled": True, "current_view": "categorized", "language": "he"},
+        last_login_at=utcnow(),
+    )
+    db.add(user)
+    db.flush()
+    create_starter_workspace_for_user(db, user)
+    db.commit()
+    db.refresh(user)
+
+    token = create_access_token(user)
+    set_session_cookie(response, token)
+    return UserResponse.model_validate(user)
+
+
+@app.post("/api/auth/logout")
+def auth_logout(response: Response):
+    clear_session_cookie(response)
+    return {"ok": True}
+
+
+@app.post("/api/auth/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"ok": True}
+
+
+@app.patch("/api/users/me/preferences", response_model=UserResponse)
+def update_preferences(
+    payload: UserPreferencesUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    prefs = dict(user.preferences or {})
+    prefs.update(payload.model_dump(exclude_none=True))
+    user.preferences = prefs
+    db.commit()
+    db.refresh(user)
+    return UserResponse.model_validate(user)
+
+
+# ==============================================================================
+# Admin User Management Routes
+# ==============================================================================
+
+@app.get("/api/admin/users", response_model=list[UserResponse])
+def admin_list_users(_admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    users = db.scalars(select(User).order_by(User.created_at.asc())).all()
+    return [UserResponse.model_validate(u) for u in users]
+
+
+@app.post("/api/admin/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def admin_create_user(
+    payload: AdminCreateUserRequest,
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    email = payload.email.strip().lower()
+    if db.scalar(select(User).where(User.email == email)):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
+
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        display_name=payload.display_name.strip(),
+        role=payload.role,
+        is_active=True,
+        preferences={"dark_mode": False, "sound_enabled": True, "current_view": "categorized", "language": "he"},
+    )
+    db.add(user)
+    db.flush()
+    create_starter_workspace_for_user(db, user)
+    db.commit()
+    db.refresh(user)
+    return UserResponse.model_validate(user)
+
+
+@app.patch("/api/admin/users/{user_id}", response_model=UserResponse)
+def admin_update_user(
+    user_id: uuid.UUID,
+    payload: AdminUpdateUserRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    target = db.get(User, user_id)
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    if target.id == admin.id and payload.is_active is False:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot disable current admin")
+
+    if payload.display_name is not None:
+        target.display_name = payload.display_name.strip()
+    if payload.role is not None:
+        target.role = payload.role
+    if payload.is_active is not None:
+        target.is_active = payload.is_active
+    if payload.new_password is not None:
+        target.password_hash = hash_password(payload.new_password)
+
+    db.commit()
+    db.refresh(target)
+    return UserResponse.model_validate(target)
+
+
+# ==============================================================================
+# Composable Pre-Defined Presets Library Routes
+# ==============================================================================
+
+@app.get("/api/presets/catalog")
+def presets_catalog(
+    lang: LanguageCode = Query(default="he"),
+    _user: User = Depends(get_current_user),
+):
+    return list_preset_catalog(lang=lang)
+
+
+@app.get("/api/presets/translations")
+def presets_translations(user: User = Depends(get_current_user)):
+    """Return translation map for preset_keys so frontend renders items natively in he/ru/en.
+    Private owner classic_* keys are only returned to admin accounts."""
+    return {
+        key: {"text": entry["text"], "note": entry["note"]}
+        for key, entry in ALL_PRESET_ITEMS_BY_KEY.items()
+        if user.role == "admin" or not key.startswith("classic_")
+    }
+
+
+@app.post("/api/presets/preview", response_model=PresetPreviewResponse)
+def presets_preview(
+    payload: PresetComposeRequest,
+    _user: User = Depends(get_current_user),
+):
+    composed = compose_preset_items(
+        activity=payload.activity,
+        gender=payload.gender,
+        age_group=payload.age_group,
+        with_kids=payload.with_kids,
+        include_core=payload.include_core,
+        lang=payload.lang,
+    )
+    return PresetPreviewResponse(
+        activity=payload.activity,
+        profile_tags={
+            "gender": payload.gender,
+            "age_group": payload.age_group,
+            "with_kids": payload.with_kids,
+        },
+        total_items=len(composed),
+        items=[PresetPreviewItem(**i) for i in composed],
+    )
+
+
+# ==============================================================================
+# Personal Master Lists (Reusable Templates) Routes
+# ==============================================================================
+
+@app.get("/api/master-lists", response_model=list[MasterListSummaryResponse])
+def list_master_lists(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    stmt = (
+        select(MasterList)
+        .options(selectinload(MasterList.items))
+        .where(MasterList.user_id == user.id)
+        .order_by(MasterList.updated_at.desc())
+    )
+    lists = db.scalars(stmt).all()
+    return [serialize_master_summary(ml) for ml in lists]
+
+
+@app.post("/api/master-lists", response_model=MasterListDetailResponse, status_code=status.HTTP_201_CREATED)
+def create_master_list(
+    payload: MasterListCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = MasterList(
+        user_id=user.id,
+        title=payload.title.strip(),
+        description=payload.description.strip(),
+        activity_tag=payload.activity_tag,
+        profile_tags={},
+    )
+    db.add(ml)
+    db.flush()
+    if payload.seed_defaults:
+        seed_default_items_for_master_list(db, ml)
+    db.commit()
+    refreshed = get_owned_master_or_404(db, ml.id, user)
+    return serialize_master_detail(refreshed)
+
+
+@app.post("/api/master-lists/from-presets", status_code=status.HTTP_201_CREATED)
+def create_master_list_from_presets(
+    payload: MasterListFromPresetsRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Clone a composed preset (Activity + Demographic layers) into a Personal Master List,
+    and optionally launch an Active Trip from it in the same click."""
+    composed = compose_preset_items(
+        activity=payload.activity,
+        gender=payload.gender,
+        age_group=payload.age_group,
+        with_kids=payload.with_kids,
+        include_core=payload.include_core,
+        lang=payload.lang,
+    )
+
+    ml = MasterList(
+        user_id=user.id,
+        title=payload.title.strip(),
+        description=payload.description.strip(),
+        activity_tag=payload.activity,
+        profile_tags={
+            "gender": payload.gender,
+            "age_group": payload.age_group,
+            "with_kids": payload.with_kids,
+        },
+    )
+    db.add(ml)
+    db.flush()
+
+    for entry in composed:
+        db.add(
+            MasterListItem(
+                master_list_id=ml.id,
+                user_id=user.id,
+                original_order=entry["original_order"],
+                preset_key=entry["preset_key"],
+                text=entry["text"],
+                category=entry["category"],
+                note=entry["note"],
+            )
+        )
+
+    created_trip_id: uuid.UUID | None = None
+    if payload.also_start_trip:
+        trip = Trip(
+            user_id=user.id,
+            source_master_list_id=ml.id,
+            title=(payload.trip_title or payload.title).strip(),
+            destination=payload.trip_destination.strip(),
+            start_date=payload.trip_start_date,
+            end_date=payload.trip_end_date,
+            status="active",
+        )
+        db.add(trip)
+        db.flush()
+        for entry in composed:
+            db.add(
+                ChecklistItem(
+                    trip_id=trip.id,
+                    user_id=user.id,
+                    original_order=entry["original_order"],
+                    preset_key=entry["preset_key"],
+                    text=entry["text"],
+                    category=entry["category"],
+                    status="pending",
+                    note=entry["note"],
+                )
+            )
+        created_trip_id = trip.id
+
+    db.commit()
+    refreshed_master = get_owned_master_or_404(db, ml.id, user)
+    refreshed_trip = get_owned_trip_or_404(db, created_trip_id, user) if created_trip_id else None
+
+    return {
+        "master_list": serialize_master_detail(refreshed_master).model_dump(),
+        "trip": serialize_trip_detail(refreshed_trip).model_dump() if refreshed_trip else None,
+    }
+
+
+@app.get("/api/master-lists/{master_id}", response_model=MasterListDetailResponse)
+def get_master_list(
+    master_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, master_id, user)
+    return serialize_master_detail(ml)
+
+
+@app.patch("/api/master-lists/{master_id}", response_model=MasterListSummaryResponse)
+def update_master_list(
+    master_id: uuid.UUID,
+    payload: MasterListUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, master_id, user)
+    if payload.title is not None:
+        ml.title = payload.title.strip()
+    if payload.description is not None:
+        ml.description = payload.description.strip()
+    ml.updated_at = utcnow()
+    db.commit()
+    refreshed = get_owned_master_or_404(db, master_id, user)
+    return serialize_master_summary(refreshed)
+
+
+@app.delete("/api/master-lists/{master_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_master_list(
+    master_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, master_id, user)
+    db.delete(ml)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post(
+    "/api/master-lists/{master_id}/items",
+    response_model=MasterListItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def add_master_list_item(
+    master_id: uuid.UUID,
+    payload: MasterListItemCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, master_id, user)
+    max_order = max((i.original_order or 0 for i in ml.items), default=0)
+    item = MasterListItem(
+        master_list_id=ml.id,
+        user_id=user.id,
+        original_order=max_order + 1,
+        text=payload.text.strip(),
+        category=payload.category,
+        note=payload.note.strip(),
+    )
+    ml.updated_at = utcnow()
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return MasterListItemResponse.model_validate(item)
+
+
+@app.patch("/api/master-list-items/{item_id}", response_model=MasterListItemResponse)
+def update_master_list_item(
+    item_id: uuid.UUID,
+    payload: MasterListItemUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    item = db.scalar(
+        select(MasterListItem).where(MasterListItem.id == item_id, MasterListItem.user_id == user.id)
+    )
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    if payload.text is not None:
+        item.text = payload.text.strip()
+        item.preset_key = None  # User customized text -> preserve verbatim
+    if payload.category is not None:
+        item.category = payload.category
+    if payload.note is not None:
+        item.note = payload.note.strip()
+    item.updated_at = utcnow()
+    db.commit()
+    db.refresh(item)
+    return MasterListItemResponse.model_validate(item)
+
+
+@app.delete("/api/master-list-items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_master_list_item(
+    item_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    item = db.scalar(
+        select(MasterListItem).where(MasterListItem.id == item_id, MasterListItem.user_id == user.id)
+    )
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    db.delete(item)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post(
+    "/api/master-lists/{master_id}/create-trip",
+    response_model=TripDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_trip_from_master(
+    master_id: uuid.UUID,
+    payload: CreateTripFromMasterRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Launch an Active Trip Instance directly from a Personal Master List (linked for Smart Sync-Back)."""
+    ml = get_owned_master_or_404(db, master_id, user)
+    trip = Trip(
+        user_id=user.id,
+        source_master_list_id=ml.id,
+        title=payload.title.strip(),
+        destination=payload.destination.strip(),
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        status="active",
+    )
+    db.add(trip)
+    db.flush()
+
+    for src in ml.items:
+        db.add(
+            ChecklistItem(
+                trip_id=trip.id,
+                user_id=user.id,
+                original_order=src.original_order,
+                preset_key=src.preset_key,
+                text=src.text,
+                category=src.category,
+                status="pending",
+                note=src.note,
+            )
+        )
+
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip.id, user)
+    return serialize_trip_detail(refreshed)
+
+
+# ==============================================================================
+# Active Trips Routes
+# ==============================================================================
+
+@app.get("/api/trips", response_model=list[TripSummaryResponse])
+def list_trips(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    stmt = (
+        select(Trip)
+        .options(selectinload(Trip.items), selectinload(Trip.source_master_list))
+        .where(Trip.user_id == user.id)
+        .order_by(Trip.status.asc(), Trip.updated_at.desc())
+    )
+    trips = db.scalars(stmt).all()
+    return [serialize_trip_summary(t) for t in trips]
+
+
+@app.post("/api/trips", response_model=TripDetailResponse, status_code=status.HTTP_201_CREATED)
+def create_trip(
+    payload: TripCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = Trip(
+        user_id=user.id,
+        source_master_list_id=payload.source_master_list_id,
+        title=payload.title.strip(),
+        destination=payload.destination.strip(),
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        status="active",
+    )
+    db.add(trip)
+    db.flush()
+
+    if payload.source_master_list_id:
+        ml = get_owned_master_or_404(db, payload.source_master_list_id, user)
+        for src in ml.items:
+            db.add(
+                ChecklistItem(
+                    trip_id=trip.id,
+                    user_id=user.id,
+                    original_order=src.original_order,
+                    preset_key=src.preset_key,
+                    text=src.text,
+                    category=src.category,
+                    status="pending",
+                    note=src.note,
+                )
+            )
+    elif payload.clone_from_trip_id:
+        source_trip = get_owned_trip_or_404(db, payload.clone_from_trip_id, user)
+        trip.source_master_list_id = source_trip.source_master_list_id
+        for src in source_trip.items:
+            db.add(
+                ChecklistItem(
+                    trip_id=trip.id,
+                    user_id=user.id,
+                    original_order=src.original_order,
+                    preset_key=src.preset_key,
+                    text=src.text,
+                    category=src.category,
+                    status="pending",
+                    note=src.note,
+                )
+            )
+    elif payload.seed_defaults:
+        seed_default_items_for_trip(db, trip)
+
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip.id, user)
+    return serialize_trip_detail(refreshed)
+
+
+@app.get("/api/trips/{trip_id}", response_model=TripDetailResponse)
+def get_trip(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    return serialize_trip_detail(trip)
+
+
+@app.patch("/api/trips/{trip_id}", response_model=TripSummaryResponse)
+def update_trip(
+    trip_id: uuid.UUID,
+    payload: TripUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    if payload.title is not None:
+        trip.title = payload.title.strip()
+    if payload.destination is not None:
+        trip.destination = payload.destination.strip()
+    if payload.start_date is not None:
+        trip.start_date = payload.start_date
+    if payload.end_date is not None:
+        trip.end_date = payload.end_date
+    if payload.status is not None:
+        trip.status = payload.status
+    trip.updated_at = utcnow()
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip_id, user)
+    return serialize_trip_summary(refreshed)
+
+
+@app.delete("/api/trips/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_trip(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    db.delete(trip)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/api/trips/{trip_id}/reset", response_model=TripDetailResponse)
+def reset_trip(
+    trip_id: uuid.UUID,
+    payload: TripResetRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+
+    if payload.mode == "full":
+        for item in trip.items:
+            item.status = "pending"
+    elif payload.mode == "unpack_only":
+        for item in trip.items:
+            if item.status == "packed":
+                item.status = "pending"
+    elif payload.mode == "check_all_active":
+        for item in trip.items:
+            if item.status != "skipped":
+                item.status = "packed"
+    elif payload.mode == "restore_defaults":
+        for item in list(trip.items):
+            db.delete(item)
+        db.flush()
+        if trip.source_master_list_id:
+            ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
+            for src in ml.items:
+                db.add(
+                    ChecklistItem(
+                        trip_id=trip.id,
+                        user_id=user.id,
+                        original_order=src.original_order,
+                        preset_key=src.preset_key,
+                        text=src.text,
+                        category=src.category,
+                        status="pending",
+                        note=src.note,
+                    )
+                )
+        else:
+            seed_default_items_for_trip(db, trip)
+        db.flush()
+
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+
+    refreshed = get_owned_trip_or_404(db, trip_id, user)
+    return serialize_trip_detail(refreshed)
+
+
+# ==============================================================================
+# Checklist Items Routes (With Smart Sync-Back to Personal Master List)
+# ==============================================================================
+
+@app.post("/api/trips/{trip_id}/items", response_model=ChecklistItemResponse, status_code=status.HTTP_201_CREATED)
+def create_item(
+    trip_id: uuid.UUID,
+    payload: ChecklistItemCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    max_order = max((i.original_order or 0 for i in trip.items), default=43)
+    item = ChecklistItem(
+        trip_id=trip.id,
+        user_id=user.id,
+        original_order=max_order + 1,
+        text=payload.text.strip(),
+        category=payload.category,
+        status="pending",
+        note=payload.note.strip(),
+    )
+    db.add(item)
+
+    # Smart Sync-Back: optionally add the new item to the linked Personal Master List too
+    if payload.sync_to_master and trip.source_master_list_id:
+        ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
+        ml_max = max((m.original_order or 0 for m in ml.items), default=0)
+        exists = any(m.text.strip().lower() == payload.text.strip().lower() for m in ml.items)
+        if not exists:
+            db.add(
+                MasterListItem(
+                    master_list_id=ml.id,
+                    user_id=user.id,
+                    original_order=ml_max + 1,
+                    text=payload.text.strip(),
+                    category=payload.category,
+                    note=payload.note.strip(),
+                )
+            )
+            ml.updated_at = utcnow()
+
+    db.flush()
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    db.refresh(item)
+    return ChecklistItemResponse.model_validate(item)
+
+
+@app.patch("/api/items/{item_id}", response_model=ChecklistItemResponse)
+def update_item(
+    item_id: uuid.UUID,
+    payload: ChecklistItemUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    item = db.scalar(
+        select(ChecklistItem).where(ChecklistItem.id == item_id, ChecklistItem.user_id == user.id)
+    )
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+
+    old_status = item.status
+    if payload.text is not None:
+        if payload.text.strip() != item.text:
+            item.preset_key = None
+        item.text = payload.text.strip()
+    if payload.category is not None:
+        item.category = payload.category
+    if payload.note is not None:
+        item.note = payload.note.strip()
+    if payload.status is not None and payload.status != old_status:
+        item.status = payload.status
+        db.add(
+            PackingEvent(
+                user_id=user.id,
+                trip_id=item.trip_id,
+                item_id=item.id,
+                item_text=item.text,
+                category=item.category,
+                from_status=old_status,
+                to_status=payload.status,
+            )
+        )
+
+    item.updated_at = utcnow()
+    db.flush()
+
+    trip = get_owned_trip_or_404(db, item.trip_id, user)
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    db.refresh(item)
+    return ChecklistItemResponse.model_validate(item)
+
+
+@app.delete("/api/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_item(
+    item_id: uuid.UUID,
+    sync_to_master: bool = Query(default=False),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    item = db.scalar(
+        select(ChecklistItem).where(ChecklistItem.id == item_id, ChecklistItem.user_id == user.id)
+    )
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+
+    trip_id = item.trip_id
+    item_text = item.text
+    item_preset_key = item.preset_key
+
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    if sync_to_master and trip.source_master_list_id:
+        ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
+        for m_item in list(ml.items):
+            if (item_preset_key and m_item.preset_key == item_preset_key) or (
+                m_item.text.strip().lower() == item_text.strip().lower()
+            ):
+                db.delete(m_item)
+                ml.updated_at = utcnow()
+
+    db.delete(item)
+    db.flush()
+    refreshed_trip = get_owned_trip_or_404(db, trip_id, user)
+    sync_trip_completion_timestamp(refreshed_trip, refreshed_trip.items)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ==============================================================================
+# User Packing Stats & Behavioral Pruning Suggestions
+# ==============================================================================
+
+@app.get("/api/stats", response_model=UserStatsResponse)
+def get_user_stats(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    trips = db.scalars(
+        select(Trip)
+        .options(selectinload(Trip.items), selectinload(Trip.source_master_list))
+        .where(Trip.user_id == user.id)
+    ).all()
+    master_lists = db.scalars(
+        select(MasterList).options(selectinload(MasterList.items)).where(MasterList.user_id == user.id)
+    ).all()
+
+    total_trips = len(trips)
+    active_trips = sum(1 for t in trips if t.status == "active")
+    archived_trips = sum(1 for t in trips if t.status == "archived")
+
+    readiness_scores: list[int] = []
+    completed_trips = 0
+    total_packed = 0
+    total_skipped = 0
+    total_pending = 0
+    skipped_counter: Counter[tuple[str, str]] = Counter()
+    skipped_master_link: dict[tuple[str, str], tuple[uuid.UUID, str]] = {}
+    category_buckets: dict[str, dict[str, int]] = {
+        cat: {"total": 0, "packed": 0, "skipped": 0, "pending": 0} for cat in CATEGORY_ORDER
+    }
+
+    master_items_by_ml: dict[uuid.UUID, set[str]] = {
+        ml.id: {mi.text.strip().lower() for mi in ml.items} for ml in master_lists
+    }
+
+    for trip in trips:
+        prog = compute_trip_progress(trip.items)
+        readiness_scores.append(prog.readiness_percent)
+        if prog.active_required > 0 and prog.packed == prog.active_required:
+            completed_trips += 1
+        total_packed += prog.packed
+        total_skipped += prog.skipped
+        total_pending += prog.pending
+
+        for item in trip.items:
+            bucket = category_buckets.setdefault(
+                item.category, {"total": 0, "packed": 0, "skipped": 0, "pending": 0}
+            )
+            bucket["total"] += 1
+            if item.status == "packed":
+                bucket["packed"] += 1
+            elif item.status == "skipped":
+                bucket["skipped"] += 1
+                key = (item.text, item.category)
+                skipped_counter[key] += 1
+                if (
+                    trip.source_master_list_id
+                    and trip.source_master_list
+                    and item.text.strip().lower() in master_items_by_ml.get(trip.source_master_list_id, set())
+                ):
+                    skipped_master_link[key] = (trip.source_master_list_id, trip.source_master_list.title)
+            else:
+                bucket["pending"] += 1
+
+    avg_readiness = round(sum(readiness_scores) / len(readiness_scores)) if readiness_scores else 0
+    total_packing_actions = (
+        db.scalar(select(func.count()).select_from(PackingEvent).where(PackingEvent.user_id == user.id))
+        or 0
+    )
+
+    top_skipped = [
+        SkippedItemStat(text=text_val, category=cat_val, skip_count=cnt)
+        for (text_val, cat_val), cnt in skipped_counter.most_common(6)
+    ]
+
+    # Behavioral Pruning Suggestions: items skipped across >= 2 trips that still exist in a Master List
+    pruning_suggestions: list[PruningSuggestion] = []
+    for (text_val, cat_val), cnt in skipped_counter.most_common(5):
+        if cnt >= 2:
+            ml_info = skipped_master_link.get((text_val, cat_val))
+            pruning_suggestions.append(
+                PruningSuggestion(
+                    text=text_val,
+                    category=cat_val,
+                    skip_count=cnt,
+                    master_list_id=ml_info[0] if ml_info else None,
+                    master_list_title=ml_info[1] if ml_info else None,
+                )
+            )
+
+    category_breakdown: list[CategoryStat] = []
+    for cat, counts in category_buckets.items():
+        req = max(0, counts["total"] - counts["skipped"])
+        pct = round((counts["packed"] / req) * 100) if req > 0 else (100 if counts["total"] > 0 else 0)
+        category_breakdown.append(
+            CategoryStat(
+                category=cat,
+                total=counts["total"],
+                packed=counts["packed"],
+                skipped=counts["skipped"],
+                pending=counts["pending"],
+                readiness_percent=pct,
+            )
+        )
+
+    return UserStatsResponse(
+        total_trips=total_trips,
+        total_master_lists=len(master_lists),
+        active_trips=active_trips,
+        archived_trips=archived_trips,
+        completed_trips=completed_trips,
+        average_readiness_percent=avg_readiness,
+        total_items_packed=total_packed,
+        total_items_skipped=total_skipped,
+        total_items_pending=total_pending,
+        total_packing_actions=total_packing_actions,
+        top_skipped_items=top_skipped,
+        pruning_suggestions=pruning_suggestions,
+        category_breakdown=category_breakdown,
+    )
+
+
+@app.post("/api/stats/prune-from-master")
+def prune_item_from_master(
+    payload: PruneFromMasterRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, payload.master_list_id, user)
+    target = payload.item_text.strip().lower()
+    removed = 0
+    for m_item in list(ml.items):
+        if m_item.text.strip().lower() == target:
+            db.delete(m_item)
+            removed += 1
+    if removed:
+        ml.updated_at = utcnow()
+        db.commit()
+    return {"removed": removed}
+
+
+# ==============================================================================
+# Static Frontend Fallback
+# ==============================================================================
+
+_frontend_dir = Path(__file__).resolve().parents[1] / "frontend"
+if not _frontend_dir.exists():
+    _frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+
+if _frontend_dir.exists():
+    if (_frontend_dir / "icons").exists():
+        app.mount("/icons", StaticFiles(directory=str(_frontend_dir / "icons")), name="icons")
+
+    @app.get("/manifest.webmanifest", include_in_schema=False)
+    def serve_manifest():
+        return FileResponse(_frontend_dir / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/sw.js", include_in_schema=False)
+    def serve_sw():
+        return FileResponse(_frontend_dir / "sw.js", media_type="application/javascript")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def serve_index():
+        return FileResponse(_frontend_dir / "index.html")

@@ -1,0 +1,22 @@
+# ==============================================================================
+# DEV Environment Infrastructure Configuration (il-central-1)
+# Deployed automatically from the `dev` branch.
+# ==============================================================================
+
+project_name             = "packme"
+environment              = "dev"
+aws_region               = "il-central-1"
+github_repo              = "migor1/packme_website"
+github_deploy_branch     = "dev"
+
+vpc_cidr                 = "10.20.0.0/16"
+subnet_cidr              = "10.20.1.0/24"
+
+instance_type            = "t4g.small"
+root_volume_size_gb      = 20
+pgdata_volume_size_gb    = 20
+backup_retention_days    = 14
+
+tailscale_hostname       = "packme-dev"
+allow_public_signup      = "false"
+monthly_budget_limit_usd = "15"

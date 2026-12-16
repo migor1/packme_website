@@ -1,0 +1,3119 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PackMe | רשימת אריזה לחופשה</title>
+
+  <!-- PWA & Mobile Home Screen App Meta Tags -->
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PackMe" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Rubik (Hebrew + Cyrillic + Latin) & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Rubik', 'Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
+              400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
+              800: '#115e59', 900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Rubik', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .progress-bar-animated {
+      background: linear-gradient(90deg, #0d9488 0%, #14b8a6 25%, #2dd4bf 50%, #14b8a6 75%, #0d9488 100%);
+      background-size: 200% 100%;
+      animation: shimmer 3.5s infinite linear;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-bar-complete {
+      background: linear-gradient(90deg, #059669 0%, #10b981 35%, #34d399 50%, #10b981 65%, #059669 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.5s infinite linear;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .check-pop {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .check-pop:active { transform: scale(0.86); }
+    .item-title-transition { transition: color 0.2s ease, opacity 0.2s ease; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- INITIAL LOADING SPLASH -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-3">
+    <img src="/icons/icon.svg" alt="packMe" class="w-16 h-16 drop-shadow-lg animate-pulse" />
+    <p id="loading-text" class="text-sm font-medium text-slate-500 dark:text-slate-400">טוען את packMe...</p>
+  </div>
+
+  <!-- AUTH / LOGIN SCREEN -->
+  <div id="auth-screen" class="hidden min-h-screen flex-col items-center justify-center px-4 py-10 bg-gradient-to-b from-teal-50/70 via-slate-50 to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
+    <div class="w-full max-w-md space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center gap-3 mx-auto" dir="ltr">
+          <img src="/icons/icon.svg" alt="packMe logo" class="w-14 h-14 drop-shadow-md" />
+          <span class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">pack<span class="text-teal-600 dark:text-teal-400">Me</span></span>
+        </div>
+        <h1 class="sr-only" data-i18n="authBrandTitle">packMe • רשימת אריזה</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="authSubtitle">תבניות אישיות, רשימות מוכנות לסקי/חוף/עיר, סנכרון מלא וסטטיסטיקות</p>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+          <i class="fa-solid fa-lock text-[10px]"></i>
+          <span data-i18n="devModeBadge">גישה פרטית • סביבת פיתוח</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-5">
+        <!-- Language Dropdown on Login Page -->
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <label for="login-lang-select" class="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-globe text-teal-600 dark:text-teal-400"></i>
+            <span data-i18n="selectLanguageLabel">שפת ממשק</span>
+          </label>
+          <select id="login-lang-select" onchange="setLanguage(this.value, true)" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="he">🇮🇱 עברית</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+
+        <div id="auth-mode-tabs" class="hidden grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm" data-i18n="tabLogin">התחברות</button>
+          <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400" data-i18n="tabRegister">הרשמה</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="register-name-field" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="displayNameLabel">שם תצוגה</label>
+            <input id="auth-display-name" type="text" autocomplete="name" data-i18n-placeholder="displayNamePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="emailLabel">כתובת אימייל</label>
+            <input id="auth-email" type="email" required dir="ltr" autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="passwordLabel">סיסמה</label>
+            <input id="auth-password" type="password" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div id="auth-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5"></div>
+
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-bold text-sm shadow-md shadow-teal-500/20 transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span id="auth-submit-label">כניסה למערכת</span>
+          </button>
+        </form>
+
+        <p id="signup-disabled-note" class="text-[11px] text-center text-slate-400 dark:text-slate-500" data-i18n="signupDisabledNote">
+          הרשמה ציבורית כבויה. משתמשים חדשים נוצרים ע״י מנהל המערכת.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AUTHENTICATED APPLICATION SHELL -->
+  <div id="app-shell" class="hidden flex-1 flex-col">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors duration-300">
+      <div class="max-w-5xl mx-auto px-4 pt-3 pb-3.5 sm:px-6 space-y-3">
+
+        <!-- Row 1: Brand + Utility Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img src="/icons/icon.svg" alt="packMe" class="w-10 h-10 drop-shadow-sm shrink-0" />
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 dir="ltr" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">pack<span class="text-teal-600 dark:text-teal-400">Me</span></h1>
+                <span id="user-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60"></span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="cloudSyncSubtitle">מסונכרן לענן • מחובר ל-PostgreSQL</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <select id="header-lang-select" onchange="setLanguage(this.value, true)" aria-label="Language" class="px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="he">🇮🇱 HE</option>
+              <option value="ru">🇷🇺 RU</option>
+              <option value="en">🇬🇧 EN</option>
+            </select>
+            <button id="btn-sound" onclick="toggleSound()" data-i18n-title="soundTooltip" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-colors">
+              <i id="icon-sound" class="fa-solid fa-volume-high text-sm"></i>
+            </button>
+            <button id="btn-theme" onclick="toggleTheme()" data-i18n-title="themeTooltip" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-colors">
+              <i id="icon-theme" class="fa-solid fa-moon text-sm"></i>
+            </button>
+            <button onclick="openPasswordModal()" data-i18n-title="changePasswordTitle" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-colors">
+              <i class="fa-solid fa-key text-sm"></i>
+            </button>
+            <button onclick="handleLogout()" data-i18n-title="logoutLabel" class="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i class="fa-solid fa-right-from-bracket text-sm"></i>
+              <span class="hidden sm:inline" data-i18n="logoutShort">יציאה</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Main Navigation Tabs + Active Trip Selector -->
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap sm:inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60 gap-0.5">
+            <button id="nav-checklist" onclick="switchSection('checklist')" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm">
+              <i class="fa-solid fa-list-check text-xs"></i>
+              <span data-i18n="navChecklist">טיול פעיל</span>
+            </button>
+            <button id="nav-masters" onclick="switchSection('masters')" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-folder-open text-xs"></i>
+              <span data-i18n="navMasters">הרשימות שלי</span>
+            </button>
+            <button id="nav-presets" onclick="switchSection('presets')" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+              <span data-i18n="navPresets">תבניות מוכנות</span>
+            </button>
+            <button id="nav-stats" onclick="switchSection('stats')" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-chart-pie text-xs"></i>
+              <span data-i18n="navStats">סטטיסטיקות</span>
+            </button>
+            <button id="nav-admin" onclick="switchSection('admin')" class="hidden flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <i class="fa-solid fa-users-gear text-xs"></i>
+              <span data-i18n="navAdmin">משתמשים</span>
+            </button>
+          </div>
+
+          <div id="trip-bar" class="flex items-center gap-1.5 flex-1 lg:justify-end">
+            <select id="trip-selector" onchange="selectTrip(this.value)" class="flex-1 lg:max-w-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+            <button onclick="openTripModal('create')" data-i18n-title="newTripBtn" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors">
+              <i class="fa-solid fa-plus"></i>
+              <span class="hidden md:inline" data-i18n="newTripBtn">טיול חדש</span>
+            </button>
+            <button onclick="openTripModal('edit')" data-i18n-title="editTripTitle" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-colors shrink-0">
+              <i class="fa-solid fa-sliders text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 3: Smart Progress Bar (Active Trip tab) -->
+        <div id="header-progress-card" class="bg-slate-100/90 dark:bg-slate-800/70 rounded-2xl p-3 sm:p-3.5 border border-slate-200/60 dark:border-slate-700/60">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="progress-percentage" class="text-xl sm:text-2xl font-extrabold text-teal-600 dark:text-teal-400 tabular-nums">0%</span>
+              <span id="progress-status-chip" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm"></span>
+              <button id="linked-master-pill" onclick="openLinkedMasterList()" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70 hover:bg-teal-100 transition-colors items-center gap-1"></button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <i class="fa-solid fa-check text-[11px]"></i>
+                <span data-i18n="counterPacked">נארזו:</span> <strong id="packed-count" class="font-bold tabular-nums">0</strong> / <strong id="active-required-count" class="font-bold tabular-nums">0</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                <i class="fa-regular fa-clock text-[11px]"></i>
+                <span data-i18n="counterRemaining">נותרו:</span> <strong id="remaining-count" class="font-bold tabular-nums">0</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400">
+                <i class="fa-solid fa-ban text-[11px]"></i>
+                <span data-i18n="counterSkipped">לא נדרש:</span> <strong id="skipped-count" class="font-bold tabular-nums">0</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-3.5 sm:h-4 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden shadow-inner">
+            <div id="progress-bar-fill" class="progress-bar-animated h-full rounded-full" style="width: 0%"></div>
+          </div>
+
+          <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 px-0.5 font-medium select-none">
+            <span data-i18n="milestone0">0% התחלה</span>
+            <span>25%</span>
+            <span data-i18n="milestone50">50% חצי דרך</span>
+            <span>75%</span>
+            <span data-i18n="milestone100">100% מוכנים לטיסה ✈️</span>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ==================================================================== -->
+    <!-- SECTION 1: ACTIVE TRIP CHECKLIST VIEW                                -->
+    <!-- ==================================================================== -->
+    <main id="section-checklist" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:px-6 space-y-5">
+
+      <!-- 100% Celebration Banner -->
+      <div id="celebration-banner" class="hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white p-4 sm:p-5 shadow-lg shadow-teal-500/20 border border-emerald-400/30 transition-all">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shrink-0">🎉</div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold" data-i18n="celebrationTitle">כל הפריטים הנדרשים לטיול נארזו! (100%)</h2>
+              <p id="celebration-subtitle" class="text-xs sm:text-sm text-emerald-50"></p>
+            </div>
+          </div>
+          <button onclick="launchConfetti()" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold backdrop-blur transition-colors shrink-0 self-end sm:self-center flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="celebrateAgain">חגוג שוב</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60 flex-1">
+            <button id="tab-all" onclick="setFilter('all')" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm">
+              <span data-i18n="filterAll">הכל</span>
+              <span id="badge-all" class="px-1.5 rounded-full text-[11px] bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 tabular-nums">0</span>
+            </button>
+            <button id="tab-unpacked" onclick="setFilter('unpacked')" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
+              <span data-i18n="filterRemaining">נותר לארוז</span>
+              <span id="badge-unpacked" class="px-1.5 rounded-full text-[11px] bg-amber-100/80 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 tabular-nums">0</span>
+            </button>
+            <button id="tab-packed" onclick="setFilter('packed')" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
+              <span data-i18n="filterPacked">נארז ✓</span>
+              <span id="badge-packed" class="px-1.5 rounded-full text-[11px] bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 tabular-nums">0</span>
+            </button>
+            <button id="tab-skipped" onclick="setFilter('skipped')" class="py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
+              <span data-i18n="filterSkipped">לא נדרש ⊘</span>
+              <span id="badge-skipped" class="px-1.5 rounded-full text-[11px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 tabular-nums">0</span>
+            </button>
+          </div>
+
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60 shrink-0">
+            <button id="view-categorized" onclick="setViewMode('categorized')" class="flex-1 lg:flex-initial py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm">
+              <i class="fa-solid fa-layer-group text-xs"></i>
+              <span data-i18n="viewCategorized">לפי קטגוריות</span>
+            </button>
+            <button id="view-original" onclick="setViewMode('original')" class="flex-1 lg:flex-initial py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
+              <i class="fa-solid fa-list-ol text-xs"></i>
+              <span data-i18n="viewOriginal">סדר מקורי</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+            <input id="search-input" type="text" oninput="handleSearch(this.value)" data-i18n-placeholder="searchPlaceholder" class="w-full ps-10 pe-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all" />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute end-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="copyChecklistToClipboard()" data-i18n-title="copyBtn" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i class="fa-regular fa-copy"></i>
+              <span class="hidden md:inline" data-i18n="copyBtn">העתק</span>
+            </button>
+            <button onclick="openResetTripModal()" data-i18n-title="resetBtn" class="py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span class="hidden md:inline" data-i18n="resetBtn">איפוס</span>
+            </button>
+            <button onclick="toggleAddPanel()" class="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-sm shadow-teal-500/20 transition-all flex items-center justify-center gap-2 shrink-0">
+              <i class="fa-solid fa-plus"></i>
+              <span data-i18n="addItemBtn">הוסף פריט</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Add Item Form (with Smart Sync-Back Checkbox) -->
+        <div id="add-item-panel" class="hidden pt-3 border-t border-slate-200/70 dark:border-slate-800">
+          <form onsubmit="handleAddItem(event)" class="bg-teal-50/50 dark:bg-teal-950/20 p-3 rounded-xl border border-teal-200/60 dark:border-teal-900/50 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="itemNameReq">שם הפריט *</label>
+                <input id="new-item-text" type="text" required data-i18n-placeholder="newItemPlaceholder" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="categoryLabel">קטגוריה</label>
+                <select id="new-item-category" class="category-select w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="noteLabel">כמות / הערה</label>
+                <input id="new-item-note" type="text" data-i18n-placeholder="notePlaceholder" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="sm:col-span-2 flex items-end gap-1.5">
+                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors" data-i18n="addSubmitBtn">הוסף</button>
+                <button type="button" onclick="toggleAddPanel()" class="py-2 px-2.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+            </div>
+            <!-- Smart Sync-Back toggle (visible when trip is linked to a Personal Master List) -->
+            <label id="add-sync-master-wrap" class="hidden items-center gap-2 text-xs font-medium text-teal-800 dark:text-teal-300 cursor-pointer pt-1">
+              <input id="new-item-sync-master" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600" />
+              <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
+              <span data-i18n="syncBackAddLabel">הוסף גם לרשימת המאסטר האישית שלי לטיולים עתידיים</span>
+            </label>
+          </form>
+        </div>
+      </section>
+
+      <div id="category-jump-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      <section id="checklist-container" class="space-y-4"></section>
+
+      <section class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-database text-teal-600 dark:text-teal-400"></i>
+          <span data-i18n="footerSyncNote">כל שינוי נשמר מיידית במסד הנתונים PostgreSQL ומסונכרן לכל המכשירים שלך.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openConfirmModal('check_all_active')" class="px-3 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 font-medium transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-check-double"></i>
+            <span data-i18n="checkAllRequiredBtn">סמן את כל הנדרשים כנארזים</span>
+          </button>
+          <button onclick="openConfirmModal('restore_defaults')" class="px-3 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-slate-700 dark:text-slate-300 font-medium transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span data-i18n="restoreDefaultsBtn">שחזר פריטים מרשימת המאסטר</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- SECTION 2: MY PERSONAL MASTER LISTS (REUSABLE TEMPLATES)             -->
+    <!-- ==================================================================== -->
+    <main id="section-masters" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white" data-i18n="mastersTitle">הרשימות האישיות שלי (תבניות מאסטר)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="mastersSubtitle">רשימות קבועות שתוכל לערוך ולהפעיל מהן טיול חדש בלחיצה — בלי לאבד את ההתאמות שלך</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchSection('presets')" class="px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 text-xs font-semibold flex items-center gap-1.5 hover:bg-teal-100 transition-colors">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="browsePresetsBtn">שכפל מתבניות מוכנות</span>
+          </button>
+          <button onclick="openCreateMasterModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="newMasterBtn">רשימה אישית חדשה</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid of Personal Master Lists -->
+      <div id="masters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <!-- Selected Master List Editor -->
+      <div id="master-editor-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-folder-open text-teal-600"></i>
+              <h3 id="master-editor-title" class="font-bold text-base text-slate-900 dark:text-white"></h3>
+              <span id="master-editor-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 tabular-nums"></span>
+            </div>
+            <p id="master-editor-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openLaunchTripFromMasterModal(activeMasterList.id)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i class="fa-solid fa-plane-departure"></i>
+              <span data-i18n="startTripFromMasterBtn">התחל טיול מרשימה זו</span>
+            </button>
+            <button onclick="deleteActiveMasterList()" class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs" data-i18n-title="deleteMasterBtn">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Item to Master List -->
+        <form onsubmit="handleAddMasterItem(event)" class="p-4 border-b border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-teal-50/30 dark:bg-teal-950/10">
+          <div class="sm:col-span-5">
+            <input id="master-new-item-text" type="text" required data-i18n-placeholder="masterAddItemPlaceholder" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="master-new-item-category" class="category-select w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <input id="master-new-item-note" type="text" data-i18n-placeholder="notePlaceholder" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm" data-i18n="addSubmitBtn">הוסף</button>
+          </div>
+        </form>
+
+        <div id="master-editor-items" class="p-4 space-y-2 max-h-[540px] overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- SECTION 3: PRE-DEFINED COMPOSABLE TEMPLATES LIBRARY                  -->
+    <!-- ==================================================================== -->
+    <main id="section-presets" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white" data-i18n="presetsTitle">ספריית תבניות מוכנות (מרכיב חכם)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="presetsSubtitle">בחר סוג חופשה ופרופיל נוסע — המערכת תרכיב עבורך רשימה מותאמת שתוכל לשמור כרשימה אישית ולערוך בחופשיות</p>
+      </div>
+
+      <!-- Step 1: Activity Selector Cards -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+        <div class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center">1</span>
+          <span data-i18n="presetStep1">בחר סוג חופשה / פעילות</span>
+        </div>
+        <div id="preset-activities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Step 2: Composable Demographic Profile Layers -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+          <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center">2</span>
+          <span data-i18n="presetStep2">התאמה אישית לפי פרופיל (שכבות מודולריות)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Gender / Personal Care -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2" data-i18n="profileGenderLabel">התאמת ציוד וטיפוח</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button type="button" id="pg-any" onclick="setPresetOption('gender', 'any')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="genderAny">כללי</button>
+              <button type="button" id="pg-male" onclick="setPresetOption('gender', 'male')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="genderMale">גבר</button>
+              <button type="button" id="pg-female" onclick="setPresetOption('gender', 'female')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="genderFemale">אישה</button>
+            </div>
+          </div>
+
+          <!-- Age / Travel Style -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2" data-i18n="profileAgeLabel">גיל וסגנון נסיעה</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button type="button" id="pa-adult" onclick="setPresetOption('age_group', 'adult')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="ageAdult">סטנדרטי</button>
+              <button type="button" id="pa-young" onclick="setPresetOption('age_group', 'young')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="ageYoung">צעירים</button>
+              <button type="button" id="pa-senior" onclick="setPresetOption('age_group', 'senior')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="ageSenior">גיל שלישי</button>
+            </div>
+          </div>
+
+          <!-- Kids Toggle -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2" data-i18n="profileExtrasLabel">תוספות</label>
+            <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-children text-teal-600"></i>
+                <span data-i18n="withKidsLabel">נוסעים עם ילדים</span>
+              </span>
+              <input id="preset-with-kids" type="checkbox" onchange="setPresetOption('with_kids', this.checked)" class="w-4 h-4 accent-teal-600 rounded" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Live Preview & Clone into Personal Master Lists -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center">3</span>
+            <span data-i18n="presetStep3">תצוגה מקדימה ושמירה לרשימות האישיות</span>
+            <span id="preset-preview-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 tabular-nums"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="presetSaveTitleLabel">שם הרשימה האישית שלך *</label>
+            <input id="preset-save-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="md:col-span-3">
+            <button onclick="savePresetToPersonalLists(false)" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i class="fa-solid fa-bookmark"></i>
+              <span data-i18n="saveToMyListsBtn">שמור לרשימות שלי</span>
+            </button>
+          </div>
+          <div class="md:col-span-4">
+            <button onclick="savePresetToPersonalLists(true)" class="w-full py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm shadow-teal-500/20 flex items-center justify-center gap-1.5 transition-all">
+              <i class="fa-solid fa-plane-departure"></i>
+              <span data-i18n="saveAndStartTripBtn">שמור והתחל טיול עכשיו</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="preset-preview-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto pt-1"></div>
+      </div>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- SECTION 4: USER PACKING STATS + BEHAVIORAL PRUNING INSIGHTS          -->
+    <!-- ==================================================================== -->
+    <main id="section-stats" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white" data-i18n="statsTitle">סטטיסטיקות אריזה אישיות</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statsSubtitle">סיכום מצטבר של כל הטיולים, אחוזי מוכנות ותובנות חכמות מההרגלים שלך</p>
+        </div>
+        <button onclick="loadStats()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span data-i18n="refreshBtn">רענן</span>
+        </button>
+      </div>
+
+      <!-- Behavioral Pruning Insights Banner -->
+      <div id="stats-pruning-card" class="hidden bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-800/60 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center"><i class="fa-solid fa-lightbulb"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-amber-950 dark:text-amber-200" data-i18n="pruningTitle">תובנות חכמות לשיפור רשימות המאסטר שלך</h3>
+            <p class="text-xs text-amber-800/80 dark:text-amber-300/80" data-i18n="pruningSubtitle">פריטים שסימנת שוב ושוב כ״לא נדרש״ — תוכל להסיר אותם מרשימת המאסטר בלחיצה</p>
+          </div>
+        </div>
+        <div id="stats-pruning-list" class="space-y-2"></div>
+      </div>
+
+      <div id="stats-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-teal-600"></i>
+            <span data-i18n="statsCatTitle">פילוח מוכנות לפי קטגוריות</span>
+          </h3>
+          <div id="stats-categories" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-ban text-amber-500"></i>
+            <span data-i18n="statsTopSkippedTitle">פריטים שסומנו הכי הרבה כ״לא נדרש״</span>
+          </h3>
+          <div id="stats-top-skipped" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-plane-departure text-teal-600"></i>
+            <span data-i18n="statsTripHistoryTitle">היסטוריית טיולים</span>
+          </h3>
+          <button onclick="openTripModal('create')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">+ <span data-i18n="newTripBtn">טיול חדש</span></button>
+        </div>
+        <div id="stats-trips-list" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- SECTION 5: ADMIN USER MANAGEMENT PANEL                               -->
+    <!-- ==================================================================== -->
+    <main id="section-admin" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white" data-i18n="adminTitle">ניהול משתמשים (מנהל מערכת)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="adminSubtitle">הרשמה ציבורית כבויה במצב פיתוח — כאן ניתן ליצור ולנהל חשבונות למשפחה או חברים</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-teal-600"></i>
+          <span data-i18n="adminAddUserTitle">הוספת משתמש חדש</span>
+        </h3>
+        <form onsubmit="handleAdminCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1" data-i18n="displayNameLabel">שם תצוגה</label>
+            <input id="admin-new-name" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1" data-i18n="emailLabel">אימייל</label>
+            <input id="admin-new-email" type="email" required dir="ltr" placeholder="user@domain.com" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1" data-i18n="passwordMin8Label">סיסמה (8+ תווים)</label>
+            <input id="admin-new-password" type="password" required minlength="8" dir="ltr" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left" />
+          </div>
+          <div class="sm:col-span-3 flex items-end gap-2">
+            <select id="admin-new-role" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="user" data-i18n="roleUser">משתמש</option>
+              <option value="admin" data-i18n="roleAdmin">מנהל</option>
+            </select>
+            <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors" data-i18n="createBtn">צור</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white" data-i18n="adminUsersListTitle">משתמשים רשומים</h3>
+        <div id="admin-users-list" class="space-y-2.5"></div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODALS                                                                 -->
+  <!-- ====================================================================== -->
+
+  <!-- Create / Edit Trip Modal -->
+  <div id="trip-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="trip-modal-title" class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2"></h3>
+        <button onclick="closeTripModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveTripModal(event)" class="p-5 space-y-4">
+        <input type="hidden" id="trip-modal-mode" value="create" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripNameLabel">שם הטיול *</label>
+          <input id="trip-title-input" type="text" required data-i18n-placeholder="tripNamePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripDestLabel">יעד (אופציונלי)</label>
+          <input id="trip-dest-input" type="text" data-i18n-placeholder="tripDestPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="startDateLabel">תאריך יציאה</label>
+            <input id="trip-start-input" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="endDateLabel">תאריך חזרה</label>
+            <input id="trip-end-input" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div id="trip-clone-section">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripTemplateLabel">בחר רשימת בסיס לטיול</label>
+          <select id="trip-source-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+        </div>
+        <div id="trip-status-section" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripStatusLabel">סטטוס טיול</label>
+          <select id="trip-status-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="active" data-i18n="statusActive">פעיל</option>
+            <option value="archived" data-i18n="statusArchived">בארכיון</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button id="trip-delete-btn" type="button" onclick="deleteCurrentTrip()" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i><span data-i18n="deleteTripBtn">מחק טיול</span>
+          </button>
+          <div class="flex items-center gap-2 ms-auto">
+            <button type="button" onclick="closeTripModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-medium" data-i18n="cancelBtn">ביטול</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold" data-i18n="saveBtn">שמור</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Custom Master List Modal -->
+  <div id="create-master-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-teal-600"></i>
+          <span data-i18n="newMasterBtn">רשימה אישית חדשה</span>
+        </h3>
+        <button onclick="closeCreateMasterModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleCreateMasterList(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="masterNameLabel">שם הרשימה האישית *</label>
+          <input id="new-master-title" type="text" required data-i18n-placeholder="masterNamePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="masterDescLabel">תיאור (אופציונלי)</label>
+          <input id="new-master-desc" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="new-master-seed43" type="checkbox" checked class="w-4 h-4 accent-teal-600 rounded" />
+          <span data-i18n="masterSeedCoreLabel">התחל עם פריטי חובה בסיסיים לנסיעה</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCreateMasterModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" data-i18n="cancelBtn">ביטול</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold" data-i18n="createBtn">צור</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Item Modal (With Smart Sync-Back Delete Checkbox) -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-teal-600"></i>
+          <span data-i18n="editItemTitle">עריכת פריט</span>
+        </h3>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveEditedItem(event)" class="p-5 space-y-4">
+        <input type="hidden" id="edit-item-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="itemNameLabel">שם הפריט</label>
+          <input id="edit-item-text" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="categoryLabel">קטגוריה</label>
+            <select id="edit-item-category" class="category-select w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="itemStatusLabel">מצב בטיול הנוכחי</label>
+            <select id="edit-item-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="pending" data-i18n="optPending">⏳ נותר לארוז</option>
+              <option value="packed" data-i18n="optPacked">✅ נארז במזוודה</option>
+              <option value="skipped" data-i18n="optSkipped">⊘ לא נדרש לטיול זה</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="noteOptionalLabel">כמות או הערה אישית (אופציונלי)</label>
+          <input id="edit-item-note" type="text" data-i18n-placeholder="noteEditPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <label id="edit-delete-sync-wrap" class="hidden items-center gap-2 text-xs text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="edit-delete-sync-master" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+          <span data-i18n="syncBackDeleteLabel">במחיקה — הסר גם מרשימת המאסטר האישית</span>
+        </label>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="deleteItemFromModal()" class="px-3.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-regular fa-trash-can"></i><span data-i18n="deleteItemBtn">מחק פריט</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-medium" data-i18n="cancelBtn">ביטול</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold" data-i18n="saveChangesBtn">שמור שינויים</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dual-Option Reset Modal -->
+  <div id="reset-trip-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-suitcase"></i></div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="resetModalTitle">איפוס רשימה לטיול</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="resetModalDesc">בחר כיצד לאפס את הסימונים בטיול הנוכחי:</p>
+          </div>
+        </div>
+        <button onclick="closeResetTripModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2.5 pt-1">
+        <button onclick="executeTripReset('full')" class="w-full text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 transition-all flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-teal-100 dark:bg-teal-900/50 text-teal-600 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-rotate"></i></div>
+          <div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white" data-i18n="resetFullTitle">איפוס מלא לטיול חדש (מומלץ)</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="resetFullDesc">מחזיר את כל הפריטים (כולל "נארז" ו"לא נדרש") למצב "נותר לארוז".</p>
+          </div>
+        </button>
+        <button onclick="executeTripReset('unpack_only')" class="w-full text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-all flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-box-open"></i></div>
+          <div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white" data-i18n="resetUnpackTitle">איפוס סימוני "נארז" בלבד</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="resetUnpackDesc">מבטל רק סימוני "נארז" ושומר על "לא נדרש" (מצוין לטיסת חזור!).</p>
+          </div>
+        </button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button onclick="closeResetTripModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium" data-i18n="cancelBtn">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-base text-slate-900 dark:text-white"></h3>
+          <p id="confirm-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium" data-i18n="cancelBtn">ביטול</button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="changePasswordTitle">שינוי סיסמה</h3>
+        <button onclick="closePasswordModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="currentPasswordLabel">סיסמה נוכחית</label>
+          <input id="pwd-current" type="password" required dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="newPasswordLabel">סיסמה חדשה (8+ תווים)</label>
+          <input id="pwd-new" type="password" required minlength="8" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" data-i18n="cancelBtn">ביטול</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold" data-i18n="updatePasswordBtn">עדכן סיסמה</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 border border-slate-700/50">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-teal-400 dark:text-teal-600"></i>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <script>
+    /********************************************************************
+     * 1. FULL I18N DICTIONARY (HEBREW RTL, RUSSIAN LTR, ENGLISH LTR)
+     ********************************************************************/
+    const I18N = {
+      he: {
+        dir: 'rtl',
+        pageTitle: 'PackMe | רשימת אריזה חכמה לחופשה',
+        loadingText: 'טוען את PackMe...',
+        authBrandTitle: 'PackMe • רשימת אריזה',
+        authSubtitle: 'תבניות אישיות, רשימות מוכנות לסקי/חוף/עיר, סנכרון מלא וסטטיסטיקות',
+        devModeBadge: 'גישה פרטית • סביבת פיתוח',
+        selectLanguageLabel: 'שפת ממשק',
+        tabLogin: 'התחברות',
+        tabRegister: 'הרשמה',
+        loginSubmit: 'כניסה למערכת',
+        registerSubmit: 'יצירת חשבון',
+        displayNameLabel: 'שם תצוגה',
+        displayNamePlaceholder: 'לדוגמה: איגור',
+        emailLabel: 'כתובת אימייל',
+        passwordLabel: 'סיסמה',
+        passwordMin8Label: 'סיסמה (8+ תווים)',
+        signupDisabledNote: 'הרשמה ציבורית כבויה. משתמשים חדשים נוצרים ע״י מנהל המערכת.',
+        cloudSyncSubtitle: 'מסונכרן לענן • מחובר ל-PostgreSQL',
+        soundTooltip: 'צלילי סימון',
+        themeTooltip: 'מצב תצוגה כהה/בהיר',
+        changePasswordTitle: 'שינוי סיסמה',
+        logoutLabel: 'התנתקות',
+        logoutShort: 'יציאה',
+        navChecklist: 'טיול פעיל',
+        navMasters: 'הרשימות שלי',
+        navPresets: 'תבניות מוכנות',
+        navStats: 'סטטיסטיקות',
+        navAdmin: 'משתמשים',
+        newTripBtn: 'טיול חדש',
+        createTripTitle: 'יצירת טיול חדש',
+        editTripTitle: 'עריכת פרטי טיול',
+        linkedMasterPrefix: 'מאסטר:',
+        counterPacked: 'נארזו:',
+        counterRemaining: 'נותרו:',
+        counterSkipped: 'לא נדרש:',
+        milestone0: '0% התחלה',
+        milestone50: '50% חצי דרך',
+        milestone100: '100% מוכנים לטיסה ✈️',
+        chipAllSkipped: 'כל הפריטים סומנו כלא נדרשים ⊘',
+        chip0: 'מתחילים לארוז! 🧳',
+        chip25: 'חימום מנועים 🚀',
+        chip50: 'מתקדמים מצוין 👍',
+        chip75: 'עברנו את החצי! 🏖️',
+        chip99: 'כמעט מוכנים לטיסה! ✈️',
+        chip100: 'הכל ארוז! 100% 🎉',
+        celebrationTitle: 'כל הפריטים הנדרשים לטיול נארזו! (100%)',
+        celebrationSubWithSkipped: (p, s) => `ארזת את כל ${p} הפריטים הנדרשים לטיול (ללא ${s} פריטים שסומנו כלא נדרשים). חופשה נעימה! ✈️🌴`,
+        celebrationSubAll: 'כל הפריטים ברשימה סומנו כנארזים. חופשה נעימה! ✈️🌴',
+        celebrateAgain: 'חגוג שוב',
+        filterAll: 'הכל',
+        filterRemaining: 'נותר לארוז',
+        filterPacked: 'נארז ✓',
+        filterSkipped: 'לא נדרש ⊘',
+        viewCategorized: 'לפי קטגוריות',
+        viewOriginal: 'סדר מקורי',
+        searchPlaceholder: 'חיפוש פריט ברשימה (למשל: מטען, חולצות, מעיל, סקי...)',
+        copyBtn: 'העתק',
+        resetBtn: 'איפוס',
+        addItemBtn: 'הוסף פריט',
+        itemNameReq: 'שם הפריט *',
+        itemNameLabel: 'שם הפריט',
+        newItemPlaceholder: 'לדוגמה: דרכון וכרטיס טיסה',
+        categoryLabel: 'קטגוריה',
+        noteLabel: 'כמות / הערה',
+        noteOptionalLabel: 'כמות או הערה אישית (אופציונלי)',
+        notePlaceholder: 'x3 / בתיק יד',
+        noteEditPlaceholder: 'לדוגמה: 5 זוגות / לשים בתיק גב',
+        addSubmitBtn: 'הוסף',
+        syncBackAddLabel: 'הוסף גם לרשימת המאסטר האישית שלי לטיולים עתידיים',
+        syncBackDeleteLabel: 'במחיקה — הסר גם מרשימת המאסטר האישית',
+        allCategoriesChip: 'כל הקטגוריות',
+        customTag: 'מותאם',
+        badgePacked: 'נארז ✓',
+        badgeSkipped: 'לא נדרש ⊘',
+        btnRestoreItem: 'החזר',
+        btnSkipItem: 'לא נדרש',
+        catSkippedLabel: (n) => `${n} לא נדרש`,
+        originalListHeader: (n) => `סדר הרשימה (1 עד ${n})`,
+        showingItemsCount: (n) => `מציג ${n} פריטים`,
+        emptyTitle: 'לא נמצאו פריטים תואמים',
+        emptyDefault: 'אין פריטים להצגה בתצוגה זו.',
+        emptySearch: (q) => `לא נמצאו תוצאות עבור "${q}".`,
+        emptyUnpacked: 'אין פריטים שממתינים לאריזה! 🎉',
+        emptyPacked: 'עדיין לא סימנת פריטים כנארזים.',
+        emptySkipped: 'אין פריטים שסומנו כ״לא נדרש לטיול״.',
+        showAllItemsBtn: 'הצג את כל הפריטים',
+        footerSyncNote: 'כל שינוי נשמר מיידית במסד הנתונים PostgreSQL ומסונכרן לכל המכשירים שלך.',
+        checkAllRequiredBtn: 'סמן את כל הנדרשים כנארזים',
+        restoreDefaultsBtn: 'שחזר פריטים מרשימת המאסטר',
+        mastersTitle: 'הרשימות האישיות שלי (תבניות מאסטר)',
+        mastersSubtitle: 'רשימות קבועות שתוכל לערוך ולהפעיל מהן טיול חדש בלחיצה — בלי לאבד את ההתאמות שלך',
+        browsePresetsBtn: 'שכפל מתבניות מוכנות',
+        newMasterBtn: 'רשימה אישית חדשה',
+        startTripFromMasterBtn: 'התחל טיול מרשימה זו',
+        editMasterBtn: 'ערוך פריטים',
+        deleteMasterBtn: 'מחק רשימה אישית',
+        masterNameLabel: 'שם הרשימה האישית *',
+        masterNamePlaceholder: 'למשל: רשימת הסקי האישית שלי',
+        masterDescLabel: 'תיאור (אופציונלי)',
+        masterSeedCoreLabel: 'התחל עם פריטי חובה בסיסיים לנסיעה',
+        masterAddItemPlaceholder: 'הוסף פריט קבוע לרשימת המאסטר...',
+        itemsCountWord: (n) => `${n} פריטים`,
+        noMastersYet: 'אין לך עדיין רשימות מאסטר אישיות. שכפל אחת מתבניות מוכנות או צור חדשה!',
+        presetsTitle: 'ספריית תבניות מוכנות (מרכיב חכם)',
+        presetsSubtitle: 'בחר סוג חופשה ופרופיל נוסע — המערכת תרכיב עבורך רשימה מותאמת שתוכל לשמור כרשימה אישית ולערוך בחופשיות',
+        presetStep1: 'בחר סוג חופשה / פעילות',
+        presetStep2: 'התאמה אישית לפי פרופיל (שכבות מודולריות)',
+        presetStep3: 'תצוגה מקדימה ושמירה לרשימות האישיות',
+        profileGenderLabel: 'התאמת ציוד וטיפוח',
+        genderAny: 'כללי',
+        genderMale: 'גבר',
+        genderFemale: 'אישה',
+        profileAgeLabel: 'גיל וסגנון נסיעה',
+        ageAdult: 'סטנדרטי',
+        ageYoung: 'צעירים',
+        ageSenior: 'גיל שלישי',
+        profileExtrasLabel: 'תוספות',
+        withKidsLabel: 'נוסעים עם ילדים',
+        presetSaveTitleLabel: 'שם הרשימה האישית שלך *',
+        saveToMyListsBtn: 'שמור לרשימות שלי',
+        saveAndStartTripBtn: 'שמור והתחל טיול עכשיו',
+        pruningTitle: 'תובנות חכמות לשיפור רשימות המאסטר שלך',
+        pruningSubtitle: 'פריטים שסימנת שוב ושוב כ״לא נדרש״ — תוכל להסיר אותם מרשימת המאסטר בלחיצה',
+        pruningHintLine: (item, cnt, ml) => `סימנת את "${item}" כלא נדרש ב-${cnt} טיולים${ml ? ` (מתוך: ${ml})` : ''}`,
+        pruneFromMasterBtn: 'הסר מהמאסטר',
+        statsTitle: 'סטטיסטיקות אריזה אישיות',
+        statsSubtitle: 'סיכום מצטבר של כל הטיולים, אחוזי מוכנות ותובנות חכמות מההרגלים שלך',
+        refreshBtn: 'רענן',
+        statsCatTitle: 'פילוח מוכנות לפי קטגוריות',
+        statsTopSkippedTitle: 'פריטים שסומנו הכי הרבה כ״לא נדרש״',
+        statsTripHistoryTitle: 'היסטוריית טיולים',
+        kpiTrips: 'סה״כ טיולים',
+        kpiCompletedSub: (n) => `${n} הושלמו (100%)`,
+        kpiReadiness: 'מוכנות ממוצעת',
+        kpiActiveSub: (n) => `${n} רשימות מאסטר אישיות`,
+        kpiPacked: 'פריטים שנארזו',
+        kpiPendingSub: (n) => `${n} ממתינים`,
+        kpiActions: 'פעולות אריזה',
+        kpiSkippedSub: (n) => `${n} סומנו כלא נדרש`,
+        noSkippedYet: 'עדיין לא סומנו פריטים כ״לא נדרש לטיול״.',
+        tripPackedRatio: (p, r) => `${p}/${r} פריטים נארזו`,
+        adminTitle: 'ניהול משתמשים (מנהל מערכת)',
+        adminSubtitle: 'הרשמה ציבורית כבויה במצב פיתוח — כאן ניתן ליצור ולנהל חשבונות למשפחה או חברים',
+        adminAddUserTitle: 'הוספת משתמש חדש',
+        adminUsersListTitle: 'משתמשים רשומים',
+        roleUser: 'משתמש',
+        roleAdmin: 'מנהל',
+        statusDisabled: 'מושבת',
+        currentAccountLabel: 'החשבון הנוכחי',
+        disableUserBtn: 'השבת משתמש',
+        enableUserBtn: 'הפעל משתמש',
+        createBtn: 'צור',
+        tripNameLabel: 'שם הטיול *',
+        tripNamePlaceholder: 'למשל: סקי לה ארק ינואר 2027',
+        tripDestLabel: 'יעד (אופציונלי)',
+        tripDestPlaceholder: 'למשל: צרפת / יוון / יפן',
+        startDateLabel: 'תאריך יציאה',
+        endDateLabel: 'תאריך חזרה',
+        tripTemplateLabel: 'בחר רשימת בסיס לטיול',
+        tplMasterPrefix: '⭐ רשימה אישית:',
+        tplDefaults: 'פריטי חובה בסיסיים לנסיעה',
+        tplClonePrefix: 'שכפל מטיול קודם:',
+        tplEmpty: 'רשימה ריקה',
+        tripStatusLabel: 'סטטוס טיול',
+        statusActive: 'פעיל',
+        statusArchived: 'בארכיון',
+        archivedTag: 'ארכיון',
+        deleteTripBtn: 'מחק טיול',
+        cancelBtn: 'ביטול',
+        saveBtn: 'שמור',
+        saveChangesBtn: 'שמור שינויים',
+        editItemTitle: 'עריכת פריט',
+        itemStatusLabel: 'מצב בטיול הנוכחי',
+        optPending: '⏳ נותר לארוז',
+        optPacked: '✅ נארז במזוודה',
+        optSkipped: '⊘ לא נדרש לטיול זה',
+        deleteItemBtn: 'מחק פריט',
+        resetModalTitle: 'איפוס רשימה לטיול',
+        resetModalDesc: 'בחר כיצד לאפס את הסימונים בטיול הנוכחי:',
+        resetFullTitle: 'איפוס מלא לטיול חדש (מומלץ)',
+        resetFullDesc: 'מחזיר את כל הפריטים (כולל "נארז" ו"לא נדרש") למצב "נותר לארוז".',
+        resetUnpackTitle: 'איפוס סימוני "נארז" בלבד',
+        resetUnpackDesc: 'מבטל רק סימוני "נארז" ושומר על "לא נדרש" (מצוין לטיסת חזור!).',
+        confirmCheckAllTitle: 'סימון כל הפריטים הנדרשים כנארזים',
+        confirmCheckAllDesc: 'כל הפריטים שנותרו לארוז יסומנו כ"נארז ✓" (פריטים שלא נדרשים לא ישתנו).',
+        confirmCheckAllBtn: 'סמן הכל כנארז',
+        confirmRestoreTitle: 'שחזור פריטי בסיס לטיול',
+        confirmRestoreDesc: 'פעולה זו תטען מחדש את הפריטים מרשימת המאסטר המקושרת (או מפריטי החובה הבסיסיים).',
+        confirmRestoreBtn: 'שחזר פריטים',
+        currentPasswordLabel: 'סיסמה נוכחית',
+        newPasswordLabel: 'סיסמה חדשה (8+ תווים)',
+        updatePasswordBtn: 'עדכן סיסמה',
+        defaultStarterTripTitle: 'החופשה הבאה שלי',
+        toastWelcome: (n) => `ברוך הבא, ${n}! ✈️`,
+        toastLoggedOut: 'התנתקת בהצלחה',
+        toastTripUpdated: 'פרטי הטיול עודכנו',
+        toastTripCreated: (t) => `הטיול "${t}" נוצר בהצלחה! ✈️`,
+        toastTripDeleted: (t) => `הטיול "${t}" נמחק`,
+        toastMasterCreated: (t) => `הרשימה האישית "${t}" נשמרה! ⭐`,
+        toastMasterDeleted: 'הרשימה האישית נמחקה',
+        toastPruned: 'הפריט הוסר מרשימת המאסטר בהצלחה ✂️',
+        toastItemRestored: (t) => `"${t}" הוחזר לרשימת הטיול`,
+        toastSaveError: (m) => `שגיאה בשמירה: ${m}`,
+        toastItemAdded: (t) => `הפריט "${t}" נוסף לרשימה!`,
+        toastItemAddedSynced: (t) => `"${t}" נוסף לטיול וגם לרשימת המאסטר ⭐`,
+        toastItemUpdated: 'הפריט עודכן בהצלחה',
+        toastItemDeleted: (t) => `הפריט "${t}" הוסר`,
+        toastResetFull: 'בוצע איפוס מלא לטיול! ✈️',
+        toastResetUnpack: 'סימוני "נארז" אופסו 🧳',
+        toastCheckedAll: 'כל הפריטים הנדרשים סומנו כנארזים! 🎉',
+        toastRestored43: 'פריטי הבסיס שוחזרו בהצלחה',
+        toastUserCreated: 'המשתמש נוצר בהצלחה!',
+        toastUserEnabled: 'המשתמש הופעל',
+        toastUserDisabled: 'המשתמש הושבת',
+        toastPasswordUpdated: 'הסיסמה עודכנה בהצלחה 🔒',
+        toastSoundOn: 'צלילי סימון הופעלו 🔊',
+        toastSoundOff: 'צלילי סימון הושתקו 🔇',
+        toastCopied: 'הרשימה הועתקה ללוח! 📋',
+        exportHeader: (title, p, req, pct) => `✈️ ${title} (${p}/${req} נארזו - ${pct}%)`,
+        exportRemaining: (n) => `📌 נותר לארוז (${n}):`,
+        exportPacked: (n) => `✅ כבר במזוודה (${n}):`,
+        exportSkipped: (n) => `⊘ לא נדרש לטיול זה (${n}):`,
+        categories: {
+          clothing: { name: 'ביגוד והנעלה', sub: 'Clothing & Footwear' },
+          electronics: { name: 'אלקטרוניקה וגאדג׳טים', sub: 'Electronics & Gadgets' },
+          toiletries: { name: 'טואלטיקה, בריאות והיגיינה', sub: 'Toiletries & Health' },
+          flight: { name: 'טיסה, אביזרים ושונות', sub: 'Flight & Accessories' }
+        }
+      },
+
+      ru: {
+        dir: 'ltr',
+        pageTitle: 'PackMe | Умный список вещей в отпуск',
+        loadingText: 'Загрузка PackMe...',
+        authBrandTitle: 'PackMe • Список вещей',
+        authSubtitle: 'Личные шаблоны, готовые наборы (лыжи/пляж/город), облачная синхронизация и статистика',
+        devModeBadge: 'Приватный доступ • Режим разработки',
+        selectLanguageLabel: 'Язык интерфейса',
+        tabLogin: 'Вход',
+        tabRegister: 'Регистрация',
+        loginSubmit: 'Войти',
+        registerSubmit: 'Создать аккаунт',
+        displayNameLabel: 'Имя',
+        displayNamePlaceholder: 'Например: Игорь',
+        emailLabel: 'Электронная почта',
+        passwordLabel: 'Пароль',
+        passwordMin8Label: 'Пароль (мин. 8 символов)',
+        signupDisabledNote: 'Публичная регистрация отключена. Новые аккаунты создаёт администратор.',
+        cloudSyncSubtitle: 'Облачная синхронизация • PostgreSQL',
+        soundTooltip: 'Звуковые эффекты',
+        themeTooltip: 'Светлая / тёмная тема',
+        changePasswordTitle: 'Смена пароля',
+        logoutLabel: 'Выйти',
+        logoutShort: 'Выход',
+        navChecklist: 'Поездка',
+        navMasters: 'Мои шаблоны',
+        navPresets: 'Готовые наборы',
+        navStats: 'Статистика',
+        navAdmin: 'Пользователи',
+        newTripBtn: 'Новая поездка',
+        createTripTitle: 'Создать новую поездку',
+        editTripTitle: 'Редактировать поездку',
+        linkedMasterPrefix: 'Шаблон:',
+        counterPacked: 'Собрано:',
+        counterRemaining: 'Осталось:',
+        counterSkipped: 'Не нужно:',
+        milestone0: '0% Старт',
+        milestone50: '50% Половина',
+        milestone100: '100% К вылету готов ✈️',
+        chipAllSkipped: 'Все вещи отмечены как ненужные ⊘',
+        chip0: 'Начинаем сборы! 🧳',
+        chip25: 'Хорошее начало 🚀',
+        chip50: 'Отличный прогресс 👍',
+        chip75: 'Больше половины готово! 🏖️',
+        chip99: 'Почти готовы к вылету! ✈️',
+        chip100: 'Всё собрано! 100% 🎉',
+        celebrationTitle: 'Все нужные вещи собраны! (100%)',
+        celebrationSubWithSkipped: (p, s) => `Вы собрали все ${p} нужных вещей (исключая ${s} ненужных). Приятного отдыха! ✈️🌴`,
+        celebrationSubAll: 'Все вещи в чемодане. Приятного отдыха! ✈️🌴',
+        celebrateAgain: 'Ещё конфетти',
+        filterAll: 'Все',
+        filterRemaining: 'Собрать',
+        filterPacked: 'Собрано ✓',
+        filterSkipped: 'Не нужно ⊘',
+        viewCategorized: 'По категориям',
+        viewOriginal: 'Исходный порядок',
+        searchPlaceholder: 'Поиск вещи (зарядка, куртка, лыжи...)',
+        copyBtn: 'Копировать',
+        resetBtn: 'Сброс',
+        addItemBtn: 'Добавить',
+        itemNameReq: 'Название вещи *',
+        itemNameLabel: 'Название вещи',
+        newItemPlaceholder: 'Например: Паспорт и билеты',
+        categoryLabel: 'Категория',
+        noteLabel: 'Кол-во / заметка',
+        noteOptionalLabel: 'Количество или заметка (необязательно)',
+        notePlaceholder: 'x3 / в ручную кладь',
+        noteEditPlaceholder: 'Например: 5 пар / в рюкзак',
+        addSubmitBtn: 'Добавить',
+        syncBackAddLabel: 'Также сохранить в мой личный шаблон для будущих поездок',
+        syncBackDeleteLabel: 'При удалении — также убрать из личного шаблона',
+        allCategoriesChip: 'Все категории',
+        customTag: 'Своё',
+        badgePacked: 'Собрано ✓',
+        badgeSkipped: 'Не нужно ⊘',
+        btnRestoreItem: 'Вернуть',
+        btnSkipItem: 'Не нужно',
+        catSkippedLabel: (n) => `${n} не нужно`,
+        originalListHeader: (n) => `Порядок списка (1 – ${n})`,
+        showingItemsCount: (n) => `Показано: ${n}`,
+        emptyTitle: 'Ничего не найдено',
+        emptyDefault: 'В этом разделе нет вещей.',
+        emptySearch: (q) => `По запросу "${q}" ничего не найдено.`,
+        emptyUnpacked: 'Все нужные вещи уже собраны! 🎉',
+        emptyPacked: 'Вы пока не отметили собранные вещи.',
+        emptySkipped: 'Нет вещей со статусом «Не нужно».',
+        showAllItemsBtn: 'Показать все вещи',
+        footerSyncNote: 'Все изменения мгновенно сохраняются в PostgreSQL и синхронизируются между устройствами.',
+        checkAllRequiredBtn: 'Отметить все нужные как собранные',
+        restoreDefaultsBtn: 'Восстановить из шаблона',
+        mastersTitle: 'Мои личные шаблоны (Мастер-списки)',
+        mastersSubtitle: 'Многоразовые личные списки — редактируйте их под себя и запускайте новые поездки в 1 клик',
+        browsePresetsBtn: 'Выбрать из готовых',
+        newMasterBtn: 'Новый шаблон',
+        startTripFromMasterBtn: 'Начать поездку по шаблону',
+        editMasterBtn: 'Редактировать',
+        deleteMasterBtn: 'Удалить шаблон',
+        masterNameLabel: 'Название личного шаблона *',
+        masterNamePlaceholder: 'Например: Мой горнолыжный список',
+        masterDescLabel: 'Описание (необязательно)',
+        masterSeedCoreLabel: 'Начать с базового набора для путешествий',
+        masterAddItemPlaceholder: 'Добавить постоянную вещь в шаблон...',
+        itemsCountWord: (n) => `${n} вещ.`,
+        noMastersYet: 'У вас пока нет личных шаблонов. Клонируйте готовый набор или создайте свой!',
+        presetsTitle: 'Библиотека готовых шаблонов (Конструктор)',
+        presetsSubtitle: 'Выберите тип отдыха и профиль — система соберёт список, который можно сохранить в «Мои шаблоны» и редактировать',
+        presetStep1: 'Выберите тип отдыха / активности',
+        presetStep2: 'Профиль путешественника (модульные слои)',
+        presetStep3: 'Предпросмотр и сохранение в личные шаблоны',
+        profileGenderLabel: 'Уход и личные вещи',
+        genderAny: 'Любой',
+        genderMale: 'Мужской',
+        genderFemale: 'Женский',
+        profileAgeLabel: 'Возраст и стиль',
+        ageAdult: 'Стандарт',
+        ageYoung: 'Молодёжь',
+        ageSenior: 'Старший возраст',
+        profileExtrasLabel: 'Дополнительно',
+        withKidsLabel: 'Поездка с детьми',
+        presetSaveTitleLabel: 'Название вашего шаблона *',
+        saveToMyListsBtn: 'Сохранить в «Мои шаблоны»',
+        saveAndStartTripBtn: 'Сохранить и начать поездку',
+        pruningTitle: 'Умные подсказки по вашим шаблонам',
+        pruningSubtitle: 'Вещи, которые вы неоднократно отмечали как «Не нужно» — можно убрать из шаблона в 1 клик',
+        pruningHintLine: (item, cnt, ml) => `«${item}» отмечено как «Не нужно» в ${cnt} поездках${ml ? ` (шаблон: ${ml})` : ''}`,
+        pruneFromMasterBtn: 'Убрать из шаблона',
+        statsTitle: 'Личная статистика сборов',
+        statsSubtitle: 'Сводка по всем поездкам, готовность и умные подсказки на основе вашей истории',
+        refreshBtn: 'Обновить',
+        statsCatTitle: 'Готовность по категориям',
+        statsTopSkippedTitle: 'Чаще всего отмечены как «Не нужно»',
+        statsTripHistoryTitle: 'История поездок',
+        kpiTrips: 'Всего поездок',
+        kpiCompletedSub: (n) => `${n} завершено (100%)`,
+        kpiReadiness: 'Средняя готовность',
+        kpiActiveSub: (n) => `${n} личных шаблонов`,
+        kpiPacked: 'Вещей собрано',
+        kpiPendingSub: (n) => `${n} ожидают`,
+        kpiActions: 'Действий сборов',
+        kpiSkippedSub: (n) => `${n} не понадобилось`,
+        noSkippedYet: 'Пока нет вещей со статусом «Не нужно».',
+        tripPackedRatio: (p, r) => `Собрано ${p}/${r} вещей`,
+        adminTitle: 'Управление пользователями (Админ)',
+        adminSubtitle: 'Публичная регистрация отключена — создавайте и управляйте аккаунтами здесь',
+        adminAddUserTitle: 'Добавить пользователя',
+        adminUsersListTitle: 'Зарегистрированные пользователи',
+        roleUser: 'Пользователь',
+        roleAdmin: 'Админ',
+        statusDisabled: 'Отключён',
+        currentAccountLabel: 'Текущий аккаунт',
+        disableUserBtn: 'Отключить',
+        enableUserBtn: 'Включить',
+        createBtn: 'Создать',
+        tripNameLabel: 'Название поездки *',
+        tripNamePlaceholder: 'Например: Лыжи Лез Арк янв. 2027',
+        tripDestLabel: 'Направление (необязательно)',
+        tripDestPlaceholder: 'Например: Франция / Греция / Япония',
+        startDateLabel: 'Дата вылета',
+        endDateLabel: 'Дата возвращения',
+        tripTemplateLabel: 'Базовый список для поездки',
+        tplMasterPrefix: '⭐ Личный шаблон:',
+        tplDefaults: 'Базовый набор путешественника',
+        tplClonePrefix: 'Скопировать из поездки:',
+        tplEmpty: 'Пустой список',
+        tripStatusLabel: 'Статус поездки',
+        statusActive: 'Активная',
+        statusArchived: 'В архиве',
+        archivedTag: 'Архив',
+        deleteTripBtn: 'Удалить поездку',
+        cancelBtn: 'Отмена',
+        saveBtn: 'Сохранить',
+        saveChangesBtn: 'Сохранить изменения',
+        editItemTitle: 'Редактировать вещь',
+        itemStatusLabel: 'Статус в поездке',
+        optPending: '⏳ Нужно собрать',
+        optPacked: '✅ В чемодане',
+        optSkipped: '⊘ Не нужно в этой поездке',
+        deleteItemBtn: 'Удалить вещь',
+        resetModalTitle: 'Сброс списка поездки',
+        resetModalDesc: 'Выберите способ сброса отметок для текущей поездки:',
+        resetFullTitle: 'Полный сброс для новой поездки (рекомендуется)',
+        resetFullDesc: 'Возвращает все вещи (включая «Собрано» и «Не нужно») в статус «Собрать».',
+        resetUnpackTitle: 'Сбросить только «Собрано»',
+        resetUnpackDesc: 'Снимает отметки «Собрано», сохраняя «Не нужно» (удобно для обратного рейса!).',
+        confirmCheckAllTitle: 'Отметить все нужные вещи как собранные',
+        confirmCheckAllDesc: 'Все оставшиеся вещи будут отмечены как «Собрано ✓» (ненужные останутся без изменений).',
+        confirmCheckAllBtn: 'Отметить всё',
+        confirmRestoreTitle: 'Восстановить базовый список',
+        confirmRestoreDesc: 'Вещи будут перезагружены из связанного шаблона (или базового набора).',
+        confirmRestoreBtn: 'Восстановить',
+        currentPasswordLabel: 'Текущий пароль',
+        newPasswordLabel: 'Новый пароль (мин. 8 символов)',
+        updatePasswordBtn: 'Обновить пароль',
+        defaultStarterTripTitle: 'Мой следующий отпуск',
+        toastWelcome: (n) => `Добро пожаловать, ${n}! ✈️`,
+        toastLoggedOut: 'Вы вышли из системы',
+        toastTripUpdated: 'Поездка обновлена',
+        toastTripCreated: (t) => `Поездка «${t}» создана! ✈️`,
+        toastTripDeleted: (t) => `Поездка «${t}» удалена`,
+        toastMasterCreated: (t) => `Личный шаблон «${t}» сохранён! ⭐`,
+        toastMasterDeleted: 'Шаблон удалён',
+        toastPruned: 'Вещь удалена из личного шаблона ✂️',
+        toastItemRestored: (t) => `«${t}» возвращено в список`,
+        toastSaveError: (m) => `Ошибка сохранения: ${m}`,
+        toastItemAdded: (t) => `«${t}» добавлено в список!`,
+        toastItemAddedSynced: (t) => `«${t}» добавлено в поездку и в личный шаблон ⭐`,
+        toastItemUpdated: 'Вещь обновлена',
+        toastItemDeleted: (t) => `«${t}» удалено`,
+        toastResetFull: 'Список полностью сброшен! ✈️',
+        toastResetUnpack: 'Отметки «Собрано» сброшены 🧳',
+        toastCheckedAll: 'Все нужные вещи отмечены как собранные! 🎉',
+        toastRestored43: 'Базовый список восстановлен',
+        toastUserCreated: 'Пользователь успешно создан!',
+        toastUserEnabled: 'Пользователь активирован',
+        toastUserDisabled: 'Пользователь отключён',
+        toastPasswordUpdated: 'Пароль обновлён 🔒',
+        toastSoundOn: 'Звуки включены 🔊',
+        toastSoundOff: 'Звуки выключены 🔇',
+        toastCopied: 'Список скопирован в буфер обмена! 📋',
+        exportHeader: (title, p, req, pct) => `✈️ ${title} (собрано ${p}/${req} — ${pct}%)`,
+        exportRemaining: (n) => `📌 Осталось собрать (${n}):`,
+        exportPacked: (n) => `✅ Уже в чемодане (${n}):`,
+        exportSkipped: (n) => `⊘ Не нужно в этой поездке (${n}):`,
+        categories: {
+          clothing: { name: 'Одежда и обувь', sub: 'Clothing & Footwear' },
+          electronics: { name: 'Электроника и гаджеты', sub: 'Electronics & Gadgets' },
+          toiletries: { name: 'Гигиена и здоровье', sub: 'Toiletries & Health' },
+          flight: { name: 'Перелёт и аксессуары', sub: 'Flight & Accessories' }
+        }
+      },
+
+      en: {
+        dir: 'ltr',
+        pageTitle: 'PackMe | Smart Vacation Packing Checklist',
+        loadingText: 'Loading PackMe...',
+        authBrandTitle: 'PackMe • Packing Checklist',
+        authSubtitle: 'Reusable master templates, ski/beach/city presets, cross-device sync & packing stats',
+        devModeBadge: 'Private Access • Development Mode',
+        selectLanguageLabel: 'Language',
+        tabLogin: 'Sign In',
+        tabRegister: 'Sign Up',
+        loginSubmit: 'Sign In',
+        registerSubmit: 'Create Account',
+        displayNameLabel: 'Display Name',
+        displayNamePlaceholder: 'e.g. Igor',
+        emailLabel: 'Email Address',
+        passwordLabel: 'Password',
+        passwordMin8Label: 'Password (8+ chars)',
+        signupDisabledNote: 'Public signup is disabled. New users are created by an administrator.',
+        cloudSyncSubtitle: 'Cloud Synced • Connected to PostgreSQL',
+        soundTooltip: 'Sound effects',
+        themeTooltip: 'Toggle dark/light theme',
+        changePasswordTitle: 'Change Password',
+        logoutLabel: 'Sign Out',
+        logoutShort: 'Sign Out',
+        navChecklist: 'Active Trip',
+        navMasters: 'My Lists',
+        navPresets: 'Templates',
+        navStats: 'Stats',
+        navAdmin: 'Users',
+        newTripBtn: 'New Trip',
+        createTripTitle: 'Create New Trip',
+        editTripTitle: 'Edit Trip Details',
+        linkedMasterPrefix: 'Master:',
+        counterPacked: 'Packed:',
+        counterRemaining: 'Left:',
+        counterSkipped: 'Not needed:',
+        milestone0: '0% Start',
+        milestone50: '50% Halfway',
+        milestone100: '100% Ready to fly ✈️',
+        chipAllSkipped: 'All items marked not needed ⊘',
+        chip0: "Let's start packing! 🧳",
+        chip25: 'Warming up 🚀',
+        chip50: 'Great progress 👍',
+        chip75: 'Past halfway! 🏖️',
+        chip99: 'Almost ready for takeoff! ✈️',
+        chip100: 'All packed! 100% 🎉',
+        celebrationTitle: 'All required trip items are packed! (100%)',
+        celebrationSubWithSkipped: (p, s) => `You packed all ${p} required items (excluding ${s} skipped items). Have a great trip! ✈️🌴`,
+        celebrationSubAll: "Everything on your list is packed. Have a great trip! ✈️🌴",
+        celebrateAgain: 'Celebrate again',
+        filterAll: 'All',
+        filterRemaining: 'To Pack',
+        filterPacked: 'Packed ✓',
+        filterSkipped: 'Not Needed ⊘',
+        viewCategorized: 'By Category',
+        viewOriginal: 'Original Order',
+        searchPlaceholder: 'Search items (charger, shirts, ski, coat...)',
+        copyBtn: 'Copy',
+        resetBtn: 'Reset',
+        addItemBtn: 'Add Item',
+        itemNameReq: 'Item Name *',
+        itemNameLabel: 'Item Name',
+        newItemPlaceholder: 'e.g. Passport & boarding pass',
+        categoryLabel: 'Category',
+        noteLabel: 'Qty / Note',
+        noteOptionalLabel: 'Quantity or personal note (optional)',
+        notePlaceholder: 'x3 / carry-on',
+        noteEditPlaceholder: 'e.g. 5 pairs / put in backpack',
+        addSubmitBtn: 'Add',
+        syncBackAddLabel: 'Also add to my saved Master List for future trips',
+        syncBackDeleteLabel: 'When deleting, also remove from my saved Master List',
+        allCategoriesChip: 'All Categories',
+        customTag: 'Custom',
+        badgePacked: 'Packed ✓',
+        badgeSkipped: 'Not needed ⊘',
+        btnRestoreItem: 'Restore',
+        btnSkipItem: 'Skip',
+        catSkippedLabel: (n) => `${n} skipped`,
+        originalListHeader: (n) => `List order (1 to ${n})`,
+        showingItemsCount: (n) => `Showing ${n} items`,
+        emptyTitle: 'No matching items found',
+        emptyDefault: 'There are no items in this view.',
+        emptySearch: (q) => `No results found for "${q}".`,
+        emptyUnpacked: 'No items waiting to be packed! 🎉',
+        emptyPacked: 'No items marked as packed yet.',
+        emptySkipped: 'No items marked as not needed for this trip.',
+        showAllItemsBtn: 'Show all items',
+        footerSyncNote: 'Every change is saved immediately to PostgreSQL and synced across all your devices.',
+        checkAllRequiredBtn: 'Mark all required as packed',
+        restoreDefaultsBtn: 'Restore from Master List',
+        mastersTitle: 'My Personal Master Lists',
+        mastersSubtitle: 'Reusable personal templates — refine them over time and launch a new trip in one click',
+        browsePresetsBtn: 'Clone from Templates',
+        newMasterBtn: 'New Master List',
+        startTripFromMasterBtn: 'Start Trip from List',
+        editMasterBtn: 'Edit Items',
+        deleteMasterBtn: 'Delete Master List',
+        masterNameLabel: 'Master List Name *',
+        masterNamePlaceholder: 'e.g. My Personal Ski List',
+        masterDescLabel: 'Description (optional)',
+        masterSeedCoreLabel: 'Start with Core Travel Essentials',
+        masterAddItemPlaceholder: 'Add a staple item to this Master List...',
+        itemsCountWord: (n) => `${n} items`,
+        noMastersYet: 'You have no personal master lists yet. Clone a curated template or create one!',
+        presetsTitle: 'Pre-Defined Template Library (Smart Composer)',
+        presetsSubtitle: 'Pick an activity + traveler profile — PackMe composes a deduplicated list you can save to My Lists and customize',
+        presetStep1: 'Choose Trip Activity',
+        presetStep2: 'Tailor to Traveler Profile (Composable Layers)',
+        presetStep3: 'Preview & Save to My Personal Lists',
+        profileGenderLabel: 'Personal Care & Gear',
+        genderAny: 'Any',
+        genderMale: 'Male',
+        genderFemale: 'Female',
+        profileAgeLabel: 'Age & Style',
+        ageAdult: 'Standard',
+        ageYoung: 'Young Adult',
+        ageSenior: 'Senior',
+        profileExtrasLabel: 'Extras',
+        withKidsLabel: 'Traveling with Kids',
+        presetSaveTitleLabel: 'Your Personal Master List Name *',
+        saveToMyListsBtn: 'Save to My Lists',
+        saveAndStartTripBtn: 'Save & Start Trip Now',
+        pruningTitle: 'Smart Master List Pruning Insights',
+        pruningSubtitle: 'Items you repeatedly marked "Not Needed" across trips — prune them from your Master List in 1 click',
+        pruningHintLine: (item, cnt, ml) => `You skipped "${item}" on ${cnt} trips${ml ? ` (in: ${ml})` : ''}`,
+        pruneFromMasterBtn: 'Remove from Master',
+        statsTitle: 'Personal Packing Stats',
+        statsSubtitle: 'Cumulative trip readiness, packing activity, and behavioral pruning insights',
+        refreshBtn: 'Refresh',
+        statsCatTitle: 'Readiness by Category',
+        statsTopSkippedTitle: 'Most Frequently Skipped Items',
+        statsTripHistoryTitle: 'Trip History',
+        kpiTrips: 'Total Trips',
+        kpiCompletedSub: (n) => `${n} completed (100%)`,
+        kpiReadiness: 'Avg Readiness',
+        kpiActiveSub: (n) => `${n} personal master lists`,
+        kpiPacked: 'Items Packed',
+        kpiPendingSub: (n) => `${n} pending`,
+        kpiActions: 'Packing Actions',
+        kpiSkippedSub: (n) => `${n} skipped`,
+        noSkippedYet: 'No items have been marked as not needed yet.',
+        tripPackedRatio: (p, r) => `${p}/${r} items packed`,
+        adminTitle: 'User Management (Admin)',
+        adminSubtitle: 'Public signup is disabled in dev mode — create and manage accounts here',
+        adminAddUserTitle: 'Add New User',
+        adminUsersListTitle: 'Registered Users',
+        roleUser: 'User',
+        roleAdmin: 'Admin',
+        statusDisabled: 'Disabled',
+        currentAccountLabel: 'Current account',
+        disableUserBtn: 'Disable',
+        enableUserBtn: 'Enable',
+        createBtn: 'Create',
+        tripNameLabel: 'Trip Title *',
+        tripNamePlaceholder: 'e.g. Les Arcs Ski Jan 2027',
+        tripDestLabel: 'Destination (optional)',
+        tripDestPlaceholder: 'e.g. France / Greece / Japan',
+        startDateLabel: 'Departure Date',
+        endDateLabel: 'Return Date',
+        tripTemplateLabel: 'Base List for Trip',
+        tplMasterPrefix: '⭐ Master List:',
+        tplDefaults: 'Core travel essentials',
+        tplClonePrefix: 'Clone past trip:',
+        tplEmpty: 'Empty list',
+        tripStatusLabel: 'Trip Status',
+        statusActive: 'Active',
+        statusArchived: 'Archived',
+        archivedTag: 'Archived',
+        deleteTripBtn: 'Delete Trip',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        saveChangesBtn: 'Save Changes',
+        editItemTitle: 'Edit Item',
+        itemStatusLabel: 'Trip Status',
+        optPending: '⏳ To Pack',
+        optPacked: '✅ Packed',
+        optSkipped: '⊘ Not needed for this trip',
+        deleteItemBtn: 'Delete Item',
+        resetModalTitle: 'Reset Trip Checklist',
+        resetModalDesc: 'Choose how to reset item statuses for this trip:',
+        resetFullTitle: 'Full reset for a new trip (Recommended)',
+        resetFullDesc: 'Resets all items (both Packed and Not Needed) back to To Pack.',
+        resetUnpackTitle: 'Reset "Packed" items only',
+        resetUnpackDesc: 'Unpacks checked items while keeping your Not Needed items (great for return flights!).',
+        confirmCheckAllTitle: 'Mark all required items as packed',
+        confirmCheckAllDesc: 'All remaining items will be marked Packed ✓ (skipped items stay unchanged).',
+        confirmCheckAllBtn: 'Mark All Packed',
+        confirmRestoreTitle: 'Restore baseline items',
+        confirmRestoreDesc: 'Reloads items from your linked Master List (or Core Travel Essentials).',
+        confirmRestoreBtn: 'Restore Items',
+        currentPasswordLabel: 'Current Password',
+        newPasswordLabel: 'New Password (8+ chars)',
+        updatePasswordBtn: 'Update Password',
+        defaultStarterTripTitle: 'My Next Vacation',
+        toastWelcome: (n) => `Welcome, ${n}! ✈️`,
+        toastLoggedOut: 'Signed out successfully',
+        toastTripUpdated: 'Trip details updated',
+        toastTripCreated: (t) => `Trip "${t}" created! ✈️`,
+        toastTripDeleted: (t) => `Trip "${t}" deleted`,
+        toastMasterCreated: (t) => `Master List "${t}" saved! ⭐`,
+        toastMasterDeleted: 'Master List deleted',
+        toastPruned: 'Removed from Master List ✂️',
+        toastItemRestored: (t) => `"${t}" restored to trip list`,
+        toastSaveError: (m) => `Save failed: ${m}`,
+        toastItemAdded: (t) => `"${t}" added to list!`,
+        toastItemAddedSynced: (t) => `"${t}" added to trip & Master List ⭐`,
+        toastItemUpdated: 'Item updated',
+        toastItemDeleted: (t) => `"${t}" removed`,
+        toastResetFull: 'Trip fully reset! ✈️',
+        toastResetUnpack: '"Packed" marks reset 🧳',
+        toastCheckedAll: 'All required items marked as packed! 🎉',
+        toastRestored43: 'Baseline items restored',
+        toastUserCreated: 'User created successfully!',
+        toastUserEnabled: 'User enabled',
+        toastUserDisabled: 'User disabled',
+        toastPasswordUpdated: 'Password updated 🔒',
+        toastSoundOn: 'Sound effects enabled 🔊',
+        toastSoundOff: 'Sound effects muted 🔇',
+        toastCopied: 'Checklist copied to clipboard! 📋',
+        exportHeader: (title, p, req, pct) => `✈️ ${title} (${p}/${req} packed - ${pct}%)`,
+        exportRemaining: (n) => `📌 To Pack (${n}):`,
+        exportPacked: (n) => `✅ Packed (${n}):`,
+        exportSkipped: (n) => `⊘ Not Needed (${n}):`,
+        categories: {
+          clothing: { name: 'Clothing & Footwear', sub: 'Apparel & Shoes' },
+          electronics: { name: 'Electronics & Gadgets', sub: 'Chargers & Devices' },
+          toiletries: { name: 'Toiletries & Health', sub: 'Hygiene & Meds' },
+          flight: { name: 'Flight & Accessories', sub: 'Carry-on & Misc' }
+        }
+      }
+    };
+
+    const CATEGORY_STYLES = {
+      clothing: { id: 'clothing', icon: 'fa-shirt', emoji: '👕', badgeClass: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200/60 dark:border-teal-800/60', iconBg: 'bg-teal-100 text-teal-600 dark:bg-teal-900/50 dark:text-teal-300' },
+      electronics: { id: 'electronics', icon: 'fa-plug-circle-bolt', emoji: '🔌', badgeClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/60', iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300' },
+      toiletries: { id: 'toiletries', icon: 'fa-pump-medical', emoji: '🧴', badgeClass: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/60', iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-900/50 dark:text-rose-300' },
+      flight: { id: 'flight', icon: 'fa-plane-up', emoji: '✈️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' }
+    };
+
+    const LANG_STORAGE_KEY = 'packme_lang';
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'he';
+    if (!I18N[currentLang]) currentLang = 'he';
+    let userPickedLangOnLogin = false;
+
+    // Populated from /api/presets/translations after login (covers all 43 classic + ski/beach/city/business/hiking/demographic keys)
+    let presetTranslations = {};
+
+    function t(key, ...args) {
+      const pack = I18N[currentLang] || I18N.he;
+      const val = pack[key] !== undefined ? pack[key] : I18N.he[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function getCategoryMeta(catId) {
+      const style = CATEGORY_STYLES[catId] || CATEGORY_STYLES.flight;
+      const names = (I18N[currentLang] || I18N.he).categories[style.id];
+      return { ...style, name: names.name, sub: names.sub };
+    }
+
+    function getLocalizedItemText(item) {
+      if (item.preset_key && presetTranslations[item.preset_key]) {
+        const entry = presetTranslations[item.preset_key].text;
+        return entry[currentLang] || item.text;
+      }
+      return item.text;
+    }
+
+    function getLocalizedItemNote(item) {
+      if (item.note) return item.note;
+      if (item.preset_key && presetTranslations[item.preset_key]) {
+        const noteEntry = presetTranslations[item.preset_key].note;
+        return noteEntry[currentLang] || '';
+      }
+      return '';
+    }
+
+    function getLocalizedTextByRaw(rawText) {
+      for (const entry of Object.values(presetTranslations)) {
+        if (Object.values(entry.text).includes(rawText)) {
+          return entry.text[currentLang] || rawText;
+        }
+      }
+      return rawText;
+    }
+
+    function populateCategorySelects() {
+      document.querySelectorAll('select.category-select').forEach(sel => {
+        const prev = sel.value || 'clothing';
+        sel.innerHTML = Object.keys(CATEGORY_STYLES).map(cid => {
+          const meta = getCategoryMeta(cid);
+          return `<option value="${cid}">${meta.emoji} ${escapeHtml(meta.name)}</option>`;
+        }).join('');
+        sel.value = prev;
+      });
+    }
+
+    function applyLanguageToDOM() {
+      const pack = I18N[currentLang] || I18N.he;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = pack.dir;
+      document.title = pack.pageTitle;
+      document.getElementById('loading-text').textContent = pack.loadingText;
+
+      const loginSel = document.getElementById('login-lang-select');
+      const headerSel = document.getElementById('header-lang-select');
+      if (loginSel) loginSel.value = currentLang;
+      if (headerSel) headerSel.value = currentLang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        const val = t(k);
+        if (typeof val === 'string') el.textContent = val;
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        const val = t(k);
+        if (typeof val === 'string') el.setAttribute('placeholder', val);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const k = el.getAttribute('data-i18n-title');
+        const val = t(k);
+        if (typeof val === 'string') el.setAttribute('title', val);
+      });
+
+      populateCategorySelects();
+      setAuthMode(authMode);
+
+      if (currentUser) {
+        renderTripSelector();
+        if (currentSection === 'checklist') renderChecklist();
+        if (currentSection === 'masters') renderMastersSection();
+        if (currentSection === 'presets') loadPresetsCatalog();
+        if (currentSection === 'stats') loadStats();
+        if (currentSection === 'admin') loadAdminUsers();
+      }
+    }
+
+    function setLanguage(lang, initiatedByUser = false) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+      if (initiatedByUser && !currentUser) userPickedLangOnLogin = true;
+      applyLanguageToDOM();
+      if (initiatedByUser && currentUser) persistPreferences({ language: lang });
+    }
+
+    /********************************************************************
+     * 2. APPLICATION STATE & API CLIENT
+     ********************************************************************/
+    let currentUser = null;
+    let allowPublicSignup = false;
+    let authMode = 'login';
+
+    let trips = [];
+    let activeTrip = null;
+    let items = [];
+
+    let masterLists = [];
+    let activeMasterList = null;
+
+    let presetCatalog = null;
+    let presetState = { activity: 'ski', gender: 'any', age_group: 'adult', with_kids: false };
+
+    let currentSection = 'checklist';
+    let currentFilter = 'all';
+    let currentView = 'categorized';
+    let activeCategoryChip = 'all';
+    let searchQuery = '';
+    let collapsedCategories = {};
+    let soundEnabled = true;
+    let wasCompleteLastRender = false;
+
+    async function apiRequest(path, options = {}) {
+      const config = {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', ...(options.headers || {}) },
+        ...options
+      };
+      if (config.body && typeof config.body !== 'string') config.body = JSON.stringify(config.body);
+
+      const res = await fetch(path, config);
+      if (res.status === 204) return null;
+
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+
+      if (!res.ok) {
+        if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/me') showAuthScreen();
+        throw new Error((data && data.detail) ? data.detail : `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    /********************************************************************
+     * 3. BOOTSTRAP & AUTHENTICATION
+     ********************************************************************/
+    async function initApp() {
+      applyLanguageToDOM();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+      try {
+        const status = await apiRequest('/api/auth/me');
+        allowPublicSignup = !!status.allow_public_signup;
+        if (status.authenticated && status.user) {
+          currentUser = status.user;
+          applyUserPreferences(currentUser.preferences || {});
+          await enterAuthenticatedApp();
+        } else {
+          showAuthScreen();
+        }
+      } catch (err) {
+        console.error(err);
+        showAuthScreen();
+      } finally {
+        document.getElementById('loading-screen').classList.add('hidden');
+      }
+    }
+
+    function showAuthScreen() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      const authEl = document.getElementById('auth-screen');
+      authEl.classList.remove('hidden');
+      authEl.classList.add('flex');
+
+      const tabs = document.getElementById('auth-mode-tabs');
+      const note = document.getElementById('signup-disabled-note');
+      if (allowPublicSignup) {
+        tabs.classList.remove('hidden'); tabs.classList.add('grid'); note.classList.add('hidden');
+      } else {
+        tabs.classList.add('hidden'); note.classList.remove('hidden');
+      }
+      applyLanguageToDOM();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const nameField = document.getElementById('register-name-field');
+      const nameInput = document.getElementById('auth-display-name');
+      const submitLabel = document.getElementById('auth-submit-label');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+
+      if (mode === 'register') {
+        nameField.classList.remove('hidden'); nameInput.required = true;
+        submitLabel.textContent = t('registerSubmit');
+        tabReg.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400';
+      } else {
+        nameField.classList.add('hidden'); nameInput.required = false;
+        submitLabel.textContent = t('loginSubmit');
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
+        tabReg.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400';
+      }
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+      errBox.classList.add('hidden'); btn.disabled = true;
+
+      try {
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        let user;
+        if (authMode === 'register') {
+          const display_name = document.getElementById('auth-display-name').value.trim();
+          user = await apiRequest('/api/auth/register', { method: 'POST', body: { email, password, display_name } });
+        } else {
+          user = await apiRequest('/api/auth/login', { method: 'POST', body: { email, password } });
+        }
+        currentUser = user;
+        const chosenOnLogin = currentLang;
+        applyUserPreferences(currentUser.preferences || {}, userPickedLangOnLogin ? chosenOnLogin : null);
+        if (userPickedLangOnLogin || (currentUser.preferences && currentUser.preferences.language !== currentLang)) {
+          await persistPreferences({ language: currentLang });
+        }
+        userPickedLangOnLogin = false;
+
+        document.getElementById('auth-password').value = '';
+        await enterAuthenticatedApp();
+        showToast(t('toastWelcome', currentUser.display_name));
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      try { await apiRequest('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+      trips = []; activeTrip = null; items = []; masterLists = []; activeMasterList = null;
+      showAuthScreen();
+      showToast(t('toastLoggedOut'));
+    }
+
+    async function enterAuthenticatedApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('flex');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden'); shell.classList.add('flex');
+
+      document.getElementById('user-badge').innerHTML =
+        `<i class="fa-solid ${currentUser.role === 'admin' ? 'fa-shield-halved' : 'fa-user'} text-[10px]"></i> ${escapeHtml(currentUser.display_name)}`;
+
+      const adminBtn = document.getElementById('nav-admin');
+      if (currentUser.role === 'admin') { adminBtn.classList.remove('hidden'); adminBtn.classList.add('flex'); }
+      else { adminBtn.classList.add('hidden'); adminBtn.classList.remove('flex'); }
+
+      try { presetTranslations = await apiRequest('/api/presets/translations'); } catch (_) {}
+
+      applyLanguageToDOM();
+      await Promise.all([loadMasterLists(), loadTrips()]);
+      switchSection('checklist');
+    }
+
+    function applyUserPreferences(prefs, overrideLang = null) {
+      if (prefs.dark_mode) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+      soundEnabled = prefs.sound_enabled !== undefined ? prefs.sound_enabled : true;
+      currentView = prefs.current_view || 'categorized';
+      currentLang = overrideLang || (prefs.language && I18N[prefs.language] ? prefs.language : currentLang);
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      updateThemeIcon(); updateSoundIcon(); applyLanguageToDOM();
+    }
+
+    async function persistPreferences(partial) {
+      if (!currentUser) return;
+      try { currentUser = await apiRequest('/api/users/me/preferences', { method: 'PATCH', body: partial }); } catch (_) {}
+    }
+
+    /********************************************************************
+     * 4. SECTION NAVIGATION
+     ********************************************************************/
+    function switchSection(section) {
+      currentSection = section;
+      ['checklist', 'masters', 'presets', 'stats', 'admin'].forEach(s => {
+        const el = document.getElementById(`section-${s}`);
+        const nav = document.getElementById(`nav-${s}`);
+        if (!el || !nav) return;
+        if (s === section) {
+          el.classList.remove('hidden');
+          nav.className = 'flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
+        } else {
+          el.classList.add('hidden');
+          const hideAdmin = (s === 'admin' && (!currentUser || currentUser.role !== 'admin')) ? 'hidden ' : 'flex ';
+          nav.className = `${hideAdmin}flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white`;
+        }
+      });
+
+      document.getElementById('header-progress-card').classList.toggle('hidden', section !== 'checklist');
+      document.getElementById('trip-bar').classList.toggle('hidden', section !== 'checklist');
+
+      if (section === 'masters') loadMasterLists().then(renderMastersSection);
+      if (section === 'presets') loadPresetsCatalog();
+      if (section === 'stats') loadStats();
+      if (section === 'admin' && currentUser && currentUser.role === 'admin') loadAdminUsers();
+    }
+
+    /********************************************************************
+     * 5. PERSONAL MASTER LISTS (MY LISTS)
+     ********************************************************************/
+    async function loadMasterLists() {
+      masterLists = await apiRequest('/api/master-lists');
+      if (activeMasterList && !masterLists.some(m => m.id === activeMasterList.id)) {
+        activeMasterList = null;
+      }
+      if (!activeMasterList && masterLists.length > 0) {
+        activeMasterList = await apiRequest(`/api/master-lists/${masterLists[0].id}`);
+      }
+    }
+
+    function renderMastersSection() {
+      const grid = document.getElementById('masters-grid');
+      const editorCard = document.getElementById('master-editor-card');
+
+      if (!masterLists.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-500">${escapeHtml(t('noMastersYet'))}</div>`;
+        editorCard.classList.add('hidden');
+        return;
+      }
+
+      grid.innerHTML = masterLists.map(ml => {
+        const isSelected = activeMasterList && activeMasterList.id === ml.id;
+        return `
+          <div onclick="selectMasterList('${ml.id}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border transition-all shadow-sm flex flex-col justify-between gap-3 ${isSelected ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200/80 dark:border-slate-800 hover:border-teal-300'}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(ml.title)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 tabular-nums shrink-0">${escapeHtml(t('itemsCountWord', ml.item_count))}</span>
+              </div>
+              ${ml.description ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(ml.description)}</p>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-[11px] font-medium text-slate-400 uppercase">${escapeHtml(ml.activity_tag)}</span>
+              <button type="button" onclick="event.stopPropagation(); openLaunchTripFromMasterModal('${ml.id}')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-plane-departure text-[10px]"></i>
+                <span>${escapeHtml(t('startTripFromMasterBtn'))}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (activeMasterList) {
+        editorCard.classList.remove('hidden');
+        document.getElementById('master-editor-title').textContent = activeMasterList.title;
+        document.getElementById('master-editor-count').textContent = t('itemsCountWord', activeMasterList.items.length);
+        document.getElementById('master-editor-desc').textContent = activeMasterList.description || '';
+        populateCategorySelects();
+
+        document.getElementById('master-editor-items').innerHTML = activeMasterList.items.map(it => {
+          const cat = getCategoryMeta(it.category);
+          return `
+            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg ${cat.iconBg} text-xs shrink-0"><i class="fa-solid ${cat.icon}"></i></span>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(getLocalizedItemText(it))}</div>
+                  ${it.note ? `<div class="text-[11px] text-amber-700 dark:text-amber-300">${escapeHtml(it.note)}</div>` : ''}
+                </div>
+              </div>
+              <button onclick="deleteMasterItem('${it.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0"><i class="fa-regular fa-trash-can text-xs"></i></button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        editorCard.classList.add('hidden');
+      }
+    }
+
+    async function selectMasterList(id) {
+      activeMasterList = await apiRequest(`/api/master-lists/${id}`);
+      renderMastersSection();
+    }
+
+    async function openLinkedMasterList() {
+      if (!activeTrip || !activeTrip.source_master_list_id) return;
+      activeMasterList = await apiRequest(`/api/master-lists/${activeTrip.source_master_list_id}`);
+      switchSection('masters');
+    }
+
+    function openCreateMasterModal() {
+      document.getElementById('new-master-title').value = '';
+      document.getElementById('new-master-desc').value = '';
+      document.getElementById('new-master-seed43').checked = true;
+      const m = document.getElementById('create-master-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('new-master-title').focus();
+    }
+
+    function closeCreateMasterModal() {
+      const m = document.getElementById('create-master-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    async function handleCreateMasterList(e) {
+      e.preventDefault();
+      try {
+        const created = await apiRequest('/api/master-lists', {
+          method: 'POST',
+          body: {
+            title: document.getElementById('new-master-title').value.trim(),
+            description: document.getElementById('new-master-desc').value.trim(),
+            seed_defaults: document.getElementById('new-master-seed43').checked
+          }
+        });
+        activeMasterList = created;
+        closeCreateMasterModal();
+        await loadMasterLists();
+        renderMastersSection();
+        showToast(t('toastMasterCreated', created.title));
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function handleAddMasterItem(e) {
+      e.preventDefault();
+      if (!activeMasterList) return;
+      const textEl = document.getElementById('master-new-item-text');
+      const catEl = document.getElementById('master-new-item-category');
+      const noteEl = document.getElementById('master-new-item-note');
+      try {
+        const created = await apiRequest(`/api/master-lists/${activeMasterList.id}/items`, {
+          method: 'POST',
+          body: { text: textEl.value.trim(), category: catEl.value, note: noteEl.value.trim() }
+        });
+        activeMasterList.items.push(created);
+        textEl.value = ''; noteEl.value = '';
+        await loadMasterLists();
+        renderMastersSection();
+        showToast(t('toastItemAdded', created.text));
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function deleteMasterItem(itemId) {
+      try {
+        await apiRequest(`/api/master-list-items/${itemId}`, { method: 'DELETE' });
+        if (activeMasterList) activeMasterList.items = activeMasterList.items.filter(i => i.id !== itemId);
+        await loadMasterLists();
+        renderMastersSection();
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function deleteActiveMasterList() {
+      if (!activeMasterList) return;
+      try {
+        await apiRequest(`/api/master-lists/${activeMasterList.id}`, { method: 'DELETE' });
+        activeMasterList = null;
+        await loadMasterLists();
+        renderMastersSection();
+        showToast(t('toastMasterDeleted'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openLaunchTripFromMasterModal(masterId) {
+      openTripModal('create', masterId);
+    }
+
+    /********************************************************************
+     * 6. PRE-DEFINED COMPOSABLE PRESETS LIBRARY
+     ********************************************************************/
+    async function loadPresetsCatalog() {
+      presetCatalog = await apiRequest(`/api/presets/catalog?lang=${currentLang}`);
+      renderPresetActivities();
+      updatePresetProfileButtons();
+      await refreshPresetPreview();
+    }
+
+    function renderPresetActivities() {
+      if (!presetCatalog) return;
+      const grid = document.getElementById('preset-activities-grid');
+      grid.innerHTML = presetCatalog.activities.map(act => {
+        const active = presetState.activity === act.id;
+        return `
+          <button type="button" onclick="setPresetOption('activity', '${act.id}')" class="text-start p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${active ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-500 ring-2 ring-teal-500/20' : 'bg-slate-50/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:border-teal-300'}">
+            <div class="w-10 h-10 rounded-xl ${active ? 'bg-teal-600 text-white' : 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 border border-slate-200 dark:border-slate-700'} flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid ${act.icon}"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(act.name)}</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(act.description)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updatePresetProfileButtons() {
+      ['any', 'male', 'female'].forEach(g => {
+        const el = document.getElementById(`pg-${g}`);
+        if (el) el.className = presetState.gender === g
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
+      });
+      ['adult', 'young', 'senior'].forEach(a => {
+        const el = document.getElementById(`pa-${a}`);
+        if (el) el.className = presetState.age_group === a
+          ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
+      });
+      const kidsCb = document.getElementById('preset-with-kids');
+      if (kidsCb) kidsCb.checked = !!presetState.with_kids;
+    }
+
+    async function setPresetOption(key, val) {
+      presetState[key] = val;
+      renderPresetActivities();
+      updatePresetProfileButtons();
+      await refreshPresetPreview();
+    }
+
+    async function refreshPresetPreview() {
+      const data = await apiRequest('/api/presets/preview', {
+        method: 'POST',
+        body: { ...presetState, lang: currentLang }
+      });
+
+      document.getElementById('preset-preview-count').textContent = t('itemsCountWord', data.total_items);
+
+      // Suggest a helpful default title based on activity + profile
+      const actMeta = presetCatalog && presetCatalog.activities.find(a => a.id === presetState.activity);
+      const parts = [actMeta ? actMeta.name : presetState.activity];
+      if (presetState.gender === 'male') parts.push(t('genderMale'));
+      if (presetState.gender === 'female') parts.push(t('genderFemale'));
+      if (presetState.age_group === 'young') parts.push(t('ageYoung'));
+      if (presetState.age_group === 'senior') parts.push(t('ageSenior'));
+      if (presetState.with_kids) parts.push(t('withKidsLabel'));
+      document.getElementById('preset-save-title').value = parts.join(' • ');
+
+      document.getElementById('preset-preview-list').innerHTML = data.items.map(it => {
+        const cat = getCategoryMeta(it.category);
+        return `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+            <span class="w-7 h-7 rounded-lg ${cat.iconBg} flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid ${cat.icon}"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100">${escapeHtml(it.text)}</div>
+              ${it.note ? `<div class="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5"><i class="fa-regular fa-lightbulb me-1"></i>${escapeHtml(it.note)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function savePresetToPersonalLists(alsoStartTrip) {
+      const title = document.getElementById('preset-save-title').value.trim();
+      if (!title) return;
+      try {
+        const res = await apiRequest('/api/master-lists/from-presets', {
+          method: 'POST',
+          body: {
+            ...presetState,
+            lang: currentLang,
+            title,
+            also_start_trip: alsoStartTrip,
+            trip_title: title
+          }
+        });
+        activeMasterList = res.master_list;
+        await loadMasterLists();
+
+        if (alsoStartTrip && res.trip) {
+          await loadTrips(res.trip.id);
+          switchSection('checklist');
+          showToast(t('toastTripCreated', res.trip.title));
+        } else {
+          switchSection('masters');
+          showToast(t('toastMasterCreated', res.master_list.title));
+        }
+      } catch (err) { showToast(err.message); }
+    }
+
+    /********************************************************************
+     * 7. ACTIVE TRIPS MANAGEMENT
+     ********************************************************************/
+    async function loadTrips(preferredTripId = null) {
+      trips = await apiRequest('/api/trips');
+      renderTripSelector();
+
+      if (trips.length === 0) {
+        const created = await apiRequest('/api/trips', {
+          method: 'POST',
+          body: {
+            title: t('defaultStarterTripTitle'),
+            source_master_list_id: masterLists.length ? masterLists[0].id : null,
+            seed_defaults: masterLists.length === 0
+          }
+        });
+        trips = [created];
+        activeTrip = created;
+        items = created.items || [];
+        renderTripSelector();
+        renderChecklist();
+        return;
+      }
+
+      const targetId = preferredTripId || (activeTrip && activeTrip.id) || trips[0].id;
+      const exists = trips.some(tr => tr.id === targetId);
+      await selectTrip(exists ? targetId : trips[0].id);
+    }
+
+    function renderTripSelector() {
+      const sel = document.getElementById('trip-selector');
+      if (!sel) return;
+      sel.innerHTML = trips.map(tr => {
+        const pct = tr.progress ? tr.progress.readiness_percent : 0;
+        const arch = tr.status === 'archived' ? ` (${t('archivedTag')})` : '';
+        return `<option value="${tr.id}" ${activeTrip && activeTrip.id === tr.id ? 'selected' : ''}>${escapeHtml(tr.title)}${arch} — ${pct}%</option>`;
+      }).join('');
+    }
+
+    async function selectTrip(tripId) {
+      if (!tripId) return;
+      const detail = await apiRequest(`/api/trips/${tripId}`);
+      activeTrip = detail;
+      items = detail.items || [];
+      wasCompleteLastRender = (detail.progress.active_required > 0 && detail.progress.packed === detail.progress.active_required);
+      renderTripSelector();
+      renderChecklist();
+    }
+
+    function openTripModal(mode, preselectMasterId = null) {
+      document.getElementById('trip-modal-mode').value = mode;
+      const titleEl = document.getElementById('trip-modal-title');
+      const cloneSec = document.getElementById('trip-clone-section');
+      const statusSec = document.getElementById('trip-status-section');
+      const delBtn = document.getElementById('trip-delete-btn');
+
+      if (mode === 'edit' && activeTrip) {
+        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-teal-600"></i><span>${escapeHtml(t('editTripTitle'))}</span>`;
+        document.getElementById('trip-title-input').value = activeTrip.title || '';
+        document.getElementById('trip-dest-input').value = activeTrip.destination || '';
+        document.getElementById('trip-start-input').value = activeTrip.start_date || '';
+        document.getElementById('trip-end-input').value = activeTrip.end_date || '';
+        document.getElementById('trip-status-select').value = activeTrip.status || 'active';
+        cloneSec.classList.add('hidden');
+        statusSec.classList.remove('hidden');
+        delBtn.classList.remove('hidden'); delBtn.classList.add('flex');
+      } else {
+        titleEl.innerHTML = `<i class="fa-solid fa-plane-departure text-teal-600"></i><span>${escapeHtml(t('createTripTitle'))}</span>`;
+        document.getElementById('trip-title-input').value = '';
+        document.getElementById('trip-dest-input').value = '';
+        document.getElementById('trip-start-input').value = '';
+        document.getElementById('trip-end-input').value = '';
+        cloneSec.classList.remove('hidden');
+        statusSec.classList.add('hidden');
+        delBtn.classList.add('hidden'); delBtn.classList.remove('flex');
+
+        const srcSel = document.getElementById('trip-source-select');
+        srcSel.innerHTML = `
+          ${masterLists.map(ml => `<option value="master:${ml.id}">${escapeHtml(t('tplMasterPrefix'))} ${escapeHtml(ml.title)} (${ml.item_count})</option>`).join('')}
+          <option value="defaults">${escapeHtml(t('tplDefaults'))}</option>
+          ${trips.map(tr => `<option value="clone:${tr.id}">${escapeHtml(t('tplClonePrefix'))} ${escapeHtml(tr.title)}</option>`).join('')}
+          <option value="empty">${escapeHtml(t('tplEmpty'))}</option>
+        `;
+        if (preselectMasterId) srcSel.value = `master:${preselectMasterId}`;
+      }
+
+      const modal = document.getElementById('trip-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.getElementById('trip-title-input').focus();
+    }
+
+    function closeTripModal() {
+      const modal = document.getElementById('trip-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    async function saveTripModal(e) {
+      e.preventDefault();
+      const mode = document.getElementById('trip-modal-mode').value;
+      const title = document.getElementById('trip-title-input').value.trim();
+      const destination = document.getElementById('trip-dest-input').value.trim();
+      const start_date = document.getElementById('trip-start-input').value || null;
+      const end_date = document.getElementById('trip-end-input').value || null;
+
+      try {
+        if (mode === 'edit' && activeTrip) {
+          const status = document.getElementById('trip-status-select').value;
+          await apiRequest(`/api/trips/${activeTrip.id}`, { method: 'PATCH', body: { title, destination, start_date, end_date, status } });
+          closeTripModal();
+          await loadTrips(activeTrip.id);
+          showToast(t('toastTripUpdated'));
+        } else {
+          const src = document.getElementById('trip-source-select').value;
+          let created;
+          if (src.startsWith('master:')) {
+            created = await apiRequest(`/api/master-lists/${src.slice(7)}/create-trip`, {
+              method: 'POST',
+              body: { title, destination, start_date, end_date }
+            });
+          } else {
+            created = await apiRequest('/api/trips', {
+              method: 'POST',
+              body: {
+                title, destination, start_date, end_date,
+                seed_defaults: src === 'defaults',
+                clone_from_trip_id: src.startsWith('clone:') ? src.slice(6) : null
+              }
+            });
+          }
+          closeTripModal();
+          await loadTrips(created.id);
+          switchSection('checklist');
+          showToast(t('toastTripCreated', created.title));
+        }
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function deleteCurrentTrip() {
+      if (!activeTrip) return;
+      try {
+        const deletedTitle = activeTrip.title;
+        await apiRequest(`/api/trips/${activeTrip.id}`, { method: 'DELETE' });
+        activeTrip = null;
+        closeTripModal();
+        await loadTrips();
+        showToast(t('toastTripDeleted', deletedTitle));
+      } catch (err) { showToast(err.message); }
+    }
+
+    /********************************************************************
+     * 8. SOUND EFFECTS, SMART PROGRESS BAR & CHECKLIST RENDERING
+     ********************************************************************/
+    let audioCtx = null;
+
+    function playStatusSound(newStatus) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (newStatus === 'packed') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (newStatus === 'skipped') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(380, now); osc.frequency.exponentialRampToValueAtTime(260, now + 0.09);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.11);
+        } else {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.1);
+        }
+      } catch (_) {}
+    }
+
+    function playFanfareSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          const start = audioCtx.currentTime + idx * 0.09;
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.14, start); gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+          osc.start(start); osc.stop(start + 0.28);
+        });
+      } catch (_) {}
+    }
+
+    function updateProgressUI() {
+      const total = items.length;
+      const packed = items.filter(i => i.status === 'packed').length;
+      const skipped = items.filter(i => i.status === 'skipped').length;
+      const remaining = items.filter(i => i.status === 'pending').length;
+      const activeRequired = Math.max(0, total - skipped);
+      const percent = activeRequired > 0 ? Math.round((packed / activeRequired) * 100) : (total > 0 && skipped === total ? 100 : 0);
+
+      document.getElementById('packed-count').textContent = packed;
+      document.getElementById('active-required-count').textContent = activeRequired;
+      document.getElementById('remaining-count').textContent = remaining;
+      document.getElementById('skipped-count').textContent = skipped;
+      document.getElementById('progress-percentage').textContent = `${percent}%`;
+      document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+
+      document.getElementById('badge-all').textContent = total;
+      document.getElementById('badge-unpacked').textContent = remaining;
+      document.getElementById('badge-packed').textContent = packed;
+      document.getElementById('badge-skipped').textContent = skipped;
+
+      // Linked Master List pill + Smart Sync-Back visibility
+      const pill = document.getElementById('linked-master-pill');
+      const syncWrap = document.getElementById('add-sync-master-wrap');
+      if (activeTrip && activeTrip.source_master_list_id && activeTrip.source_master_list_title) {
+        pill.innerHTML = `<i class="fa-solid fa-folder-open text-[10px]"></i><span>${escapeHtml(t('linkedMasterPrefix'))} ${escapeHtml(activeTrip.source_master_list_title)}</span>`;
+        pill.classList.remove('hidden'); pill.classList.add('inline-flex');
+        syncWrap.classList.remove('hidden'); syncWrap.classList.add('flex');
+      } else {
+        pill.classList.add('hidden'); pill.classList.remove('inline-flex');
+        syncWrap.classList.add('hidden'); syncWrap.classList.remove('flex');
+      }
+
+      if (activeTrip) {
+        const tSummary = trips.find(tr => tr.id === activeTrip.id);
+        if (tSummary && tSummary.progress) { tSummary.progress.readiness_percent = percent; renderTripSelector(); }
+      }
+
+      const fillEl = document.getElementById('progress-bar-fill');
+      const statusChip = document.getElementById('progress-status-chip');
+      const celebrationBanner = document.getElementById('celebration-banner');
+      const celebrationSub = document.getElementById('celebration-subtitle');
+
+      if (activeRequired === 0 && total > 0) { statusChip.textContent = t('chipAllSkipped'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else if (percent === 0) { statusChip.textContent = t('chip0'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else if (percent < 25) { statusChip.textContent = t('chip25'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else if (percent < 50) { statusChip.textContent = t('chip50'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else if (percent < 75) { statusChip.textContent = t('chip75'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else if (percent < 100) { statusChip.textContent = t('chip99'); fillEl.className = 'progress-bar-animated h-full rounded-full'; }
+      else { statusChip.textContent = t('chip100'); fillEl.className = 'progress-bar-complete h-full rounded-full'; }
+
+      if (activeRequired > 0 && packed === activeRequired) {
+        celebrationBanner.classList.remove('hidden');
+        celebrationSub.textContent = skipped > 0 ? t('celebrationSubWithSkipped', packed, skipped) : t('celebrationSubAll');
+        if (!wasCompleteLastRender) { launchConfetti(); playFanfareSound(); }
+        wasCompleteLastRender = true;
+      } else {
+        celebrationBanner.classList.add('hidden');
+        wasCompleteLastRender = false;
+      }
+    }
+
+    function getFilteredItems() {
+      return items.filter(item => {
+        if (currentFilter === 'unpacked' && item.status !== 'pending') return false;
+        if (currentFilter === 'packed' && item.status !== 'packed') return false;
+        if (currentFilter === 'skipped' && item.status !== 'skipped') return false;
+        if (currentView === 'categorized' && activeCategoryChip !== 'all' && item.category !== activeCategoryChip) return false;
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.trim().toLowerCase();
+          return (
+            getLocalizedItemText(item).toLowerCase().includes(q) ||
+            item.text.toLowerCase().includes(q) ||
+            (item.note || '').toLowerCase().includes(q) ||
+            String(item.original_order || '').includes(q)
+          );
+        }
+        return true;
+      });
+    }
+
+    function renderCategoryJumpBar() {
+      const bar = document.getElementById('category-jump-bar');
+      if (currentView !== 'categorized') { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+
+      let html = `<button onclick="setCategoryChip('all')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all flex items-center gap-1.5 ${activeCategoryChip === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100'}"><span>${escapeHtml(t('allCategoriesChip'))}</span></button>`;
+
+      Object.keys(CATEGORY_STYLES).forEach(cid => {
+        const cat = getCategoryMeta(cid);
+        const catItems = items.filter(i => i.category === cat.id);
+        const catPacked = catItems.filter(i => i.status === 'packed').length;
+        const catSkipped = catItems.filter(i => i.status === 'skipped').length;
+        const catRequired = Math.max(0, catItems.length - catSkipped);
+        const isActive = activeCategoryChip === cat.id;
+
+        html += `
+          <button onclick="setCategoryChip('${cat.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all flex items-center gap-1.5 ${isActive ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            <i class="fa-solid ${cat.icon} text-[11px]"></i>
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} tabular-nums">${catPacked}/${catRequired}</span>
+          </button>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderItemRow(item, showCategoryBadge = false) {
+      const cat = getCategoryMeta(item.category);
+      const isPacked = item.status === 'packed';
+      const isSkipped = item.status === 'skipped';
+      const displayText = getLocalizedItemText(item);
+      const displayNote = getLocalizedItemNote(item);
+
+      let cardStyle = 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-teal-300 dark:hover:border-teal-800 shadow-sm';
+      if (isPacked) cardStyle = 'bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/70 dark:border-emerald-900/50';
+      else if (isSkipped) cardStyle = 'bg-slate-100/60 dark:bg-slate-900/35 border-dashed border-slate-300 dark:border-slate-700/80 opacity-75';
+
+      let mainBoxClasses = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 group-hover:border-teal-500';
+      let mainBoxIcon = `<i class="fa-solid fa-check text-xs scale-0 opacity-0 transition-transform duration-200"></i>`;
+      if (isPacked) {
+        mainBoxClasses = 'bg-emerald-600 border-emerald-600 text-white shadow-sm shadow-emerald-500/30';
+        mainBoxIcon = `<i class="fa-solid fa-check text-xs scale-100 opacity-100 transition-transform duration-200"></i>`;
+      } else if (isSkipped) {
+        mainBoxClasses = 'bg-slate-200 dark:bg-slate-800 border-slate-400 dark:border-slate-600 text-slate-500 dark:text-slate-400';
+        mainBoxIcon = `<i class="fa-solid fa-ban text-xs scale-100 opacity-100"></i>`;
+      }
+
+      const titleStyle = (isPacked || isSkipped) ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100';
+
+      return `
+        <div id="row-${item.id}" class="group flex items-center justify-between gap-2 sm:gap-3.5 p-3 sm:p-3.5 rounded-xl border transition-all duration-200 ${cardStyle}">
+          <div onclick="handlePrimaryRowClick('${item.id}')" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
+            <button type="button" aria-label="toggle" class="check-pop w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border-2 ${mainBoxClasses}">${mainBoxIcon}</button>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                ${item.original_order ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 tabular-nums shrink-0">#${item.original_order}</span>` : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 shrink-0">${escapeHtml(t('customTag'))}</span>`}
+                <span dir="auto" class="item-title-transition text-sm sm:text-base font-medium break-words ${titleStyle}">${escapeHtml(displayText)}</span>
+                ${isPacked ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">${escapeHtml(t('badgePacked'))}</span>` : ''}
+                ${isSkipped ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${escapeHtml(t('badgeSkipped'))}</span>` : ''}
+              </div>
+              ${(displayNote || showCategoryBadge) ? `<div class="flex flex-wrap items-center gap-1.5 mt-1">${showCategoryBadge ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${cat.badgeClass}"><i class="fa-solid ${cat.icon} text-[10px]"></i> ${escapeHtml(cat.name)}</span>` : ''}${displayNote ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60"><i class="fa-regular fa-note-sticky text-[10px]"></i> ${escapeHtml(displayNote)}</span>` : ''}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            ${isSkipped
+              ? `<button type="button" onclick="setItemStatus('${item.id}', 'pending')" class="check-pop px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70 flex items-center gap-1"><i class="fa-solid fa-rotate-left text-[10px]"></i><span>${escapeHtml(t('btnRestoreItem'))}</span></button>`
+              : `<button type="button" onclick="setItemStatus('${item.id}', 'skipped')" class="check-pop px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-1"><i class="fa-solid fa-ban text-[11px]"></i><span class="hidden sm:inline">${escapeHtml(t('btnSkipItem'))}</span></button>`
+            }
+            <button type="button" onclick="openEditModal('${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-ellipsis-vertical text-sm px-1"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChecklist() {
+      updateProgressUI();
+      renderCategoryJumpBar();
+      updateToolbarButtonStyles();
+
+      const container = document.getElementById('checklist-container');
+      const filtered = getFilteredItems();
+
+      if (filtered.length === 0) {
+        let emptyMessage = t('emptyDefault');
+        if (searchQuery) emptyMessage = t('emptySearch', searchQuery);
+        else if (currentFilter === 'unpacked') emptyMessage = t('emptyUnpacked');
+        else if (currentFilter === 'packed') emptyMessage = t('emptyPacked');
+        else if (currentFilter === 'skipped') emptyMessage = t('emptySkipped');
+
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-box-open"></i></div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">${escapeHtml(t('emptyTitle'))}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(emptyMessage)}</p>
+            ${(searchQuery || currentFilter !== 'all' || activeCategoryChip !== 'all') ? `<button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-xs font-semibold">${escapeHtml(t('showAllItemsBtn'))}</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      if (currentView === 'categorized') {
+        let html = '';
+        Object.keys(CATEGORY_STYLES).forEach(cid => {
+          const cat = getCategoryMeta(cid);
+          const catFiltered = filtered.filter(i => i.category === cat.id);
+          if (catFiltered.length === 0) return;
+
+          const allCat = items.filter(i => i.category === cat.id);
+          const packedCat = allCat.filter(i => i.status === 'packed').length;
+          const skippedCat = allCat.filter(i => i.status === 'skipped').length;
+          const reqCat = Math.max(0, allCat.length - skippedCat);
+          const pct = reqCat > 0 ? Math.round((packedCat / reqCat) * 100) : 100;
+          const isCollapsed = !!collapsedCategories[cat.id];
+
+          html += `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div onclick="toggleCategoryCollapse('${cat.id}')" class="flex items-center justify-between gap-3 px-4 py-3.5 bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200/60 dark:border-slate-800 cursor-pointer select-none">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl ${cat.iconBg} flex items-center justify-center text-sm shrink-0"><i class="fa-solid ${cat.icon}"></i></div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(cat.name)}</h2>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300 tabular-nums">${packedCat}/${reqCat}</span>
+                      ${skippedCat > 0 ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 tabular-nums">${escapeHtml(t('catSkippedLabel', skippedCat))}</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(cat.sub)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="hidden sm:flex items-center gap-2">
+                    <div class="w-20 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div></div>
+                    <span class="text-xs font-semibold text-slate-500 w-9 text-end tabular-nums">${pct}%</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ${isCollapsed ? (currentLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+                </div>
+              </div>
+              <div class="${isCollapsed ? 'hidden' : 'p-3 sm:p-4 space-y-2'}">${catFiltered.map(item => renderItemRow(item, false)).join('')}</div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      } else {
+        const sorted = [...filtered].sort((a, b) => (a.original_order || 999) - (b.original_order || 999));
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3 sm:p-4 space-y-2">
+            <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+              <span class="font-semibold">${escapeHtml(t('originalListHeader', items.length))}</span>
+              <span>${escapeHtml(t('showingItemsCount', sorted.length))}</span>
+            </div>
+            <div class="space-y-2 pt-1">${sorted.map(item => renderItemRow(item, true)).join('')}</div>
+          </div>
+        `;
+      }
+    }
+
+    function updateToolbarButtonStyles() {
+      ['all', 'unpacked', 'packed', 'skipped'].forEach(tab => {
+        const btn = document.getElementById(`tab-${tab}`);
+        if (!btn) return;
+        btn.className = currentFilter === tab
+          ? 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm'
+          : 'py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      });
+      const btnCat = document.getElementById('view-categorized');
+      const btnOrig = document.getElementById('view-original');
+      const activeCls = 'flex-1 lg:flex-initial py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
+      const inactiveCls = 'flex-1 lg:flex-initial py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      btnCat.className = currentView === 'categorized' ? activeCls : inactiveCls;
+      btnOrig.className = currentView === 'original' ? activeCls : inactiveCls;
+    }
+
+    /********************************************************************
+     * 9. ITEM INTERACTIONS + SMART SYNC-BACK
+     ********************************************************************/
+    function handlePrimaryRowClick(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (item.status === 'pending') setItemStatus(id, 'packed');
+      else if (item.status === 'packed') setItemStatus(id, 'pending');
+      else if (item.status === 'skipped') { setItemStatus(id, 'pending'); showToast(t('toastItemRestored', getLocalizedItemText(item))); }
+    }
+
+    async function setItemStatus(id, newStatus) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const prevStatus = item.status;
+      item.status = newStatus;
+      playStatusSound(newStatus);
+      renderChecklist();
+      try {
+        await apiRequest(`/api/items/${id}`, { method: 'PATCH', body: { status: newStatus } });
+      } catch (err) {
+        item.status = prevStatus; renderChecklist(); showToast(t('toastSaveError', err.message));
+      }
+    }
+
+    async function handleAddItem(e) {
+      e.preventDefault();
+      if (!activeTrip) return;
+      const textInput = document.getElementById('new-item-text');
+      const catInput = document.getElementById('new-item-category');
+      const noteInput = document.getElementById('new-item-note');
+      const syncCheckbox = document.getElementById('new-item-sync-master');
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const syncToMaster = !!(activeTrip.source_master_list_id && syncCheckbox && syncCheckbox.checked);
+
+      try {
+        const created = await apiRequest(`/api/trips/${activeTrip.id}/items`, {
+          method: 'POST',
+          body: { text, category: catInput.value, note: noteInput.value.trim(), sync_to_master: syncToMaster }
+        });
+        items.push(created);
+        textInput.value = ''; noteInput.value = '';
+        renderChecklist();
+        if (syncToMaster) {
+          loadMasterLists().catch(() => {});
+          showToast(t('toastItemAddedSynced', created.text));
+        } else {
+          showToast(t('toastItemAdded', created.text));
+        }
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openEditModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      populateCategorySelects();
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('edit-item-text').value = getLocalizedItemText(item);
+      document.getElementById('edit-item-category').value = item.category;
+      document.getElementById('edit-item-status').value = item.status || 'pending';
+      document.getElementById('edit-item-note').value = item.note || '';
+
+      const delSyncWrap = document.getElementById('edit-delete-sync-wrap');
+      const delSyncCb = document.getElementById('edit-delete-sync-master');
+      delSyncCb.checked = false;
+      if (activeTrip && activeTrip.source_master_list_id) {
+        delSyncWrap.classList.remove('hidden'); delSyncWrap.classList.add('flex');
+      } else {
+        delSyncWrap.classList.add('hidden'); delSyncWrap.classList.remove('flex');
+      }
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    async function saveEditedItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-item-id').value;
+      const item = items.find(i => i.id === id);
+      const editedText = document.getElementById('edit-item-text').value.trim();
+
+      let payloadText = editedText;
+      if (item && item.preset_key && presetTranslations[item.preset_key]) {
+        const entry = presetTranslations[item.preset_key].text;
+        if (editedText === entry[currentLang]) payloadText = item.text;
+      }
+
+      try {
+        const updated = await apiRequest(`/api/items/${id}`, {
+          method: 'PATCH',
+          body: {
+            text: payloadText,
+            category: document.getElementById('edit-item-category').value,
+            status: document.getElementById('edit-item-status').value,
+            note: document.getElementById('edit-item-note').value.trim()
+          }
+        });
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) items[idx] = updated;
+        closeEditModal();
+        renderChecklist();
+        showToast(t('toastItemUpdated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function deleteItemFromModal() {
+      const id = document.getElementById('edit-item-id').value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const syncDelete = !!document.getElementById('edit-delete-sync-master').checked;
+      try {
+        await apiRequest(`/api/items/${id}?sync_to_master=${syncDelete}`, { method: 'DELETE' });
+        const label = getLocalizedItemText(item);
+        items = items.filter(i => i.id !== id);
+        closeEditModal();
+        renderChecklist();
+        if (syncDelete) loadMasterLists().catch(() => {});
+        showToast(t('toastItemDeleted', label));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openResetTripModal() {
+      const modal = document.getElementById('reset-trip-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeResetTripModal() {
+      const modal = document.getElementById('reset-trip-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    async function executeTripReset(mode) {
+      if (!activeTrip) return;
+      try {
+        const updated = await apiRequest(`/api/trips/${activeTrip.id}/reset`, { method: 'POST', body: { mode } });
+        activeTrip = updated; items = updated.items || []; wasCompleteLastRender = false;
+        closeResetTripModal(); renderChecklist();
+        showToast(mode === 'full' ? t('toastResetFull') : t('toastResetUnpack'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    let pendingConfirmMode = null;
+
+    function openConfirmModal(mode) {
+      pendingConfirmMode = mode;
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const descEl = document.getElementById('confirm-desc');
+      const btnEl = document.getElementById('confirm-action-btn');
+
+      if (mode === 'check_all_active') {
+        titleEl.textContent = t('confirmCheckAllTitle'); descEl.textContent = t('confirmCheckAllDesc');
+        btnEl.textContent = t('confirmCheckAllBtn');
+        btnEl.className = 'px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold';
+      } else {
+        titleEl.textContent = t('confirmRestoreTitle'); descEl.textContent = t('confirmRestoreDesc');
+        btnEl.textContent = t('confirmRestoreBtn');
+        btnEl.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold';
+      }
+      btnEl.onclick = async () => {
+        if (!activeTrip || !pendingConfirmMode) return;
+        try {
+          const updated = await apiRequest(`/api/trips/${activeTrip.id}/reset`, { method: 'POST', body: { mode: pendingConfirmMode } });
+          activeTrip = updated; items = updated.items || []; renderChecklist();
+          showToast(pendingConfirmMode === 'check_all_active' ? t('toastCheckedAll') : t('toastRestored43'));
+        } catch (err) { showToast(err.message); }
+        closeConfirmModal();
+      };
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      pendingConfirmMode = null;
+    }
+
+    /********************************************************************
+     * 10. STATS DASHBOARD & BEHAVIORAL PRUNING
+     ********************************************************************/
+    async function loadStats() {
+      try {
+        const [stats, latestTrips] = await Promise.all([apiRequest('/api/stats'), apiRequest('/api/trips')]);
+        trips = latestTrips;
+
+        // Behavioral Pruning Suggestions
+        const pruneCard = document.getElementById('stats-pruning-card');
+        if (stats.pruning_suggestions && stats.pruning_suggestions.length > 0) {
+          pruneCard.classList.remove('hidden');
+          document.getElementById('stats-pruning-list').innerHTML = stats.pruning_suggestions.map(p => {
+            const locText = getLocalizedTextByRaw(p.text);
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-white/80 dark:bg-slate-900/70 px-3.5 py-2.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50 text-xs">
+                <span class="font-medium text-slate-800 dark:text-slate-100">${escapeHtml(t('pruningHintLine', locText, p.skip_count, p.master_list_title))}</span>
+                ${p.master_list_id ? `<button onclick='pruneItemFromMaster(${JSON.stringify(p.master_list_id)}, ${JSON.stringify(p.text)})' class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0">${escapeHtml(t('pruneFromMasterBtn'))}</button>` : ''}
+              </div>
+            `;
+          }).join('');
+        } else {
+          pruneCard.classList.add('hidden');
+        }
+
+        document.getElementById('stats-kpi-grid').innerHTML = [
+          { label: t('kpiTrips'), val: stats.total_trips, sub: t('kpiCompletedSub', stats.completed_trips), icon: 'fa-suitcase-rolling', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/60' },
+          { label: t('kpiReadiness'), val: `${stats.average_readiness_percent}%`, sub: t('kpiActiveSub', stats.total_master_lists), icon: 'fa-gauge-high', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60' },
+          { label: t('kpiPacked'), val: stats.total_items_packed, sub: t('kpiPendingSub', stats.total_items_pending), icon: 'fa-circle-check', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60' },
+          { label: t('kpiActions'), val: stats.total_packing_actions, sub: t('kpiSkippedSub', stats.total_items_skipped), icon: 'fa-bolt', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/60' }
+        ].map(k => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="w-9 h-9 rounded-xl ${k.color} flex items-center justify-center mb-2.5"><i class="fa-solid ${k.icon}"></i></div>
+            <div class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">${k.val}</div>
+            <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(k.label)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('stats-categories').innerHTML = stats.category_breakdown.map(c => {
+          const meta = getCategoryMeta(c.category);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid ${meta.icon} text-teal-600"></i> ${escapeHtml(meta.name)}</span>
+                <span class="text-slate-500 tabular-nums">${c.packed}/${Math.max(0, c.total - c.skipped)} (${c.readiness_percent}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full transition-all" style="width: ${c.readiness_percent}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        const skippedEl = document.getElementById('stats-top-skipped');
+        if (!stats.top_skipped_items.length) {
+          skippedEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noSkippedYet'))}</p>`;
+        } else {
+          skippedEl.innerHTML = stats.top_skipped_items.map(s => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+              <span class="font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(getLocalizedTextByRaw(s.text))}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold tabular-nums shrink-0">${s.skip_count}×</span>
+            </div>
+          `).join('');
+        }
+
+        const chevIcon = currentLang === 'he' ? 'fa-chevron-left' : 'fa-chevron-right';
+        document.getElementById('stats-trips-list').innerHTML = trips.map(tr => `
+          <div onclick="switchSection('checklist'); selectTrip('${tr.id}')" class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:border-teal-400 cursor-pointer transition-colors">
+            <div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                <span>${escapeHtml(tr.title)}</span>
+                ${tr.status === 'archived' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(t('archivedTag'))}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500">${tr.destination ? escapeHtml(tr.destination) + ' • ' : ''}${escapeHtml(t('tripPackedRatio', tr.progress.packed, tr.progress.active_required))}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-teal-600 dark:text-teal-400 tabular-nums">${tr.progress.readiness_percent}%</span>
+              <i class="fa-solid ${chevIcon} text-xs text-slate-400"></i>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function pruneItemFromMaster(masterId, itemText) {
+      try {
+        await apiRequest('/api/stats/prune-from-master', {
+          method: 'POST',
+          body: { master_list_id: masterId, item_text: itemText }
+        });
+        await Promise.all([loadMasterLists(), loadStats()]);
+        showToast(t('toastPruned'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    /********************************************************************
+     * 11. ADMIN USER MANAGEMENT & UTILITIES
+     ********************************************************************/
+    async function loadAdminUsers() {
+      try {
+        const users = await apiRequest('/api/admin/users');
+        document.getElementById('admin-users-list').innerHTML = users.map(u => `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(u.display_name)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'admin' ? 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}">${escapeHtml(u.role === 'admin' ? t('roleAdmin') : t('roleUser'))}</span>
+                ${!u.is_active ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${escapeHtml(t('statusDisabled'))}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-500" dir="ltr">${escapeHtml(u.email)}</div>
+            </div>
+            ${u.id !== currentUser.id
+              ? `<button onclick="toggleUserActive('${u.id}', ${!u.is_active})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${u.is_active ? 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">${escapeHtml(u.is_active ? t('disableUserBtn') : t('enableUserBtn'))}</button>`
+              : `<span class="text-[11px] text-slate-400">${escapeHtml(t('currentAccountLabel'))}</span>`
+            }
+          </div>
+        `).join('');
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function handleAdminCreateUser(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/api/admin/users', {
+          method: 'POST',
+          body: {
+            display_name: document.getElementById('admin-new-name').value.trim(),
+            email: document.getElementById('admin-new-email').value.trim(),
+            password: document.getElementById('admin-new-password').value,
+            role: document.getElementById('admin-new-role').value
+          }
+        });
+        document.getElementById('admin-new-name').value = '';
+        document.getElementById('admin-new-email').value = '';
+        document.getElementById('admin-new-password').value = '';
+        await loadAdminUsers();
+        showToast(t('toastUserCreated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function toggleUserActive(userId, isActive) {
+      try {
+        await apiRequest(`/api/admin/users/${userId}`, { method: 'PATCH', body: { is_active: isActive } });
+        await loadAdminUsers();
+        showToast(isActive ? t('toastUserEnabled') : t('toastUserDisabled'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openPasswordModal() {
+      document.getElementById('pwd-current').value = ''; document.getElementById('pwd-new').value = '';
+      const m = document.getElementById('password-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePasswordModal() {
+      const m = document.getElementById('password-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/api/auth/change-password', {
+          method: 'POST',
+          body: { current_password: document.getElementById('pwd-current').value, new_password: document.getElementById('pwd-new').value }
+        });
+        closePasswordModal(); showToast(t('toastPasswordUpdated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function setFilter(filter) { currentFilter = filter; renderChecklist(); }
+    function setViewMode(mode) { currentView = mode; persistPreferences({ current_view: mode }); renderChecklist(); }
+    function setCategoryChip(catId) { activeCategoryChip = catId; renderChecklist(); }
+    function toggleCategoryCollapse(catId) { collapsedCategories[catId] = !collapsedCategories[catId]; renderChecklist(); }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim().length === 0);
+      renderChecklist();
+    }
+    function clearSearch() { const input = document.getElementById('search-input'); input.value = ''; handleSearch(''); input.focus(); }
+    function resetFilters() { currentFilter = 'all'; activeCategoryChip = 'all'; clearSearch(); renderChecklist(); }
+
+    function toggleAddPanel() {
+      const panel = document.getElementById('add-item-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) { populateCategorySelects(); document.getElementById('new-item-text').focus(); }
+    }
+
+    function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); updateThemeIcon(); persistPreferences({ dark_mode: isDark }); }
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('icon-theme');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+    }
+
+    function toggleSound() { soundEnabled = !soundEnabled; updateSoundIcon(); persistPreferences({ sound_enabled: soundEnabled }); showToast(soundEnabled ? t('toastSoundOn') : t('toastSoundOff')); }
+    function updateSoundIcon() {
+      const icon = document.getElementById('icon-sound');
+      if (icon) icon.className = soundEnabled ? 'fa-solid fa-volume-high text-sm text-teal-600 dark:text-teal-400' : 'fa-solid fa-volume-xmark text-sm text-slate-400';
+    }
+
+    function copyChecklistToClipboard() {
+      const packed = items.filter(i => i.status === 'packed');
+      const unpacked = items.filter(i => i.status === 'pending');
+      const skipped = items.filter(i => i.status === 'skipped');
+      const activeRequired = Math.max(0, items.length - skipped.length);
+      const percent = activeRequired > 0 ? Math.round((packed.length / activeRequired) * 100) : 100;
+      const tripTitle = activeTrip ? activeTrip.title : t('defaultStarterTripTitle');
+
+      const lines = [t('exportHeader', tripTitle, packed.length, activeRequired, percent), ''];
+      if (unpacked.length) {
+        lines.push(t('exportRemaining', unpacked.length));
+        unpacked.forEach(i => lines.push(`⬜ ${getLocalizedItemText(i)}${i.note ? ` (${i.note})` : ''}`));
+        lines.push('');
+      }
+      if (packed.length) {
+        lines.push(t('exportPacked', packed.length));
+        packed.forEach(i => lines.push(`☑️ ${getLocalizedItemText(i)}${i.note ? ` (${i.note})` : ''}`));
+        lines.push('');
+      }
+      if (skipped.length) {
+        lines.push(t('exportSkipped', skipped.length));
+        skipped.forEach(i => lines.push(`➖ ${getLocalizedItemText(i)}${i.note ? ` (${i.note})` : ''}`));
+      }
+      const textToCopy = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(() => showToast(t('toastCopied'))).catch(() => fallbackCopy(textToCopy));
+      } else { fallbackCopy(textToCopy); }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(t('toastCopied')); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3'); toast.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.classList.remove('opacity-100', 'translate-y-0'); toast.classList.add('opacity-0', 'translate-y-3'); }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    let confettiParticles = [];
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas'); const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#14b8a6', '#10b981', '#f59e0b', '#6366f1', '#f43f5e', '#06b6d4'];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5, h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4 + 2.5, rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 8
+      }));
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = 0;
+        confettiParticles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+          if (p.y < canvas.height + 20) {
+            active++; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+          }
+        });
+        if (active > 0) confettiAnimId = requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEditModal(); closeResetTripModal(); closeConfirmModal(); closeTripModal(); closePasswordModal(); closeCreateMasterModal();
+      }
+    });
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
