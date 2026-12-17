@@ -2,6 +2,14 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=128MB"
+      - "-c"
+      - "max_connections=40"
+      - "-c"
+      - "work_mem=4MB"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-packme}
       POSTGRES_USER: ${POSTGRES_USER:-packme}

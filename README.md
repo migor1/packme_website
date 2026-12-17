@@ -120,7 +120,7 @@ This repository maintains **strictly isolated `dev` and `prod` environments** fr
 | Aspect | `dev` branch → `dev` env | `prod` branch → `prod` env |
 | --- | --- | --- |
 | **Terraform State Key** | `packme/dev/terraform.tfstate` | `packme/prod/terraform.tfstate` |
-| **Terraform Vars File** | `infra/environments/dev.tfvars` | `infra/environments/prod.tfvars` |
+| **Terraform Vars File** | `infra/environments/dev.tfvars` (`t4g.micro`, 25 GB EBS) | `infra/environments/prod.tfvars` (`t4g.small`, 55 GB EBS) |
 | **VPC CIDR** | `10.20.0.0/16` | `10.30.0.0/16` |
 | **SSM Secret Prefix** | `/packme/dev/*` | `/packme/prod/*` |
 | **ECR Repository** | `packme-dev-app` | `packme-prod-app` |
