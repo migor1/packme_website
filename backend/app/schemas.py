@@ -146,6 +146,7 @@ class MasterListFromPresetsRequest(PresetComposeRequest):
     also_start_trip: bool = False
     trip_title: str | None = Field(default=None, max_length=160)
     trip_destination: str = Field(default="", max_length=160)
+    trip_timezone: str = Field(default="", max_length=64)
     trip_start_date: date | None = None
     trip_end_date: date | None = None
 
@@ -179,6 +180,7 @@ class MasterListDetailResponse(MasterListSummaryResponse):
 class CreateTripFromMasterRequest(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     destination: str = Field(default="", max_length=160)
+    timezone: str = Field(default="", max_length=64)
     start_date: date | None = None
     end_date: date | None = None
 
@@ -228,6 +230,7 @@ class TripProgressSummary(BaseModel):
 class TripCreate(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     destination: str = Field(default="", max_length=160)
+    timezone: str = Field(default="", max_length=64)
     start_date: date | None = None
     end_date: date | None = None
     seed_defaults: bool = True
@@ -238,6 +241,12 @@ class TripCreate(BaseModel):
 class TripUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     destination: str | None = Field(default=None, max_length=160)
+    timezone: str | None = Field(default=None, max_length=64)
+    checkout_date: str | None = Field(default=None, max_length=10)
+    checkout_time: str | None = Field(default=None, max_length=5)
+    checkout_alert_mins: int | None = Field(default=None, ge=0, le=1440)
+    checkout_remind_60m: bool | None = None
+    checkout_remind_15m: bool | None = None
     start_date: date | None = None
     end_date: date | None = None
     status: TripStatus | None = None
@@ -255,6 +264,12 @@ class TripSummaryResponse(BaseModel):
     source_master_list_title: str | None = None
     title: str
     destination: str
+    timezone: str = ""
+    checkout_date: str | None = None
+    checkout_time: str | None = None
+    checkout_alert_mins: int | None = 60
+    checkout_remind_60m: bool = True
+    checkout_remind_15m: bool = True
     start_date: date | None
     end_date: date | None
     status: str

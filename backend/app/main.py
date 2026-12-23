@@ -110,6 +110,21 @@ async def lifespan(_app: FastAPI):
                 conn.execute(
                     text("ALTER TABLE laundry_batches ADD COLUMN expected_timezone VARCHAR(64) NOT NULL DEFAULT ''")
                 )
+            tr_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(trips)")).fetchall()}
+            if tr_cols and "timezone" not in tr_cols:
+                conn.execute(
+                    text("ALTER TABLE trips ADD COLUMN timezone VARCHAR(64) NOT NULL DEFAULT ''")
+                )
+            if tr_cols and "checkout_date" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_date VARCHAR(10)"))
+            if tr_cols and "checkout_time" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_time VARCHAR(5)"))
+            if tr_cols and "checkout_alert_mins" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_alert_mins INTEGER DEFAULT 60"))
+            if tr_cols and "checkout_remind_60m" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_remind_60m BOOLEAN NOT NULL DEFAULT 1"))
+            if tr_cols and "checkout_remind_15m" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_remind_15m BOOLEAN NOT NULL DEFAULT 1"))
     db = SessionLocal()
     try:
         bootstrap_admin_user(db)
@@ -193,6 +208,12 @@ def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
         source_master_list_title=trip.source_master_list.title if trip.source_master_list else None,
         title=trip.title,
         destination=trip.destination,
+        timezone=trip.timezone or "",
+        checkout_date=trip.checkout_date,
+        checkout_time=trip.checkout_time,
+        checkout_alert_mins=trip.checkout_alert_mins,
+        checkout_remind_60m=bool(trip.checkout_remind_60m) if trip.checkout_remind_60m is not None else True,
+        checkout_remind_15m=bool(trip.checkout_remind_15m) if trip.checkout_remind_15m is not None else True,
         start_date=trip.start_date,
         end_date=trip.end_date,
         status=trip.status,
@@ -838,6 +859,7 @@ def create_master_list_from_presets(
             source_master_list_id=ml.id,
             title=(payload.trip_title or payload.title).strip(),
             destination=payload.trip_destination.strip(),
+            timezone=payload.trip_timezone.strip(),
             start_date=payload.trip_start_date,
             end_date=payload.trip_end_date,
             status="active",
@@ -1024,6 +1046,7 @@ def create_trip_from_master(
         source_master_list_id=ml.id,
         title=payload.title.strip(),
         destination=payload.destination.strip(),
+        timezone=payload.timezone.strip(),
         start_date=payload.start_date,
         end_date=payload.end_date,
         status="active",
@@ -1077,6 +1100,7 @@ def create_trip(
         source_master_list_id=payload.source_master_list_id,
         title=payload.title.strip(),
         destination=payload.destination.strip(),
+        timezone=payload.timezone.strip(),
         start_date=payload.start_date,
         end_date=payload.end_date,
         status="active",
@@ -1145,6 +1169,18 @@ def update_trip(
         trip.title = payload.title.strip()
     if payload.destination is not None:
         trip.destination = payload.destination.strip()
+    if payload.timezone is not None:
+        trip.timezone = payload.timezone.strip()
+    if "checkout_date" in payload.model_fields_set:
+        trip.checkout_date = payload.checkout_date.strip() if payload.checkout_date else None
+    if "checkout_time" in payload.model_fields_set:
+        trip.checkout_time = payload.checkout_time.strip() if payload.checkout_time else None
+    if "checkout_alert_mins" in payload.model_fields_set:
+        trip.checkout_alert_mins = payload.checkout_alert_mins
+    if payload.checkout_remind_60m is not None:
+        trip.checkout_remind_60m = payload.checkout_remind_60m
+    if payload.checkout_remind_15m is not None:
+        trip.checkout_remind_15m = payload.checkout_remind_15m
     if payload.start_date is not None:
         trip.start_date = payload.start_date
     if payload.end_date is not None:

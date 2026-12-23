@@ -103,6 +103,12 @@ class Trip(Base):
     )
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     destination: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    checkout_date: Mapped[str | None] = mapped_column(String(10), nullable=True)  # 'YYYY-MM-DD' hotel wall-clock
+    checkout_time: Mapped[str | None] = mapped_column(String(5), nullable=True)   # 'HH:MM' 24h hotel wall-clock
+    checkout_alert_mins: Mapped[int | None] = mapped_column(Integer, nullable=True, default=60)
+    checkout_remind_60m: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    checkout_remind_15m: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # 'active' | 'archived'

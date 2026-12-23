@@ -165,6 +165,185 @@
       border-color: #00A8E8 !important;
       background-color: rgba(0, 168, 232, 0.08) !important;
     }
+
+    /* Trip-Aware Dual-Timezone Clock Context Bar (Deep Sea Light + Dark) */
+    .trip-clock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding-bottom: 10px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .trip-clock-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--status-skipped-bg);
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .clock-pill:hover {
+      border-color: var(--border-subtle);
+    }
+
+    .clock-tz {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brand-action);
+      letter-spacing: 0.02em;
+    }
+
+    .clock-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .clock-divider {
+      width: 1px;
+      height: 14px;
+      background: color-mix(in srgb, var(--border-subtle) 75%, transparent);
+    }
+
+    /* Checkout Sweep Dark-Navy Header Clock Pill */
+    .sweep-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F1F5F9;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sweep-clock-pill:hover,
+    .sweep-clock-pill:focus-visible {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #00A8E8;
+      outline: none;
+    }
+
+    .sweep-clock-tz {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #7DD3FC;
+    }
+
+    @media (max-width: 640px) {
+      .sweep-clock-pill {
+        font-size: 0.72rem;
+        padding: 3px 9px;
+      }
+    }
+
+    /* Checkout Countdown Strip & Severity Chips (Inside #003459 Dark Summary Box) */
+    .checkout-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .checkout-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+
+    .checkout-chip:hover { opacity: 0.92; }
+    .checkout-chip--unset   { background: transparent; border: 1px dashed rgba(255,255,255,0.32); color: #CBD5E1; font-weight: 500; }
+    .checkout-chip--calm    { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: #E2E8F0; }
+    .checkout-chip--soon    { background: rgba(56,189,248,0.16); border-color: rgba(125,211,252,0.45); color: #BAE6FD; }
+    .checkout-chip--warn    { background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.58); color: #FDE68A; }
+    .checkout-chip--urgent  { background: rgba(239,68,68,0.24); border-color: rgba(248,113,113,0.68); color: #FECACA; }
+    .checkout-chip--overdue { background: #DC2626; border-color: #F87171; color: #FFFFFF; font-weight: 700; }
+    .checkout-chip--ready   { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.50); color: #A7F3D0; }
+
+    .checkout-conflict-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245,158,11,0.22);
+      border: 1px solid rgba(251,191,36,0.58);
+      color: #FDE68A;
+      font-size: 0.73rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+    .checkout-conflict-chip:hover { background: rgba(245,158,11,0.34); }
+
+    /* Dark Mode Contrast & Calm Completed-Zone Overrides (WCAG AA) */
+    [data-theme="dark"] .btn-sweep-undo {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #E0E1DD !important;
+    }
+    [data-theme="dark"] .btn-sweep-undo:hover {
+      background: rgba(255, 255, 255, 0.14) !important;
+    }
+    [data-theme="dark"] .zone-pill--active,
+    [data-theme="dark"] .btn-clear-zone:not(:disabled),
+    [data-theme="dark"] .btn-sweep-close {
+      background-color: #00A8E8 !important;
+      color: #00171F !important;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .laundry-step--active,
+    [data-theme="dark"] .btn-mark-returned {
+      background-color: #FBBF24 !important;
+      color: #0D1B2A !important;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .btn-mark-returned:hover {
+      background-color: #FCD34D !important;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
@@ -471,6 +650,9 @@
 
         <!-- Row 3: Smart Progress Bar (Active Trip tab) -->
         <div id="header-progress-card" class="bg-slate-100/90 dark:bg-slate-800/70 rounded-2xl p-3 sm:p-3.5 border border-slate-200/60 dark:border-slate-700/60">
+          <!-- Trip-Aware Dual-Timezone Clock Context Row (opens shared top-level #trip-clock-popover) -->
+          <div id="trip-clock-bar" class="trip-clock-bar"></div>
+
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex flex-wrap items-center gap-2">
               <span id="progress-percentage" class="text-xl sm:text-2xl font-extrabold text-teal-600 dark:text-teal-400 tabular-nums">0%</span>
@@ -972,6 +1154,10 @@
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripDestLabel">יעד (אופציונלי)</label>
           <input id="trip-dest-input" type="text" data-i18n-placeholder="tripDestPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
+        <div>
+          <label for="trip-tz-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="tripTzLabel">אזור זמן ביעד (אופציונלי)</label>
+          <select id="trip-tz-input" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="startDateLabel">תאריך יציאה</label>
@@ -1189,21 +1375,62 @@
               <p class="text-[11px] sm:text-xs text-white/75 mt-0.5" data-i18n="sweepModalSubtitle">מציג רק פריטים שסומנו כ״נארז״ בטיול זה (ללא ״לא נדרש״) — עבור אזור-אזור לפני נעילת הדלת</p>
             </div>
           </div>
-          <button onclick="closeCheckoutSweepModal()" class="w-8 h-8 rounded-lg text-white/75 hover:text-white hover:bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Desktop Sweep Clock Pill (shares top-level #trip-clock-popover) -->
+            <button
+              type="button"
+              id="sweep-clock-btn-desktop"
+              data-clock-trigger
+              onclick="toggleTripClockPopover(null, this)"
+              class="sweep-clock-pill hidden sm:inline-flex"
+              dir="ltr"
+              aria-haspopup="dialog"
+              aria-controls="trip-clock-popover"
+              aria-expanded="false"
+              data-i18n-title="sweepClockTooltip"
+            >
+              <i class="fa-regular fa-clock text-[11px] text-[#7DD3FC]" aria-hidden="true"></i>
+              <span id="sweep-clock-label"></span>
+              <span id="sweep-clock-tz" class="sweep-clock-tz"></span>
+              <i class="fa-solid fa-chevron-down text-[9px] opacity-70" aria-hidden="true"></i>
+            </button>
+            <button onclick="closeCheckoutSweepModal()" aria-label="Close" class="w-8 h-8 rounded-lg text-white/75 hover:text-white hover:bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          </div>
         </div>
 
-        <!-- Sweep Progress Bar -->
+        <!-- Sweep Progress Bar + Mobile Clock + Checkout Countdown & Home Time Strip -->
         <div class="bg-white/10 rounded-xl p-3 border border-white/15 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span id="sweep-progress-pct" class="text-lg font-extrabold text-[#34D399] tabular-nums">0%</span>
               <span id="sweep-progress-label" class="font-semibold text-white/90"></span>
             </div>
-            <span id="sweep-ignored-badge" class="text-[11px] text-white/70"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Mobile-only Compact Clock Pill (keeps modal title & close button uncrowded) -->
+              <button
+                type="button"
+                id="sweep-clock-btn-mobile"
+                data-clock-trigger
+                onclick="toggleTripClockPopover(null, this)"
+                class="sweep-clock-pill sm:hidden"
+                dir="ltr"
+                aria-haspopup="dialog"
+                aria-controls="trip-clock-popover"
+                aria-expanded="false"
+              >
+                <i class="fa-regular fa-clock text-[10px] text-[#7DD3FC]" aria-hidden="true"></i>
+                <span id="sweep-clock-label-mobile"></span>
+                <span id="sweep-clock-tz-mobile" class="sweep-clock-tz"></span>
+                <i class="fa-solid fa-chevron-down text-[8px] opacity-70" aria-hidden="true"></i>
+              </button>
+              <span id="sweep-ignored-badge" class="text-[11px] text-white/70"></span>
+            </div>
           </div>
           <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
             <div id="sweep-progress-fill" class="h-full bg-gradient-to-r from-[#00A8E8] to-[#34D399] rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
+          <!-- Checkout Countdown, Laundry Conflict Chip & Subtle Home Time Strip -->
+          <div id="sweep-clock-meta-row" class="checkout-strip"></div>
         </div>
       </div>
 
@@ -1228,17 +1455,32 @@
         <div id="sweep-zone-bar" class="flex flex-wrap items-center gap-1.5"></div>
 
         <!-- Collapsible Hotel / External Laundry Drop-Off Form -->
-        <div id="sweep-laundry-panel" class="hidden pt-2.5 border-t border-amber-200/80 dark:border-amber-800/50 space-y-3 bg-amber-50/40 dark:bg-amber-950/15 -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3">
+        <div id="sweep-laundry-panel" class="hidden pt-2.5 border-t border-amber-200/80 dark:border-amber-800/50 space-y-3 bg-amber-50/40 dark:bg-[#142236] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
               <i class="fa-solid fa-shirt text-amber-600 dark:text-amber-400"></i>
               <span data-i18n="laundryFormTitle">תיעוד משלוח כביסה / ניקוי יבש</span>
             </span>
             <div class="flex items-center gap-1.5">
-              <button id="laundry-form-notify-btn" type="button" onclick="requestLaundryNotificationPermission()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] text-[#003459] dark:text-[#00A8E8] hover:border-[#00A8E8] inline-flex items-center gap-1 transition-colors"></button>
-              <button type="button" onclick="toggleSweepLaundryPanel(false)" class="p-1 rounded-lg text-[#526373] dark:text-[#8FA3BC] hover:bg-black/5"><i class="fa-solid fa-xmark text-xs"></i></button>
+              <div class="inline-flex items-center rounded-lg bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] overflow-hidden">
+                <button id="laundry-form-notify-btn" type="button" onclick="requestLaundryNotificationPermission()" class="px-2.5 py-1 text-[11px] font-semibold text-[#003459] dark:text-[#00A8E8] hover:bg-[#EAF6FC] dark:hover:bg-[#22304A] inline-flex items-center gap-1 transition-colors"></button>
+                <button id="laundry-alerts-info-btn" type="button" onclick="toggleLaundryAlertsInfo()" aria-expanded="false" aria-controls="laundry-alerts-info-strip" class="px-1.5 py-1 text-[11px] text-[#526373] dark:text-[#8FA3BC] hover:text-[#007EA7] dark:hover:text-[#00A8E8] border-s border-[#CBD5E1]/70 dark:border-[#415A77] transition-colors" aria-label="Notification info">
+                  <i class="fa-regular fa-circle-question"></i>
+                </button>
+              </div>
+              <button type="button" onclick="toggleSweepLaundryPanel(false)" class="p-1 rounded-lg text-[#526373] dark:text-[#8FA3BC] hover:bg-black/5 dark:hover:bg-white/10"><i class="fa-solid fa-xmark text-xs"></i></button>
             </div>
           </div>
+
+          <!-- Inline Toggled Alerts Info Strip (never clips past modal or covers Pieces *) -->
+          <div id="laundry-alerts-info-strip" class="hidden rounded-xl bg-[#EAF6FC] dark:bg-[#1B263B] border border-[#007EA7]/30 dark:border-[#415A77] px-3 py-2 text-[11px] text-[#003459] dark:text-[#E0E1DD] flex items-start justify-between gap-2 leading-relaxed">
+            <span class="flex items-start gap-2">
+              <i class="fa-solid fa-circle-info text-[#007EA7] dark:text-[#00A8E8] mt-0.5 shrink-0"></i>
+              <span data-i18n="laundryAlertsTooltip">התראות דפדפן פועלות כשהלשונית/האפליקציה פתוחה. להתראות כשהטלפון נעול יש להתקין כ-PWA (תמיכת Web Push עתידית).</span>
+            </span>
+            <button type="button" onclick="toggleLaundryAlertsInfo(false)" class="text-[#526373] dark:text-[#8FA3BC] hover:text-[#00171F] shrink-0"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+          </div>
+
           <form onsubmit="handleCreateLaundryBatch(event)" class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <div class="sm:col-span-4">
@@ -1258,18 +1500,18 @@
               </div>
               <div class="sm:col-span-2">
                 <label for="laundry-count" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryPiecesLabel">מס׳ פריטים *</label>
-                <input id="laundry-count" type="number" min="1" max="200" value="4" required class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs sm:text-sm font-bold text-[#00171F] dark:text-[#E0E1DD]" />
+                <input id="laundry-count" type="number" min="1" max="200" value="4" required oninput="updateLaundryLinkSyncSummary()" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs sm:text-sm font-bold text-[#00171F] dark:text-[#E0E1DD]" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-5">
+              <div class="sm:col-span-4">
                 <label for="laundry-expected-at" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryDueLabel">מועד החזרה / איסוף</label>
                 <input id="laundry-expected-at" type="datetime-local" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]" />
               </div>
-              <div class="sm:col-span-3">
+              <div class="sm:col-span-4">
                 <label for="laundry-tz" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryTzLabel">אזור זמן (מלון)</label>
-                <input id="laundry-tz" dir="ltr" type="text" placeholder="Asia/Jerusalem" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]" />
+                <select id="laundry-tz" dir="ltr" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]"></select>
               </div>
               <div class="sm:col-span-4">
                 <label for="laundry-payment" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryPaymentLabel">תשלום</label>
@@ -1281,24 +1523,41 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-              <div class="sm:col-span-9">
-                <label for="laundry-notes" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryNotesLabel">כתובת / הערה</label>
-                <input id="laundry-notes" dir="auto" type="text" data-i18n-placeholder="laundryNotesPlaceholder" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs sm:text-sm text-[#00171F] dark:text-[#E0E1DD]" />
-              </div>
-              <div class="sm:col-span-3">
-                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition-colors" data-i18n="laundrySaveBtn">שמור משלוח</button>
-              </div>
+            <!-- Full-Width Address / Notes Row -->
+            <div>
+              <label for="laundry-notes" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="laundryNotesLabel">כתובת / הערה</label>
+              <input id="laundry-notes" dir="auto" type="text" data-i18n-placeholder="laundryNotesPlaceholder" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs sm:text-sm text-[#00171F] dark:text-[#E0E1DD]" />
             </div>
 
-            <!-- Optional Link Specific Trip Items -->
-            <details class="bg-white/80 dark:bg-[#1B263B] rounded-xl border border-[#CBD5E1]/70 dark:border-[#415A77] px-3 py-2">
-              <summary class="cursor-pointer text-[11px] font-bold text-[#003459] dark:text-[#00A8E8] select-none flex items-center gap-1.5">
-                <i class="fa-solid fa-link text-[10px]"></i>
-                <span data-i18n="laundryLinkItemsSummary">קשר פריטים מהרשימה (אופציונלי — יסומנו כ״בכביסה״ ברשימת הטיול)</span>
+            <!-- Optional Link Specific Trip Items (Filtered to Clothing by default + Show All toggle) -->
+            <details class="bg-white/90 dark:bg-[#1B263B] rounded-xl border border-[#CBD5E1]/80 dark:border-[#415A77] px-3 py-2">
+              <summary class="cursor-pointer text-[11px] font-bold text-[#003459] dark:text-[#00A8E8] select-none flex flex-wrap items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5">
+                  <i class="fa-solid fa-link text-[10px]"></i>
+                  <span data-i18n="laundryLinkItemsSummary">קשר פריטים מהרשימה (אופציונלי — יסומנו כ״בכביסה״ ברשימת הטיול)</span>
+                </span>
+                <span id="laundry-link-sync-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F7F9] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC]"></span>
               </summary>
-              <div id="laundry-link-items-list" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pt-1"></div>
+              <div class="mt-2 pt-2 border-t border-[#CBD5E1]/60 dark:border-[#415A77]/60 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-[#526373] dark:text-[#8FA3BC]" data-i18n="laundryLinkClothingOnlyHint">מציג ביגוד והנעלה כברירת מחדל למניעת נעילת מסמכים</span>
+                  <label class="inline-flex items-center gap-1.5 font-semibold text-[#003459] dark:text-[#00A8E8] cursor-pointer shrink-0">
+                    <input id="laundry-link-show-all" type="checkbox" onchange="populateLaundryLinkItems()" class="w-3.5 h-3.5 accent-[#007EA7] rounded" />
+                    <span data-i18n="laundryLinkShowAll">הצג את כל הקטגוריות</span>
+                  </label>
+                </div>
+                <div id="laundry-link-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto"></div>
+              </div>
             </details>
+
+            <!-- Bottom Submit Action Row (placed cleanly BELOW Link Specific Trip Items) -->
+            <div class="flex items-center justify-end gap-2 pt-0.5">
+              <button type="button" onclick="toggleSweepLaundryPanel(false)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold text-[#526373] dark:text-[#8FA3BC]" data-i18n="cancelBtn">ביטול</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-check text-xs"></i>
+                <span data-i18n="laundrySaveBtn">שמור משלוח</span>
+              </button>
+            </div>
           </form>
         </div>
 
@@ -1375,25 +1634,125 @@
           <span data-i18n="sweepRestartBtn">אפס סריקה (מלון חדש)</span>
         </button>
         <div class="flex items-center gap-2">
-          <button onclick="closeCheckoutSweepModal()" class="px-4 py-2 rounded-xl bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity" data-i18n="sweepCloseBtn">סגור (התקדמות נשמרת)</button>
+          <button onclick="closeCheckoutSweepModal()" class="btn-sweep-close px-4 py-2 rounded-xl bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity" data-i18n="sweepCloseBtn">סגור (התקדמות נשמרת)</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
-        <div>
-          <h3 id="confirm-title" class="font-bold text-base text-slate-900 dark:text-white"></h3>
-          <p id="confirm-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+  <!-- Shared Top-Level Trip Timezone & Checkout Popover (z-[70] sits cleanly above modals) -->
+  <div id="trip-clock-popover" role="dialog" aria-labelledby="clock-popover-heading" class="hidden fixed z-[70] w-[min(410px,calc(100vw-24px))] bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl p-3.5 space-y-3 text-xs">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h4 id="clock-popover-heading" class="font-bold text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-1.5">
+          <i class="fa-regular fa-clock text-[#007EA7] dark:text-[#00A8E8]"></i>
+          <span data-i18n="clockPopoverTitle">אזור זמן של הטיול / המלון</span>
+        </h4>
+        <p class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5 leading-snug" data-i18n="clockPopoverDesc">משמש להצגת השעון ולברירת המחדל בהתראות כביסה וצ׳ק-אאוט.</p>
+      </div>
+      <button type="button" onclick="toggleTripClockPopover(false)" aria-label="Close" class="p-1 rounded-lg text-[#526373] dark:text-[#8FA3BC] hover:bg-black/5 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Live Trip vs. Home Comparison + Trip Countdown -->
+    <div id="trip-clock-popover-summary" class="rounded-xl bg-[#F4F7F9] dark:bg-[#0D1B2A]/80 border border-[#CBD5E1]/70 dark:border-[#415A77]/70 p-2.5 space-y-1.5"></div>
+
+    <!-- Balanced Single-Row Quick-Pick Destination Chips (instant save) -->
+    <div id="trip-clock-quick-chips" class="flex flex-wrap items-center gap-1">
+      <button type="button" data-tz-chip="" onclick="quickPickTripTimezone('')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors" data-i18n="clockUseDeviceBtn">שעון המכשיר</button>
+      <button type="button" data-tz-chip="America/Los_Angeles" onclick="quickPickTripTimezone('America/Los_Angeles')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">LA</button>
+      <button type="button" data-tz-chip="America/New_York" onclick="quickPickTripTimezone('America/New_York')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">NYC</button>
+      <button type="button" data-tz-chip="Europe/London" onclick="quickPickTripTimezone('Europe/London')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">London</button>
+      <button type="button" data-tz-chip="Europe/Paris" onclick="quickPickTripTimezone('Europe/Paris')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Paris</button>
+      <button type="button" data-tz-chip="Asia/Tokyo" onclick="quickPickTripTimezone('Asia/Tokyo')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">Tokyo</button>
+      <button type="button" data-tz-chip="Asia/Jerusalem" onclick="quickPickTripTimezone('Asia/Jerusalem')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">TLV</button>
+    </div>
+
+    <!-- Full IANA Timezone Selector (explicit Apply button when dirty) -->
+    <div class="flex items-center gap-2">
+      <select id="trip-clock-tz-select" dir="ltr" onchange="updateClockPopoverApplyState()" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]"></select>
+      <button id="trip-clock-save-btn" type="button" onclick="saveTripTimezoneFromPopover()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shrink-0 transition-all" data-i18n="saveBtn">שמור</button>
+    </div>
+  </div>
+
+  <!-- Dedicated Top-Level Hotel Checkout Time Inline Popover (z-[70], wall-clock in getTripTz()) -->
+  <div id="checkout-time-popover" role="dialog" aria-labelledby="co-popover-heading" class="hidden fixed z-[70] w-[min(360px,calc(100vw-32px))] bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl p-3.5 space-y-3 text-xs">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h4 id="co-popover-heading" class="font-bold text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-1.5">
+          <i class="fa-solid fa-door-open text-[#007EA7] dark:text-[#00A8E8]"></i>
+          <span data-i18n="clockCheckoutLabel">שעת צ׳ק-אאוט מהמלון</span>
+        </h4>
+        <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-[#526373] dark:text-[#8FA3BC]">
+          <span id="co-pop-tz-label"></span>
+          <button type="button" onclick="openClockPopoverFromCheckout()" class="font-bold text-[#007EA7] dark:text-[#00A8E8] hover:underline" data-i18n="coChangeTzBtn">(שנה)</button>
         </div>
       </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium" data-i18n="cancelBtn">ביטול</button>
-        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold"></button>
+      <button type="button" onclick="clearCheckoutDraftAndClose()" aria-label="Close" class="p-1 rounded-lg text-[#526373] dark:text-[#8FA3BC] hover:bg-black/5 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Date & 24h Time Inputs -->
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label for="co-pop-date" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="coDateLabel">תאריך צ׳ק-אאוט</label>
+        <input id="co-pop-date" type="date" class="w-full px-2.5 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]" />
+      </div>
+      <div>
+        <label for="co-pop-time" class="block text-[10px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="coTimeLabel">שעה (24h)</label>
+        <input id="co-pop-time" type="time" value="11:00" oninput="syncCheckoutQuickChipsFromInput()" class="w-full px-2.5 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-bold text-[#00171F] dark:text-[#E0E1DD] tabular-nums" />
+      </div>
+    </div>
+
+    <!-- Quick-Pick Checkout Time Chips -->
+    <div id="co-quick-time-chips" class="flex flex-wrap items-center gap-1.5">
+      <button type="button" data-co-time="10:00" onclick="pickCheckoutQuickTime('10:00')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border tabular-nums transition-colors">10:00</button>
+      <button type="button" data-co-time="11:00" onclick="pickCheckoutQuickTime('11:00')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border tabular-nums transition-colors">11:00</button>
+      <button type="button" data-co-time="12:00" onclick="pickCheckoutQuickTime('12:00')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border tabular-nums transition-colors">12:00</button>
+      <button type="button" data-co-time="14:00" onclick="pickCheckoutQuickTime('14:00')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border tabular-nums transition-colors" data-i18n="coLateChip">14:00 מאוחר</button>
+    </div>
+
+    <!-- Optional Alert Checkboxes -->
+    <div class="rounded-xl bg-[#F4F7F9] dark:bg-[#0D1B2A]/70 border border-[#CBD5E1]/70 dark:border-[#415A77]/70 p-2.5 space-y-1.5">
+      <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#1E293B] dark:text-[#E0E1DD]">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="co-alert-60" type="checkbox" checked class="w-3.5 h-3.5 accent-[#007EA7] rounded" />
+          <span data-i18n="coRemind60">תזכורת שעה לפני</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="co-alert-15" type="checkbox" checked class="w-3.5 h-3.5 accent-[#007EA7] rounded" />
+          <span data-i18n="coRemind15">15 דק׳ לפני</span>
+        </label>
+      </div>
+      <p class="text-[10px] text-[#526373] dark:text-[#8FA3BC] leading-snug" data-i18n="laundryAlertsTooltip">התראות דפדפן פועלות כשהלשונית/האפליקציה פתוחה. להתראות כשהטלפון נעול יש להתקין כ-PWA (תמיכת Web Push עתידית).</p>
+    </div>
+
+    <!-- Ghost Clear Action + Cancel / Save -->
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <button id="co-pop-clear-btn" type="button" onclick="clearTripCheckoutTime()" class="px-2 py-1.5 rounded-lg bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#526373] dark:text-[#8FA3BC] hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold hover:underline underline-offset-2 transition-colors" data-i18n="clockCheckoutClearTimeBtn">נקה שעה</button>
+      <div class="flex items-center gap-2 ms-auto">
+        <button type="button" onclick="clearCheckoutDraftAndClose()" class="px-3 py-1.5 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+        <button type="button" onclick="saveTripCheckoutTime()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold" data-i18n="saveBtn">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible Confirmation / AlertDialog Modal -->
+  <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#00171F]/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#1B263B] w-full max-w-md rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="min-w-0 flex-1">
+          <h3 id="confirm-title" class="font-bold text-base text-[#00171F] dark:text-[#E0E1DD]"></h3>
+          <p id="confirm-desc" class="text-xs text-[#526373] dark:text-[#8FA3BC] mt-1 leading-relaxed"></p>
+          <label id="confirm-extra-wrap" class="hidden mt-3 items-center gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#E0E1DD] cursor-pointer select-none">
+            <input id="confirm-extra-cb" type="checkbox" checked class="w-3.5 h-3.5 accent-[#007EA7] rounded shrink-0" />
+            <span id="confirm-extra-label"></span>
+          </label>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button id="confirm-cancel-btn" type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#00A8E8]" data-i18n="cancelBtn">ביטול</button>
+        <button id="confirm-secondary-btn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8] border border-[#007EA7]/30 dark:border-[#00A8E8]/40 text-xs sm:text-sm font-semibold"></button>
+        <button id="confirm-action-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold"></button>
       </div>
     </div>
   </div>
@@ -1715,6 +2074,62 @@
         laundryCompletedDatePrefix: 'הושלם',
         laundryBannerMorePill: (n) => `+${n} נוספות`,
         laundryAlertsTooltip: 'התראות דפדפן פועלות כשהלשונית/האפליקציה פתוחה. להתראות כשהטלפון נעול יש להתקין כ-PWA (תמיכת Web Push עתידית).',
+        laundryLinkClothingOnlyHint: 'מציג ביגוד והנעלה כברירת מחדל למניעת נעילת מסמכים',
+        laundryLinkShowAll: 'הצג את כל הקטגוריות',
+        laundryLinkedSummary: (linked, unlinked) => unlinked > 0 ? `${linked} מקושרים • ${unlinked} לא מקושרים` : `${linked} מקושרים`,
+        laundryUnpaidMarkPaidBtn: 'לא שולם · סמן שולם',
+        laundryHeaderUnpaidPill: (n) => `${n} לא שולמו`,
+        laundryShowCompletedBtn: (n) => `הצג ${n} שהושלמו`,
+        laundryHideCompletedBtn: (n) => `הסתר ${n} שהושלמו`,
+        confirmDupTicketJumpBtn: (tkt) => `עבור לשובר ${tkt}`,
+        confirmUnpaidPackTitle: 'תשלום כביסה טרם הוסדר',
+        confirmUnpaidPackDesc: (tkt) => `משלוח הכביסה${tkt ? ` (שובר ${tkt})` : ''} עדיין מסומן כ״תשלום באיסוף״. לסמן אותו כשולם לפני האריזה?`,
+        confirmUnpaidPackPayBtn: 'סמן שולם וארוז ✓',
+        confirmUnpaidPackAnywayBtn: 'ארוז כלא שולם',
+        clockHomeLabel: 'בית',
+        clockTripLabel: 'יעד',
+        clockSwitchBtn: 'החלף',
+        clockPopoverTitle: 'אזור זמן של הטיול / המלון',
+        clockPopoverDesc: 'משמש להצגת השעון ולברירת המחדל בהתראות כביסה וצ׳ק-אאוט.',
+        clockUseDeviceBtn: 'מכשיר',
+        clockApplyBtn: 'החל',
+        sweepClockTooltip: 'שעון מקומי ביעד / במלון — לחץ לשינוי אזור זמן',
+        clockCheckoutLabel: 'שעת צ׳ק-אאוט מהמלון (אופציונלי)',
+        clockCheckoutSetBtn: 'הגדר',
+        clockCheckoutClearBtn: 'נקה',
+        clockCheckoutClearTimeBtn: 'נקה שעה',
+        clockCheckoutAddPrompt: '+ הגדר שעת צ׳ק-אאוט',
+        clockCheckoutLeft: (time, dur) => `צ׳ק-אאוט ${time} · נותרו ${dur}`,
+        clockCheckoutOverdue: (time, dur) => `צ׳ק-אאוט ${time} · איחור ${dur}`,
+        clockCheckoutSavedToast: 'שעת הצ׳ק-אאוט עודכנה',
+        coUsingTz: (tz) => `לפי אזור זמן הטיול: ${tz}`,
+        coChangeTzBtn: '(שנה)',
+        coDateLabel: 'תאריך צ׳ק-אאוט',
+        coTimeLabel: 'שעה (24h)',
+        coLateChip: '14:00 מאוחר',
+        coRemind60: 'תזכורת שעה לפני',
+        coRemind15: '15 דק׳ לפני',
+        coReadyLabel: (time) => `הכל מוכן · מוכנים לצ׳ק-אאוט ב-${time}`,
+        coPastStaleLabel: (dateStr, time) => `צ׳ק-אאוט חלף (${dateStr} · ${time})`,
+        coCalmLabel: (dateStr, time) => `צ׳ק-אאוט ${dateStr} · ${time}`,
+        coConflictShort: (tkt, lateBy) => `שובר ${tkt} חוזר ${lateBy} אחרי צ׳ק-אאוט`,
+        coSafeOpenNudge: 'כספת פתוחה',
+        coUnpaidNudge: (n) => `${n} לא שולם`,
+        coBannerTitle: 'תזכורת צ׳ק-אאוט מהמלון',
+        coBannerOverdueTitle: 'שעת הצ׳ק-אאוט חלפה!',
+        coCombinedSuffix: (label) => `+ ${label}`,
+        coNotifTitle: 'packMe — תזכורת צ׳ק-אאוט מהמלון',
+        confirmRestartClearCheckout: 'נקה את שעת הצ׳ק-אאוט של המלון הקודם',
+        clockSameTzStatus: 'זהה לשעון הבית',
+        clockOffsetSummary: (diffLabel) => `הפרש מהבית: ${diffLabel}`,
+        clockDepartsIn: (d) => `יציאה בעוד ${d} ימים`,
+        clockDepartsToday: 'הטיסה היום ✈️',
+        clockCheckoutIn: (d) => `צ׳ק-אאוט בעוד ${d} ימים`,
+        clockCheckoutToday: 'יום צ׳ק-אאוט היום',
+        clockTripEnded: 'הטיול הסתיים',
+        clockTzUpdatedToast: (tz) => `אזור זמן הטיול עודכן ל-${tz}`,
+        tripTzLabel: 'אזור זמן ביעד (אופציונלי)',
+        tripTzAutoOption: 'אוטומטי — לפי שעון המכשיר (בית)',
         confirmDupTicketTitle: 'מספר שובר כפול',
         confirmDupTicketDesc: (tkt) => `כבר קיים משלוח כביסה פעיל עם שובר ${tkt}. להוסיף משלוח נוסף עם אותו מספר?`,
         confirmDupTicketBtn: 'הוסף בכל זאת',
@@ -2152,6 +2567,62 @@
         laundryCompletedDatePrefix: 'Готово',
         laundryBannerMorePill: (n) => `+${n} ещё`,
         laundryAlertsTooltip: 'Уведомления браузера работают, пока вкладка/PWA открыта. Для пуш-уведомлений в фоне установите PWA (требуется Web Push).',
+        laundryLinkClothingOnlyHint: 'По умолчанию показана только одежда и обувь, чтобы случайно не заблокировать документы',
+        laundryLinkShowAll: 'Показать все категории',
+        laundryLinkedSummary: (linked, unlinked) => unlinked > 0 ? `${linked} привязано • ${unlinked} без привязки` : `${linked} привязано`,
+        laundryUnpaidMarkPaidBtn: 'Не оплачено · Оплатить',
+        laundryHeaderUnpaidPill: (n) => `${n} не опл.`,
+        laundryShowCompletedBtn: (n) => `Показать завершённые (${n})`,
+        laundryHideCompletedBtn: (n) => `Скрыть завершённые (${n})`,
+        confirmDupTicketJumpBtn: (tkt) => `Открыть чек ${tkt}`,
+        confirmUnpaidPackTitle: 'Стирка ещё не оплачена',
+        confirmUnpaidPackDesc: (tkt) => `Партия стирки${tkt ? ` (чек ${tkt})` : ''} всё ещё отмечена «При получении». Отметить оплату при укладке?`,
+        confirmUnpaidPackPayBtn: 'Оплачено и в чемодан ✓',
+        confirmUnpaidPackAnywayBtn: 'Уложить без оплаты',
+        clockHomeLabel: 'Дом',
+        clockTripLabel: 'Поездка',
+        clockSwitchBtn: 'Сменить',
+        clockPopoverTitle: 'Часовой пояс поездки / отеля',
+        clockPopoverDesc: 'Используется для часов и часового пояса по умолчанию в напоминаниях прачечной.',
+        clockUseDeviceBtn: 'Дом',
+        clockApplyBtn: 'Применить',
+        sweepClockTooltip: 'Местное время отеля — нажмите, чтобы сменить часовой пояс',
+        clockCheckoutLabel: 'Время выезда из отеля (необяз.)',
+        clockCheckoutSetBtn: 'Задать',
+        clockCheckoutClearBtn: 'Сброс',
+        clockCheckoutClearTimeBtn: 'Сбросить',
+        clockCheckoutAddPrompt: '+ Задать время выезда',
+        clockCheckoutLeft: (time, dur) => `Выезд ${time} · осталось ${dur}`,
+        clockCheckoutOverdue: (time, dur) => `Выезд ${time} · просрочено ${dur}`,
+        clockCheckoutSavedToast: 'Время выезда обновлено',
+        coUsingTz: (tz) => `Часовой пояс поездки: ${tz}`,
+        coChangeTzBtn: '(Сменить)',
+        coDateLabel: 'Дата выезда',
+        coTimeLabel: 'Время (24ч)',
+        coLateChip: '14:00 Поздний',
+        coRemind60: 'За 60 мин',
+        coRemind15: 'За 15 мин',
+        coReadyLabel: (time) => `Всё готово · Выезд в ${time}`,
+        coPastStaleLabel: (dateStr, time) => `Выезд прошёл (${dateStr} · ${time})`,
+        coCalmLabel: (dateStr, time) => `Выезд ${dateStr} · ${time}`,
+        coConflictShort: (tkt, lateBy) => `Чек ${tkt} на ${lateBy} позже выезда`,
+        coSafeOpenNudge: 'Сейф открыт',
+        coUnpaidNudge: (n) => `${n} не опл.`,
+        coBannerTitle: 'Скоро выезд из отеля',
+        coBannerOverdueTitle: 'Время выезда истекло!',
+        coCombinedSuffix: (label) => `+ ${label}`,
+        coNotifTitle: 'packMe — Напоминание о выезде',
+        confirmRestartClearCheckout: 'Очистить время выезда предыдущего отеля',
+        clockSameTzStatus: 'Совпадает с домашним временем',
+        clockOffsetSummary: (diffLabel) => `Разница с домом: ${diffLabel}`,
+        clockDepartsIn: (d) => `Вылет через ${d} дн.`,
+        clockDepartsToday: 'Вылет сегодня ✈️',
+        clockCheckoutIn: (d) => `Выезд через ${d} дн.`,
+        clockCheckoutToday: 'Выезд сегодня',
+        clockTripEnded: 'Поездка завершена',
+        clockTzUpdatedToast: (tz) => `Часовой пояс поездки: ${tz}`,
+        tripTzLabel: 'Часовой пояс поездки (необяз.)',
+        tripTzAutoOption: 'Авто — как на устройстве (Дом)',
         confirmDupTicketTitle: 'Повторяющийся номер квитанции',
         confirmDupTicketDesc: (tkt) => `Уже есть активная партия стирки с квитанцией ${tkt}. Всё равно добавить?`,
         confirmDupTicketBtn: 'Добавить всё равно',
@@ -2589,6 +3060,62 @@
         laundryCompletedDatePrefix: 'Completed',
         laundryBannerMorePill: (n) => `+${n} more`,
         laundryAlertsTooltip: 'Browser notifications fire while this tab or installed PWA is open. Background alerts while locked require Web Push (on iOS Safari, install to Home Screen first).',
+        laundryLinkClothingOnlyHint: 'Showing Clothing & Footwear by default to avoid locking documents',
+        laundryLinkShowAll: 'Show all categories',
+        laundryLinkedSummary: (linked, unlinked) => unlinked > 0 ? `${linked} linked • ${unlinked} unlinked` : `${linked} linked`,
+        laundryUnpaidMarkPaidBtn: 'Unpaid · Mark Paid',
+        laundryHeaderUnpaidPill: (n) => `${n} Unpaid`,
+        laundryShowCompletedBtn: (n) => `Show ${n} completed`,
+        laundryHideCompletedBtn: (n) => `Hide ${n} completed`,
+        confirmDupTicketJumpBtn: (tkt) => `View Ticket ${tkt}`,
+        confirmUnpaidPackTitle: 'Unpaid Laundry Batch',
+        confirmUnpaidPackDesc: (tkt) => `This laundry batch${tkt ? ` (Ticket ${tkt})` : ''} is still marked "Pay on pickup". Mark it Paid as you pack it?`,
+        confirmUnpaidPackPayBtn: 'Mark Paid & Pack ✓',
+        confirmUnpaidPackAnywayBtn: 'Pack as Unpaid',
+        clockHomeLabel: 'Home',
+        clockTripLabel: 'Trip',
+        clockSwitchBtn: 'Switch',
+        clockPopoverTitle: 'Trip & Hotel Timezone',
+        clockPopoverDesc: 'Drives this clock and sets the default Hotel Timezone for laundry alerts.',
+        clockUseDeviceBtn: 'Home',
+        clockApplyBtn: 'Apply',
+        sweepClockTooltip: 'Trip & Hotel local time — click to change timezone',
+        clockCheckoutLabel: 'Hotel Checkout Time (optional)',
+        clockCheckoutSetBtn: 'Set',
+        clockCheckoutClearBtn: 'Clear',
+        clockCheckoutClearTimeBtn: 'Clear time',
+        clockCheckoutAddPrompt: '+ Set checkout time',
+        clockCheckoutLeft: (time, dur) => `Checkout ${time} · ${dur} left`,
+        clockCheckoutOverdue: (time, dur) => `Checkout ${time} · Overdue ${dur}`,
+        clockCheckoutSavedToast: 'Checkout time updated',
+        coUsingTz: (tz) => `Using trip TZ: ${tz}`,
+        coChangeTzBtn: '(Change)',
+        coDateLabel: 'Checkout Date',
+        coTimeLabel: 'Time (24h)',
+        coLateChip: '14:00 Late',
+        coRemind60: 'Remind 60m before',
+        coRemind15: '15m before',
+        coReadyLabel: (time) => `All clear · Ready for ${time} checkout`,
+        coPastStaleLabel: (dateStr, time) => `Past checkout (${dateStr} · ${time})`,
+        coCalmLabel: (dateStr, time) => `Checkout ${dateStr} · ${time}`,
+        coConflictShort: (tkt, lateBy) => `Ticket ${tkt} due ${lateBy} after checkout`,
+        coSafeOpenNudge: 'Safe open',
+        coUnpaidNudge: (n) => `${n} unpaid`,
+        coBannerTitle: 'Hotel Checkout Approaching',
+        coBannerOverdueTitle: 'Hotel Checkout Overdue!',
+        coCombinedSuffix: (label) => `+ ${label}`,
+        coNotifTitle: 'packMe — Hotel Checkout Reminder',
+        confirmRestartClearCheckout: 'Clear previous hotel checkout time',
+        clockSameTzStatus: 'Same timezone as Home',
+        clockOffsetSummary: (diffLabel) => `Offset from Home: ${diffLabel}`,
+        clockDepartsIn: (d) => `Departs in ${d}d`,
+        clockDepartsToday: 'Departs today ✈️',
+        clockCheckoutIn: (d) => `Checkout in ${d}d`,
+        clockCheckoutToday: 'Checkout today',
+        clockTripEnded: 'Trip completed',
+        clockTzUpdatedToast: (tz) => `Trip timezone set to ${tz}`,
+        tripTzLabel: 'Trip / Hotel Timezone (optional)',
+        tripTzAutoOption: 'Auto — same as device (Home)',
         confirmDupTicketTitle: 'Duplicate Ticket Number',
         confirmDupTicketDesc: (tkt) => `An active laundry batch already uses Ticket ${tkt}. Add another batch with the same ticket number?`,
         confirmDupTicketBtn: 'Add Anyway',
@@ -2860,6 +3387,7 @@
 
       if (currentUser) {
         renderTripSelector();
+        updateAllClocks();
         if (currentSection === 'checklist') renderChecklist();
         if (currentSection === 'masters') renderMastersSection();
         if (currentSection === 'presets') loadPresetsCatalog();
@@ -3774,6 +4302,7 @@
       laundryBatches = detail.laundry_batches || [];
       wasCompleteLastRender = (detail.progress.active_required > 0 && detail.progress.packed === detail.progress.active_required);
       renderTripSelector();
+      updateAllClocks();
       renderChecklist();
       checkOverdueLaundryAlerts(false);
     }
@@ -3789,6 +4318,7 @@
         titleEl.innerHTML = `<i class="fa-solid fa-sliders text-teal-600"></i><span>${escapeHtml(t('editTripTitle'))}</span>`;
         document.getElementById('trip-title-input').value = activeTrip.title || '';
         document.getElementById('trip-dest-input').value = activeTrip.destination || '';
+        populateTimezoneSelectElement('trip-tz-input', activeTrip.timezone || '', true);
         document.getElementById('trip-start-input').value = activeTrip.start_date || '';
         document.getElementById('trip-end-input').value = activeTrip.end_date || '';
         document.getElementById('trip-status-select').value = activeTrip.status || 'active';
@@ -3799,6 +4329,7 @@
         titleEl.innerHTML = `<i class="fa-solid fa-plane-departure text-teal-600"></i><span>${escapeHtml(t('createTripTitle'))}</span>`;
         document.getElementById('trip-title-input').value = '';
         document.getElementById('trip-dest-input').value = '';
+        populateTimezoneSelectElement('trip-tz-input', '', true);
         document.getElementById('trip-start-input').value = '';
         document.getElementById('trip-end-input').value = '';
         cloneSec.classList.remove('hidden');
@@ -3830,13 +4361,14 @@
       const mode = document.getElementById('trip-modal-mode').value;
       const title = document.getElementById('trip-title-input').value.trim();
       const destination = document.getElementById('trip-dest-input').value.trim();
+      const timezone = (document.getElementById('trip-tz-input')?.value || '').trim();
       const start_date = document.getElementById('trip-start-input').value || null;
       const end_date = document.getElementById('trip-end-input').value || null;
 
       try {
         if (mode === 'edit' && activeTrip) {
           const status = document.getElementById('trip-status-select').value;
-          await apiRequest(`/api/trips/${activeTrip.id}`, { method: 'PATCH', body: { title, destination, start_date, end_date, status } });
+          await apiRequest(`/api/trips/${activeTrip.id}`, { method: 'PATCH', body: { title, destination, timezone, start_date, end_date, status } });
           closeTripModal();
           await loadTrips(activeTrip.id);
           showToast(t('toastTripUpdated'));
@@ -3846,13 +4378,13 @@
           if (src.startsWith('master:')) {
             created = await apiRequest(`/api/master-lists/${src.slice(7)}/create-trip`, {
               method: 'POST',
-              body: { title, destination, start_date, end_date }
+              body: { title, destination, timezone, start_date, end_date }
             });
           } else {
             created = await apiRequest('/api/trips', {
               method: 'POST',
               body: {
-                title, destination, start_date, end_date,
+                title, destination, timezone, start_date, end_date,
                 seed_defaults: src === 'defaults',
                 clone_from_trip_id: src.startsWith('clone:') ? src.slice(6) : null
               }
@@ -4759,25 +5291,849 @@
       if (eBtn) eBtn.className = laundryFormSourceType === 'external' ? actCls : inactCls;
     }
 
+    function getHomeTz() {
+      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+      catch (_) { return 'UTC'; }
+    }
+
+    // Single source of truth for both the Progress Card dual-clock and Laundry Hotel Timezone
+    function getTripTz() {
+      if (activeTrip && activeTrip.timezone) return activeTrip.timezone;
+      const openBatchWithTz = (laundryBatches || []).find(b => b.status !== 'archived' && b.expected_timezone);
+      if (openBatchWithTz) return openBatchWithTz.expected_timezone;
+      return getHomeTz();
+    }
+
+    let _cachedIanaTimezones = null;
+    function getSupportedIanaTimezones() {
+      if (_cachedIanaTimezones) return _cachedIanaTimezones;
+      let tzList = [];
+      try {
+        if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+          tzList = Intl.supportedValuesOf('timeZone').slice();
+        }
+      } catch (_) {}
+      if (!tzList.length) {
+        tzList = [
+          'Asia/Jerusalem', 'Europe/London', 'Europe/Paris', 'Europe/Zurich', 'Europe/Berlin',
+          'Europe/Rome', 'Europe/Athens', 'America/New_York', 'America/Chicago', 'America/Denver',
+          'America/Los_Angeles', 'Asia/Dubai', 'Asia/Bangkok', 'Asia/Tokyo', 'Australia/Sydney'
+        ];
+      }
+      if (!tzList.includes('UTC')) tzList.unshift('UTC');
+      const homeTz = getHomeTz();
+      if (homeTz && !tzList.includes(homeTz)) tzList.unshift(homeTz);
+      _cachedIanaTimezones = tzList;
+      return tzList;
+    }
+
+    function populateTimezoneSelectElement(selectId, selectedTz = '', includeAutoBlank = false) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const tzList = getSupportedIanaTimezones();
+      const autoOpt = includeAutoBlank
+        ? `<option value="">${escapeHtml(t('tripTzAutoOption'))}</option>`
+        : '';
+      sel.innerHTML = autoOpt + tzList.map(tz => `<option value="${escapeHtml(tz)}">${escapeHtml(tz)}</option>`).join('');
+      if (selectedTz && !Array.from(sel.options).some(o => o.value === selectedTz)) {
+        const opt = document.createElement('option');
+        opt.value = selectedTz;
+        opt.textContent = selectedTz;
+        sel.prepend(opt);
+      }
+      sel.value = selectedTz || (includeAutoBlank ? '' : getTripTz());
+    }
+
+    function formatClock(date, timeZone, locale = null) {
+      const loc = locale || (currentLang === 'he' ? 'he-IL' : currentLang === 'ru' ? 'ru-RU' : 'en-GB');
+      const safeTz = timeZone || getHomeTz();
+      try {
+        const dateWithYear = new Intl.DateTimeFormat(loc, {
+          timeZone: safeTz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+        }).format(date);
+        // Derive short date from dateWithYear so comma formatting stays 100% identical across pill, modal & popover
+        let datePart = dateWithYear.replace(/,?\s*\d{4}\s*г?\.?$/u, '').trim();
+        if (!datePart) {
+          datePart = new Intl.DateTimeFormat(loc, {
+            timeZone: safeTz, weekday: 'short', day: 'numeric', month: 'short'
+          }).format(date);
+        }
+        const timePart = new Intl.DateTimeFormat('en-GB', {
+          timeZone: safeTz, hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(date);
+        const tzPart = new Intl.DateTimeFormat('en-GB', {
+          timeZone: safeTz, timeZoneName: 'short'
+        }).formatToParts(date).find(p => p.type === 'timeZoneName')?.value ?? safeTz;
+        return { datePart, dateWithYear, timePart, tzPart };
+      } catch (_) {
+        return formatClock(date, 'UTC', loc);
+      }
+    }
+
+    function getOffsetHours(date, tzA, tzB) {
+      const toUtcMs = (tz) => {
+        const parts = Object.fromEntries(
+          new Intl.DateTimeFormat('en-US', {
+            timeZone: tz, hour12: false,
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+          }).formatToParts(date).map(p => [p.type, p.value])
+        );
+        const h = parts.hour === '24' ? '00' : parts.hour;
+        return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +h, +parts.minute);
+      };
+      try {
+        return Math.round((toUtcMs(tzA) - toUtcMs(tzB)) / 3600000 * 2) / 2;
+      } catch (_) { return 0; }
+    }
+
+    function getShortTripPlaceLabel(tripTz) {
+      if (activeTrip && activeTrip.destination && activeTrip.destination.trim()) {
+        return activeTrip.destination.trim().slice(0, 16);
+      }
+      if (tripTz && tripTz.includes('/')) {
+        return tripTz.split('/').pop().replace(/_/g, ' ').slice(0, 14);
+      }
+      return t('clockTripLabel');
+    }
+
+    // Converts local wall-clock (YYYY-MM-DD, HH:MM) in `timeZone` to UTC epoch ms (DST-safe two-pass)
+    function wallClockToUtcMs(dateStr, timeStr, timeZone) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const targetAsUtc = Date.UTC(y, m - 1, d, hh, mm);
+
+      const offsetAt = (ms) => {
+        const parts = Object.fromEntries(
+          new Intl.DateTimeFormat('en-US', {
+            timeZone, hour12: false,
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+          }).formatToParts(new Date(ms)).map(p => [p.type, p.value])
+        );
+        const h = parts.hour === '24' ? 0 : +parts.hour;
+        return Date.UTC(+parts.year, +parts.month - 1, +parts.day, h, +parts.minute) - ms;
+      };
+
+      const guess = targetAsUtc - offsetAt(targetAsUtc);
+      return targetAsUtc - offsetAt(guess);
+    }
+
+    function formatDurationCompact(absMins) {
+      const safe = Math.max(1, Math.round(absMins));
+      if (safe < 60) return `${safe}m`;
+      const h = Math.floor(safe / 60);
+      const m = safe % 60;
+      if (h >= 24) {
+        const d = Math.floor(h / 24);
+        const remH = h % 24;
+        return remH ? `${d}d ${remH}h` : `${d}d`;
+      }
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function formatShortIsoDateInTz(dateStr, tripTz) {
+      if (!dateStr) return '';
+      try {
+        const utc = wallClockToUtcMs(dateStr, '12:00', tripTz || getHomeTz());
+        return formatClock(new Date(utc), tripTz || getHomeTz()).datePart;
+      } catch (_) { return dateStr; }
+    }
+
+    function getSweepStatusSnapshot() {
+      const packedItems = (items || []).filter(i => i.status === 'packed');
+      const checked = loadSweepCheckedSet();
+      const sweptItems = packedItems.filter(i => checked.has(i.id) && !getOutLaundryBatchForItem(i.id)).length;
+      const verifiedLaundry = (laundryBatches || []).filter(b => b.status === 'verified_packed').length;
+      const totalTasks = packedItems.length + (laundryBatches || []).length;
+      const isAllSwept = totalTasks > 0 && (sweptItems + verifiedLaundry) === totalTasks;
+      const safeOpenCount = packedItems.filter(i => classifyHotelZone(i) === 'safe' && (!checked.has(i.id) || !!getOutLaundryBatchForItem(i.id))).length;
+      const unpaidBatchesCount = (laundryBatches || []).filter(b => b.payment_status === 'pay_on_pickup').length;
+      return { totalTasks, isAllSwept, safeOpenCount, unpaidBatchesCount };
+    }
+
+    function computeCheckoutState() {
+      const checkoutDate = activeTrip?.checkout_date || null;
+      const checkoutTime = activeTrip?.checkout_time || null;
+      const tripTz = getTripTz();
+      if (!checkoutDate || !checkoutTime) {
+        return { variant: 'unset', label: t('clockCheckoutAddPrompt'), conflicts: [], diffMins: null, isStalePast: false, checkoutUtc: null };
+      }
+
+      const snap = getSweepStatusSnapshot();
+      let checkoutUtc = null;
+      try { checkoutUtc = wallClockToUtcMs(checkoutDate, checkoutTime, tripTz); }
+      catch (_) { return { variant: 'unset', label: t('clockCheckoutAddPrompt'), conflicts: [], diffMins: null, isStalePast: false, checkoutUtc: null }; }
+
+      const diffMins = Math.round((checkoutUtc - Date.now()) / 60000);
+      const shortDate = formatShortIsoDateInTz(checkoutDate, tripTz);
+
+      // Detect any unreturned/unpacked laundry batch due AFTER hotel checkout
+      const conflicts = (laundryBatches || [])
+        .filter(b => b.status !== 'verified_packed' && b.expected_at)
+        .map(b => {
+          const norm = /[zZ]|[+-]\d{2}:\d{2}$/.test(b.expected_at) ? b.expected_at : `${b.expected_at}Z`;
+          const dueUtcMs = new Date(norm).getTime();
+          return { batch: b, dueUtcMs };
+        })
+        .filter(x => !Number.isNaN(x.dueUtcMs) && x.dueUtcMs > checkoutUtc)
+        .map(({ batch, dueUtcMs }) => ({
+          batchId: batch.id,
+          ticket: batch.ticket_number || (batch.vendor_name || (batch.source_type === 'external' ? t('laundryTypeExternal') : t('laundryTypeHotel'))),
+          lateBy: formatDurationCompact((dueUtcMs - checkoutUtc) / 60000)
+        }));
+
+      // Build subtle critical nudge under 2 hours if Safe open or unpaid laundry remains
+      const nudges = [];
+      if (diffMins <= 120 && diffMins >= -360 && !snap.isAllSwept) {
+        if (snap.safeOpenCount > 0) nudges.push(t('coSafeOpenNudge'));
+        if (snap.unpaidBatchesCount > 0) nudges.push(t('coUnpaidNudge', snap.unpaidBatchesCount));
+      }
+      const nudgeSuffix = nudges.length ? ` · ${nudges.join(' · ')}` : '';
+
+      if (snap.isAllSwept && diffMins > -120) {
+        return { variant: 'ready', label: t('coReadyLabel', checkoutTime), conflicts, diffMins, isStalePast: false, checkoutUtc };
+      }
+      if (diffMins < -360) {
+        return { variant: 'calm', label: t('coPastStaleLabel', shortDate, checkoutTime), conflicts, diffMins, isStalePast: true, checkoutUtc };
+      }
+      if (diffMins < 0) {
+        return { variant: 'overdue', label: `${t('clockCheckoutOverdue', checkoutTime, formatDurationCompact(-diffMins))}${nudgeSuffix}`, conflicts, diffMins, isStalePast: false, checkoutUtc };
+      }
+      if (diffMins <= 30) {
+        return { variant: 'urgent', label: `${t('clockCheckoutLeft', checkoutTime, formatDurationCompact(diffMins))}${nudgeSuffix}`, conflicts, diffMins, isStalePast: false, checkoutUtc };
+      }
+      if (diffMins <= 120) {
+        return { variant: 'warn', label: `${t('clockCheckoutLeft', checkoutTime, formatDurationCompact(diffMins))}${nudgeSuffix}`, conflicts, diffMins, isStalePast: false, checkoutUtc };
+      }
+      if (diffMins <= 1440) {
+        return { variant: 'soon', label: `${t('clockCheckoutLeft', `${shortDate} · ${checkoutTime}`, formatDurationCompact(diffMins))}`, conflicts, diffMins, isStalePast: false, checkoutUtc };
+      }
+      return { variant: 'calm', label: t('coCalmLabel', shortDate, checkoutTime), conflicts, diffMins, isStalePast: false, checkoutUtc };
+    }
+
+    function getTripCountdownBadge(now, tripTz) {
+      if (!activeTrip || (!activeTrip.start_date && !activeTrip.end_date)) return '';
+      try {
+        const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: tripTz || getHomeTz() }).format(now);
+        const parseDay = (isoDate) => {
+          const [y, m, d] = isoDate.split('-').map(Number);
+          return Date.UTC(y, m - 1, d);
+        };
+        const todayMs = parseDay(todayStr);
+        if (activeTrip.start_date) {
+          const startDiff = Math.round((parseDay(activeTrip.start_date) - todayMs) / 86400000);
+          if (startDiff > 0) return t('clockDepartsIn', startDiff);
+          if (startDiff === 0) return t('clockDepartsToday');
+        }
+        if (activeTrip.end_date) {
+          const endDiff = Math.round((parseDay(activeTrip.end_date) - todayMs) / 86400000);
+          if (endDiff > 0) return t('clockCheckoutIn', endDiff);
+          if (endDiff === 0) return t('clockCheckoutToday');
+          return t('clockTripEnded');
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function renderTripClockBar() {
+      const bar = document.getElementById('trip-clock-bar');
+      if (!bar) return;
+      const now = new Date();
+      const homeTz = getHomeTz();
+      const tripTz = getTripTz();
+      const diff = getOffsetHours(now, tripTz, homeTz);
+      const isDifferentTz = tripTz !== homeTz && (diff !== 0 || (activeTrip && activeTrip.timezone && activeTrip.timezone !== homeTz));
+      const tripFmt = formatClock(now, tripTz);
+      const countdown = getTripCountdownBadge(now, tripTz);
+
+      if (!isDifferentTz) {
+        bar.innerHTML = `
+          <div class="trip-clock-group">
+            <button type="button" data-clock-trigger onclick="toggleTripClockPopover(null, this)" aria-haspopup="dialog" aria-controls="trip-clock-popover" aria-expanded="false" class="clock-pill" dir="ltr">
+              <i class="fa-regular fa-clock text-[11px] text-[#007EA7] dark:text-[#00A8E8]"></i>
+              <span class="hidden sm:inline">${escapeHtml(tripFmt.dateWithYear)} · <strong>${escapeHtml(tripFmt.timePart)}</strong></span>
+              <span class="sm:hidden">${escapeHtml(tripFmt.datePart)} · <strong>${escapeHtml(tripFmt.timePart)}</strong></span>
+              <span class="clock-tz">${escapeHtml(tripFmt.tzPart)}</span>
+              <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
+            </button>
+          </div>
+          ${countdown ? `<span class="text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] whitespace-nowrap"><i class="fa-regular fa-calendar me-1 text-[#007EA7] dark:text-[#00A8E8]"></i>${escapeHtml(countdown)}</span>` : ''}
+        `;
+      } else {
+        const homeFmt = formatClock(now, homeTz);
+        const diffLabel = `${diff > 0 ? '+' : ''}${diff}h`;
+        const place = getShortTripPlaceLabel(tripTz);
+        bar.innerHTML = `
+          <div class="trip-clock-group">
+            <button type="button" data-clock-trigger onclick="toggleTripClockPopover(null, this)" aria-haspopup="dialog" aria-controls="trip-clock-popover" aria-expanded="false" class="clock-pill" dir="ltr">
+              <i class="fa-solid fa-location-dot text-[10px] text-[#007EA7] dark:text-[#00A8E8]"></i>
+              <span class="font-bold text-[#003459] dark:text-[#E0E1DD]">${escapeHtml(place)}</span>
+              <span class="hidden sm:inline">${escapeHtml(tripFmt.datePart)} · <strong>${escapeHtml(tripFmt.timePart)}</strong></span>
+              <span class="sm:hidden"><strong>${escapeHtml(tripFmt.timePart)}</strong></span>
+              <span class="clock-tz">${escapeHtml(tripFmt.tzPart)} (${escapeHtml(diffLabel)})</span>
+            </button>
+            <span class="clock-divider hidden sm:inline-block"></span>
+            <span class="clock-home" dir="ltr">
+              <i class="fa-solid fa-house text-[10px] opacity-75"></i>
+              <span class="hidden sm:inline">${escapeHtml(t('clockHomeLabel'))}</span>
+              <strong class="text-[#1E293B] dark:text-[#E0E1DD]">${escapeHtml(homeFmt.timePart)}</strong>
+              <span class="hidden sm:inline text-[11px]">${escapeHtml(homeFmt.tzPart)}</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${countdown ? `<span class="hidden md:inline text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] whitespace-nowrap">${escapeHtml(countdown)}</span>` : ''}
+            <button type="button" data-clock-trigger onclick="toggleTripClockPopover(null, this)" aria-haspopup="dialog" aria-controls="trip-clock-popover" aria-expanded="false" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-[#007EA7] dark:text-[#00A8E8] hover:bg-[#EAF6FC] dark:hover:bg-[#22304A] transition-colors">
+              <i class="fa-solid fa-globe text-[10px]"></i>
+              <span>${escapeHtml(t('clockSwitchBtn'))}</span>
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderSweepClockUI() {
+      const now = new Date();
+      const homeTz = getHomeTz();
+      const tripTz = getTripTz();
+      const tripFmt = formatClock(now, tripTz);
+      const isDiff = tripTz !== homeTz;
+      const cityShort = tripTz.includes('/') ? tripTz.split('/').pop().replaceAll('_', ' ') : tripTz;
+
+      const labelEl = document.getElementById('sweep-clock-label');
+      const tzEl = document.getElementById('sweep-clock-tz');
+      if (labelEl && tzEl) {
+        labelEl.textContent = `${tripFmt.datePart} · ${tripFmt.timePart}`;
+        tzEl.textContent = isDiff ? `${tripFmt.tzPart} · ${cityShort}` : tripFmt.tzPart;
+      }
+
+      const mobLabelEl = document.getElementById('sweep-clock-label-mobile');
+      const mobTzEl = document.getElementById('sweep-clock-tz-mobile');
+      if (mobLabelEl && mobTzEl) {
+        mobLabelEl.textContent = isDiff ? `${getShortTripPlaceLabel(tripTz)} ${tripFmt.timePart}` : `${tripFmt.datePart} · ${tripFmt.timePart}`;
+        mobTzEl.textContent = tripFmt.tzPart;
+      }
+
+      // Inner translucent strip: Checkout Countdown + Laundry Conflict Chip (left) + subtle Home time when traveling (right)
+      const metaRow = document.getElementById('sweep-clock-meta-row');
+      if (metaRow) {
+        const coState = computeCheckoutState();
+        const iconMap = {
+          unset: 'fa-regular fa-clock',
+          calm: 'fa-regular fa-clock',
+          soon: 'fa-regular fa-clock',
+          warn: 'fa-solid fa-hourglass-half',
+          urgent: 'fa-solid fa-triangle-exclamation',
+          overdue: 'fa-solid fa-bell',
+          ready: 'fa-solid fa-circle-check'
+        };
+        const coChip = `
+          <button type="button" data-checkout-trigger onclick="toggleCheckoutTimePopover(null, this)" aria-haspopup="dialog" aria-controls="checkout-time-popover" aria-expanded="false" class="checkout-chip checkout-chip--${coState.variant}">
+            <i class="${iconMap[coState.variant] || 'fa-regular fa-clock'} text-[11px]" aria-hidden="true"></i>
+            <span>${escapeHtml(coState.label)}</span>
+            ${coState.variant !== 'unset' ? '<i class="fa-solid fa-chevron-down text-[9px] opacity-70" aria-hidden="true"></i>' : ''}
+          </button>
+        `;
+        const staleClearBtn = coState.isStalePast
+          ? `<button type="button" onclick="clearTripCheckoutTime()" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/85 transition-colors">${escapeHtml(t('clockCheckoutClearBtn'))}</button>`
+          : '';
+        const conflicts = coState.conflicts || [];
+        const conflictChips = conflicts.length ? `
+          <button type="button" onclick="jumpToLaundryBatch('${conflicts[0].batchId}')" class="checkout-conflict-chip">
+            <i class="fa-solid fa-triangle-exclamation text-[10px]" aria-hidden="true"></i>
+            <span>${escapeHtml(t('coConflictShort', conflicts[0].ticket, conflicts[0].lateBy))}${conflicts.length > 1 ? ` (${escapeHtml(t('laundryBannerMorePill', conflicts.length - 1))})` : ''}</span>
+          </button>
+        ` : '';
+
+        let rightHtml = '';
+        if (isDiff) {
+          const homeFmt = formatClock(now, homeTz);
+          rightHtml = `<span dir="ltr" class="inline-flex items-center gap-1.5 text-[11px] text-white/75 tabular-nums ms-auto"><i class="fa-solid fa-house text-[9px] opacity-75"></i><span>${escapeHtml(t('clockHomeLabel'))}: <strong class="text-white/95">${escapeHtml(homeFmt.timePart)}</strong> ${escapeHtml(homeFmt.tzPart)}</span></span>`;
+        }
+        metaRow.innerHTML = `<div class="flex flex-wrap items-center gap-1.5 min-w-0">${coChip}${staleClearBtn}${conflictChips}</div>${rightHtml}`;
+      }
+    }
+
+    function updateAllClocks() {
+      renderTripClockBar();
+      renderSweepClockUI();
+      renderOverdueLaundryBanner();
+      checkCheckoutBrowserAlerts();
+      const pop = document.getElementById('trip-clock-popover');
+      if (pop && !pop.classList.contains('hidden')) {
+        renderTripClockPopoverSummary();
+        highlightActiveClockQuickChips();
+      }
+      const coPop = document.getElementById('checkout-time-popover');
+      if (coPop && !coPop.classList.contains('hidden')) {
+        const tzLbl = document.getElementById('co-pop-tz-label');
+        if (tzLbl) tzLbl.textContent = t('coUsingTz', getTripTz());
+      }
+    }
+
+    function highlightActiveClockQuickChips() {
+      const savedTz = (activeTrip && activeTrip.timezone) ? activeTrip.timezone : '';
+      const activeChipCls = 'px-2 py-1 rounded-lg text-[11px] font-bold border bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-[#007EA7] dark:border-[#00A8E8] transition-colors';
+      const normalChipCls = 'px-2 py-1 rounded-lg text-[11px] font-semibold border bg-[#F4F7F9] dark:bg-[#22304A] hover:bg-[#EDF2F4] dark:hover:bg-[#2C425E] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77] transition-colors';
+      document.querySelectorAll('#trip-clock-quick-chips [data-tz-chip]').forEach(btn => {
+        const val = btn.getAttribute('data-tz-chip') || '';
+        const isActive = val === savedTz;
+        btn.className = isActive ? activeChipCls : normalChipCls;
+      });
+    }
+
+    function updateClockPopoverApplyState() {
+      const sel = document.getElementById('trip-clock-tz-select');
+      const btn = document.getElementById('trip-clock-save-btn');
+      if (!sel || !btn) return;
+      const isDirty = sel.value !== getTripTz();
+      btn.textContent = isDirty ? t('clockApplyBtn') : t('saveBtn');
+      btn.classList.toggle('ring-2', isDirty);
+      btn.classList.toggle('ring-[#00A8E8]', isDirty);
+      btn.classList.toggle('ring-offset-1', isDirty);
+    }
+
+    function renderTripClockPopoverSummary() {
+      const box = document.getElementById('trip-clock-popover-summary');
+      if (!box) return;
+      const now = new Date();
+      const homeTz = getHomeTz();
+      const tripTz = getTripTz();
+      const tripFmt = formatClock(now, tripTz);
+      const homeFmt = formatClock(now, homeTz);
+      const diff = getOffsetHours(now, tripTz, homeTz);
+      const diffLabel = `${diff > 0 ? '+' : ''}${diff}h`;
+      const countdown = getTripCountdownBadge(now, tripTz);
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('clockTripLabel'))} (${escapeHtml(tripTz)})</span>
+          <span dir="ltr" class="font-bold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${escapeHtml(tripFmt.datePart)} · ${escapeHtml(tripFmt.timePart)} ${escapeHtml(tripFmt.tzPart)}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('clockHomeLabel'))} (${escapeHtml(homeTz)})</span>
+          <span dir="ltr" class="font-semibold text-[#1E293B] dark:text-[#E0E1DD] tabular-nums">${escapeHtml(homeFmt.datePart)} · ${escapeHtml(homeFmt.timePart)} ${escapeHtml(homeFmt.tzPart)}</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#CBD5E1]/60 dark:border-[#415A77]/60 text-[11px]">
+          <span class="font-bold text-[#007EA7] dark:text-[#00A8E8]">${escapeHtml(tripTz === homeTz ? t('clockSameTzStatus') : t('clockOffsetSummary', diffLabel))}</span>
+          ${countdown ? `<span class="font-semibold text-[#2F855A] dark:text-[#34D399]">${escapeHtml(countdown)}</span>` : ''}
+        </div>
+      `;
+    }
+
+    let activeClockTriggerEl = null;
+    let activeCheckoutTriggerEl = null;
+
+    function positionFixedPopover(pop, triggerEl) {
+      if (!pop || !triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const popW = pop.offsetWidth || Math.min(390, vw - 24);
+      const popH = pop.offsetHeight || 290;
+
+      // Prefer aligning to trigger's left edge in LTR or right edge in RTL, clamped inside viewport
+      let left = document.documentElement.dir === 'rtl' ? (rect.right - popW) : rect.left;
+      left = Math.max(12, Math.min(left, vw - popW - 12));
+
+      let top = rect.bottom + 8;
+      if (top + popH > vh - 12 && rect.top - popH - 8 >= 12) {
+        top = rect.top - popH - 8;
+      } else {
+        top = Math.max(12, Math.min(top, vh - popH - 12));
+      }
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function toggleTripClockPopover(forceState = null, triggerEl = null) {
+      const pop = document.getElementById('trip-clock-popover');
+      if (!pop) return;
+      const isOpen = !pop.classList.contains('hidden');
+      if (forceState === null && isOpen && triggerEl && activeClockTriggerEl && triggerEl !== activeClockTriggerEl) {
+        activeClockTriggerEl = triggerEl;
+        positionFixedPopover(pop, triggerEl);
+        document.querySelectorAll('[data-clock-trigger]').forEach(el => el.setAttribute('aria-expanded', el === triggerEl ? 'true' : 'false'));
+        return;
+      }
+
+      const shouldOpen = forceState !== null ? forceState : !isOpen;
+      if (shouldOpen) toggleCheckoutTimePopover(false);
+      pop.classList.toggle('hidden', !shouldOpen);
+      document.querySelectorAll('[data-clock-trigger]').forEach(el => {
+        el.setAttribute('aria-expanded', shouldOpen && el === triggerEl ? 'true' : 'false');
+      });
+
+      if (shouldOpen) {
+        activeClockTriggerEl = triggerEl || document.querySelector('[data-clock-trigger]');
+        populateTimezoneSelectElement('trip-clock-tz-select', getTripTz(), false);
+        highlightActiveClockQuickChips();
+        updateClockPopoverApplyState();
+        renderTripClockPopoverSummary();
+        requestAnimationFrame(() => positionFixedPopover(pop, activeClockTriggerEl));
+      } else {
+        activeClockTriggerEl = null;
+      }
+    }
+
+    let checkoutPopoverDraft = null;
+    let returnToCheckoutAfterTz = false;
+
+    function getCheckoutAlertPrefs() {
+      if (!activeTrip) return { remind60: true, remind15: true };
+      const r60 = activeTrip.checkout_remind_60m !== undefined && activeTrip.checkout_remind_60m !== null
+        ? Boolean(activeTrip.checkout_remind_60m)
+        : true;
+      const r15 = activeTrip.checkout_remind_15m !== undefined && activeTrip.checkout_remind_15m !== null
+        ? Boolean(activeTrip.checkout_remind_15m)
+        : true;
+      return { remind60: r60, remind15: r15 };
+    }
+
+    function syncCheckoutQuickChipsFromInput() {
+      const val = (document.getElementById('co-pop-time')?.value || '').trim();
+      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-[#007EA7] dark:border-[#00A8E8] shadow-xs tabular-nums transition-colors';
+      const inactiveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[#F4F7F9] dark:bg-[#22304A] hover:bg-[#EAF6FC] dark:hover:bg-[#2C425E] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77] tabular-nums transition-colors';
+      document.querySelectorAll('#co-quick-time-chips [data-co-time]').forEach(btn => {
+        const isActive = btn.getAttribute('data-co-time') === val;
+        btn.className = isActive ? activeCls : inactiveCls;
+      });
+    }
+
+    function pickCheckoutQuickTime(val) {
+      const inp = document.getElementById('co-pop-time');
+      if (inp) inp.value = val;
+      syncCheckoutQuickChipsFromInput();
+    }
+
+    function openClockPopoverFromCheckout() {
+      // Preserve any unsaved checkout date/time/reminder edits across the timezone switch
+      checkoutPopoverDraft = {
+        date: document.getElementById('co-pop-date')?.value || '',
+        time: document.getElementById('co-pop-time')?.value || '',
+        remind60: !!document.getElementById('co-alert-60')?.checked,
+        remind15: !!document.getElementById('co-alert-15')?.checked
+      };
+      returnToCheckoutAfterTz = true;
+      const anchor = activeCheckoutTriggerEl || document.querySelector('[data-checkout-trigger]') || document.querySelector('[data-clock-trigger]');
+      toggleCheckoutTimePopover(false);
+      toggleTripClockPopover(true, anchor);
+    }
+
+    function clearCheckoutDraftAndClose() {
+      checkoutPopoverDraft = null;
+      returnToCheckoutAfterTz = false;
+      toggleCheckoutTimePopover(false);
+    }
+
+    function toggleCheckoutTimePopover(forceState = null, triggerEl = null) {
+      const pop = document.getElementById('checkout-time-popover');
+      if (!pop) return;
+      const isOpen = !pop.classList.contains('hidden');
+      const shouldOpen = forceState !== null ? forceState : !isOpen;
+      if (shouldOpen) toggleTripClockPopover(false);
+      pop.classList.toggle('hidden', !shouldOpen);
+      document.querySelectorAll('[data-checkout-trigger]').forEach(el => {
+        el.setAttribute('aria-expanded', shouldOpen && el === triggerEl ? 'true' : 'false');
+      });
+
+      if (shouldOpen) {
+        activeCheckoutTriggerEl = triggerEl || document.querySelector('[data-checkout-trigger]');
+        const tripTz = getTripTz();
+        const tzLbl = document.getElementById('co-pop-tz-label');
+        if (tzLbl) tzLbl.textContent = t('coUsingTz', tripTz);
+
+        const dateInp = document.getElementById('co-pop-date');
+        const timeInp = document.getElementById('co-pop-time');
+        const clearBtn = document.getElementById('co-pop-clear-btn');
+        const draft = checkoutPopoverDraft;
+
+        if (dateInp) {
+          const tomorrow = new Date(Date.now() + 86400000);
+          const tomorrowInTrip = new Intl.DateTimeFormat('en-CA', { timeZone: tripTz }).format(tomorrow);
+          dateInp.value = (draft && draft.date) || activeTrip?.checkout_date || activeTrip?.end_date || tomorrowInTrip;
+        }
+        const curTime = (draft && draft.time) || activeTrip?.checkout_time || '11:00';
+        if (timeInp) timeInp.value = curTime;
+        syncCheckoutQuickChipsFromInput();
+
+        const prefs = draft ? { remind60: draft.remind60, remind15: draft.remind15 } : getCheckoutAlertPrefs();
+        const cb60 = document.getElementById('co-alert-60');
+        const cb15 = document.getElementById('co-alert-15');
+        if (cb60) cb60.checked = prefs.remind60;
+        if (cb15) cb15.checked = prefs.remind15;
+
+        if (clearBtn) clearBtn.classList.toggle('hidden', !(activeTrip?.checkout_date && activeTrip?.checkout_time));
+        requestAnimationFrame(() => positionFixedPopover(pop, activeCheckoutTriggerEl));
+      } else {
+        activeCheckoutTriggerEl = null;
+      }
+    }
+
+    async function saveTripCheckoutTime() {
+      if (!activeTrip) return;
+      const dateVal = (document.getElementById('co-pop-date')?.value || '').trim();
+      const timeVal = (document.getElementById('co-pop-time')?.value || '').trim();
+      if (!dateVal || !timeVal) {
+        await clearTripCheckoutTime();
+        return;
+      }
+      const remind60 = !!document.getElementById('co-alert-60')?.checked;
+      const remind15 = !!document.getElementById('co-alert-15')?.checked;
+      const alertMins = remind60 ? 60 : remind15 ? 15 : null;
+
+      try {
+        const updated = await apiRequest(`/api/trips/${activeTrip.id}`, {
+          method: 'PATCH',
+          body: {
+            checkout_date: dateVal,
+            checkout_time: timeVal,
+            checkout_alert_mins: alertMins,
+            checkout_remind_60m: remind60,
+            checkout_remind_15m: remind15
+          }
+        });
+        activeTrip.checkout_date = updated.checkout_date;
+        activeTrip.checkout_time = updated.checkout_time;
+        activeTrip.checkout_alert_mins = updated.checkout_alert_mins;
+        activeTrip.checkout_remind_60m = updated.checkout_remind_60m;
+        activeTrip.checkout_remind_15m = updated.checkout_remind_15m;
+        const idx = trips.findIndex(tr => tr.id === activeTrip.id);
+        if (idx !== -1) {
+          trips[idx].checkout_date = updated.checkout_date;
+          trips[idx].checkout_time = updated.checkout_time;
+          trips[idx].checkout_alert_mins = updated.checkout_alert_mins;
+          trips[idx].checkout_remind_60m = updated.checkout_remind_60m;
+          trips[idx].checkout_remind_15m = updated.checkout_remind_15m;
+        }
+        checkoutPopoverDraft = null;
+        returnToCheckoutAfterTz = false;
+        toggleCheckoutTimePopover(false);
+        updateAllClocks();
+        showToast(t('clockCheckoutSavedToast'));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function clearTripCheckoutTime(silent = false) {
+      if (!activeTrip) return;
+      try {
+        const updated = await apiRequest(`/api/trips/${activeTrip.id}`, {
+          method: 'PATCH',
+          body: { checkout_date: null, checkout_time: null }
+        });
+        activeTrip.checkout_date = null;
+        activeTrip.checkout_time = null;
+        const idx = trips.findIndex(tr => tr.id === activeTrip.id);
+        if (idx !== -1) {
+          trips[idx].checkout_date = null;
+          trips[idx].checkout_time = null;
+        }
+        checkoutPopoverDraft = null;
+        returnToCheckoutAfterTz = false;
+        toggleCheckoutTimePopover(false);
+        updateAllClocks();
+        if (!silent) showToast(t('clockCheckoutSavedToast'));
+      } catch (err) {
+        if (!silent) showToast(err.message);
+      }
+    }
+
+    function checkCheckoutBrowserAlerts() {
+      if (!currentUser || !activeTrip || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      const co = computeCheckoutState();
+      if (co.variant === 'unset' || co.variant === 'ready' || co.isStalePast || co.diffMins === null) return;
+      const prefs = getCheckoutAlertPrefs();
+      const thresholds = [];
+      if (prefs.remind60) thresholds.push(60);
+      if (prefs.remind15) thresholds.push(15);
+      if (!thresholds.length) return;
+
+      let sentMap = {};
+      try { sentMap = JSON.parse(sessionStorage.getItem('packme_notified_checkout_map') || '{}'); } catch (_) {}
+      let changed = false;
+
+      thresholds.forEach(th => {
+        if (co.diffMins <= th && co.diffMins >= -10) {
+          const key = `${activeTrip.id}|${activeTrip.checkout_date}|${activeTrip.checkout_time}|${th}`;
+          if (sentMap[key]) return;
+          sentMap[key] = 1;
+          changed = true;
+          try {
+            const n = new Notification(t('coNotifTitle'), {
+              body: `${activeTrip.title} — ${co.label}`,
+              icon: '/icons/icon.svg',
+              tag: `packme-co-${activeTrip.id}-${th}`
+            });
+            n.onclick = () => { window.focus(); openCheckoutSweepModal(); n.close(); };
+          } catch (_) {}
+        }
+      });
+
+      if (changed) {
+        try { sessionStorage.setItem('packme_notified_checkout_map', JSON.stringify(sentMap)); } catch (_) {}
+      }
+    }
+
+    async function persistTripTimezone(newTz) {
+      if (!activeTrip) return;
+      const cleanTz = (newTz || '').trim();
+      try {
+        const updated = await apiRequest(`/api/trips/${activeTrip.id}`, {
+          method: 'PATCH',
+          body: { timezone: cleanTz }
+        });
+        activeTrip.timezone = updated.timezone || '';
+        const idx = trips.findIndex(tr => tr.id === activeTrip.id);
+        if (idx !== -1) trips[idx].timezone = activeTrip.timezone;
+        toggleTripClockPopover(false);
+        // Full synchronized refresh: both clock pills, laundry overdue/due badges & Hotel Timezone dropdown
+        updateAllClocks();
+        populateLaundryTimezoneSelect(getTripTz());
+        checkOverdueLaundryAlerts(false);
+        const sweepModal = document.getElementById('checkout-sweep-modal');
+        if (sweepModal && !sweepModal.classList.contains('hidden')) {
+          renderCheckoutSweep();
+        }
+        showToast(t('clockTzUpdatedToast', activeTrip.timezone || getHomeTz()));
+        // If user clicked (Change) from #checkout-time-popover, return cleanly with their unsaved edits preserved
+        if (returnToCheckoutAfterTz) {
+          returnToCheckoutAfterTz = false;
+          const coTrigger = document.querySelector('[data-checkout-trigger]');
+          if (coTrigger) toggleCheckoutTimePopover(true, coTrigger);
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function quickPickTripTimezone(tz) {
+      persistTripTimezone(tz);
+    }
+
+    function saveTripTimezoneFromPopover() {
+      const sel = document.getElementById('trip-clock-tz-select');
+      persistTripTimezone(sel ? sel.value : '');
+    }
+
+    let _tripClockTimer = null;
+    function startTripClock() {
+      const tick = () => {
+        updateAllClocks();
+        const msToNextMin = 60000 - (Date.now() % 60000) + 50;
+        if (_tripClockTimer) clearTimeout(_tripClockTimer);
+        _tripClockTimer = setTimeout(tick, msToNextMin);
+      };
+      if (!window._tripClockVisibilityBound) {
+        window._tripClockVisibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            if (_tripClockTimer) clearTimeout(_tripClockTimer);
+            tick();
+          }
+        });
+        document.addEventListener('click', (ev) => {
+          const pop = document.getElementById('trip-clock-popover');
+          if (pop && !pop.classList.contains('hidden') && !pop.contains(ev.target) && !ev.target.closest('[data-clock-trigger]')) {
+            toggleTripClockPopover(false);
+          }
+          const coPop = document.getElementById('checkout-time-popover');
+          if (coPop && !coPop.classList.contains('hidden') && !coPop.contains(ev.target) && !ev.target.closest('[data-checkout-trigger]')) {
+            toggleCheckoutTimePopover(false);
+          }
+        });
+        window.addEventListener('resize', () => {
+          const pop = document.getElementById('trip-clock-popover');
+          if (pop && !pop.classList.contains('hidden') && activeClockTriggerEl) {
+            positionFixedPopover(pop, activeClockTriggerEl);
+          }
+          const coPop = document.getElementById('checkout-time-popover');
+          if (coPop && !coPop.classList.contains('hidden') && activeCheckoutTriggerEl) {
+            positionFixedPopover(coPop, activeCheckoutTriggerEl);
+          }
+        });
+      }
+      tick();
+    }
+
+    function toggleLaundryAlertsInfo(forceState = null) {
+      const strip = document.getElementById('laundry-alerts-info-strip');
+      const btn = document.getElementById('laundry-alerts-info-btn');
+      if (!strip) return;
+      const shouldShow = forceState !== null ? forceState : strip.classList.contains('hidden');
+      strip.classList.toggle('hidden', !shouldShow);
+      if (btn) btn.setAttribute('aria-expanded', shouldShow ? 'true' : 'false');
+    }
+
+    function populateLaundryTimezoneSelect(preferredTz = '') {
+      const targetTz = preferredTz || getTripTz();
+      populateTimezoneSelectElement('laundry-tz', targetTz, false);
+    }
+
+    function updateLaundryLinkSyncSummary() {
+      const badge = document.getElementById('laundry-link-sync-badge');
+      const countEl = document.getElementById('laundry-count');
+      let linkedSum = 0;
+      document.querySelectorAll('.laundry-link-cb:checked').forEach(cb => {
+        const qtyInput = document.querySelector(`input[data-qty-for="${cb.value}"]`);
+        const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
+        linkedSum += qty;
+      });
+      let pieces = Math.max(1, parseInt(countEl ? countEl.value : '1', 10) || 1);
+      // Auto-sync Pieces upward if linked items exceed Pieces *
+      if (linkedSum > pieces && countEl) {
+        pieces = linkedSum;
+        countEl.value = String(pieces);
+      }
+      if (badge) {
+        if (linkedSum > 0) {
+          badge.textContent = t('laundryLinkedSummary', linkedSum, Math.max(0, pieces - linkedSum));
+          badge.classList.remove('hidden');
+        } else {
+          badge.textContent = '';
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
     function populateLaundryLinkItems() {
       const wrap = document.getElementById('laundry-link-items-list');
       if (!wrap) return;
-      const linkable = items.filter(i => i.status === 'packed');
+      // Preserve any checked items & quantities when toggling "Show all categories"
+      const prevChecked = new Map();
+      wrap.querySelectorAll('.laundry-link-cb:checked').forEach(cb => {
+        const q = wrap.querySelector(`input[data-qty-for="${cb.value}"]`);
+        prevChecked.set(cb.value, Math.max(1, parseInt(q ? q.value : '1', 10) || 1));
+      });
+
+      const showAll = !!document.getElementById('laundry-link-show-all')?.checked;
+      const packed = items.filter(i => i.status === 'packed');
+      const linkable = showAll
+        ? packed.slice()
+        : packed.filter(i => i.category === 'clothing' || prevChecked.has(i.id));
       // Sort clothing items first since laundry is usually clothes
       linkable.sort((a, b) => Number(b.category === 'clothing') - Number(a.category === 'clothing'));
       if (!linkable.length) {
         wrap.innerHTML = `<p class="col-span-full text-[11px] text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('laundryNoClothingHint'))}</p>`;
+        updateLaundryLinkSyncSummary();
         return;
       }
-      wrap.innerHTML = linkable.map(it => `
-        <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1]/70 dark:border-[#415A77] text-xs cursor-pointer">
-          <span class="flex items-center gap-1.5 min-w-0">
-            <input type="checkbox" value="${it.id}" class="laundry-link-cb w-3.5 h-3.5 accent-amber-600 rounded shrink-0" />
-            <span dir="auto" class="truncate text-[#00171F] dark:text-[#E0E1DD]">${escapeHtml(getLocalizedItemText(it))}</span>
-          </span>
-          <input type="number" min="1" max="20" value="1" data-qty-for="${it.id}" onclick="event.stopPropagation()" class="w-11 px-1 py-0.5 rounded bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] text-center tabular-nums" />
-        </label>
-      `).join('');
+      wrap.innerHTML = linkable.map(it => {
+        const isChecked = prevChecked.has(it.id);
+        const qtyVal = prevChecked.get(it.id) || 1;
+        return `
+          <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1]/70 dark:border-[#415A77] text-xs cursor-pointer">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <input type="checkbox" value="${it.id}" ${isChecked ? 'checked' : ''} onchange="updateLaundryLinkSyncSummary()" class="laundry-link-cb w-3.5 h-3.5 accent-amber-600 rounded shrink-0" />
+              <span dir="auto" class="truncate text-[#00171F] dark:text-[#E0E1DD]">${escapeHtml(getLocalizedItemText(it))}</span>
+            </span>
+            <input type="number" min="1" max="20" value="${qtyVal}" data-qty-for="${it.id}" onclick="event.stopPropagation()" oninput="updateLaundryLinkSyncSummary()" class="w-11 px-1 py-0.5 rounded bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] text-[#00171F] dark:text-[#E0E1DD] text-center tabular-nums" />
+          </label>
+        `;
+      }).join('');
+      updateLaundryLinkSyncSummary();
     }
 
     function toggleSweepLaundryPanel(forceState = null) {
@@ -4790,13 +6146,15 @@
         if (addPanel) addPanel.classList.add('hidden');
         const czPanel = document.getElementById('sweep-custom-zone-panel');
         if (czPanel) czPanel.classList.add('hidden');
+        toggleLaundryAlertsInfo(false);
+        const showAllCb = document.getElementById('laundry-link-show-all');
+        if (showAllCb) showAllCb.checked = false;
+        const payEl = document.getElementById('laundry-payment');
+        if (payEl) payEl.value = 'pay_on_pickup';
         setLaundrySourceType(laundryFormSourceType);
+        populateLaundryTimezoneSelect();
         populateLaundryLinkItems();
         updateLaundryNotifyButtonsUI();
-        const tzInp = document.getElementById('laundry-tz');
-        if (tzInp && !tzInp.value) {
-          try { tzInp.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
-        }
         const inp = document.getElementById('laundry-vendor');
         if (inp) inp.focus();
       }
@@ -4823,12 +6181,27 @@
         document.getElementById('laundry-count').value = '4';
         document.getElementById('laundry-expected-at').value = '';
         document.getElementById('laundry-notes').value = '';
+        const payEl = document.getElementById('laundry-payment');
+        if (payEl) payEl.value = 'pay_on_pickup';
+        const showAllCb = document.getElementById('laundry-link-show-all');
+        if (showAllCb) showAllCb.checked = false;
         toggleSweepLaundryPanel(false);
         sweepWasComplete = false;
         renderChecklist();
         renderCheckoutSweep();
+        renderTripClockBar();
         checkOverdueLaundryAlerts(false);
         showToast(t('laundryToastCreated'));
+        // If user set a Hotel Timezone on laundry and the trip had none yet, sync trip timezone too
+        if (activeTrip && !activeTrip.timezone && created.expected_timezone && created.expected_timezone !== getHomeTz()) {
+          apiRequest(`/api/trips/${activeTrip.id}`, {
+            method: 'PATCH',
+            body: { timezone: created.expected_timezone }
+          }).then(u => {
+            activeTrip.timezone = u.timezone || created.expected_timezone;
+            renderTripClockBar();
+          }).catch(() => {});
+        }
       } catch (err) {
         showToast(err.message);
       }
@@ -4839,22 +6212,24 @@
       if (!activeTrip) return;
       const vendor = document.getElementById('laundry-vendor').value.trim();
       const ticket = document.getElementById('laundry-ticket').value.trim();
-      const expectedCount = Math.max(1, parseInt(document.getElementById('laundry-count').value, 10) || 1);
       const dueRaw = document.getElementById('laundry-expected-at').value;
       const tzEl = document.getElementById('laundry-tz');
       let expectedTz = tzEl ? tzEl.value.trim() : '';
       if (!expectedTz) {
-        try { expectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+        try { expectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (_) { expectedTz = 'UTC'; }
       }
       const payment = document.getElementById('laundry-payment').value || 'pay_on_pickup';
       const notes = document.getElementById('laundry-notes').value.trim();
 
       const linkedItems = [];
+      let linkedQtyTotal = 0;
       document.querySelectorAll('.laundry-link-cb:checked').forEach(cb => {
         const qtyInput = document.querySelector(`input[data-qty-for="${cb.value}"]`);
         const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
         linkedItems.push({ item_id: cb.value, qty_sent: qty });
+        linkedQtyTotal += qty;
       });
+      const expectedCount = Math.max(1, linkedQtyTotal, parseInt(document.getElementById('laundry-count').value, 10) || 1);
 
       const expectedAtIso = dueRaw ? new Date(dueRaw).toISOString() : null;
       const payload = {
@@ -4869,7 +6244,7 @@
         linked_items: linkedItems
       };
 
-      // Guardrail: warn gently if an open batch already uses the same ticket number
+      // Guardrail: warn gently if an open batch already uses the same ticket number + offer quick jump to existing
       if (ticket) {
         const normTkt = ticket.replace(/^#/, '').toLowerCase();
         const dup = laundryBatches.find(b =>
@@ -4883,7 +6258,11 @@
             t('confirmDupTicketDesc', ticket),
             t('confirmDupTicketBtn'),
             false,
-            () => submitCreateLaundryBatch(payload)
+            () => submitCreateLaundryBatch(payload),
+            {
+              label: t('confirmDupTicketJumpBtn', dup.ticket_number || ticket),
+              onClick: () => jumpToLaundryBatch(dup.id)
+            }
           );
           return;
         }
@@ -4892,17 +6271,36 @@
     }
 
     function confirmVerifyPackBatch(batchId, retCount, expectedCount) {
+      const batch = laundryBatches.find(b => b.id === batchId);
+      const proceedWithPaymentCheck = () => {
+        if (batch && batch.payment_status === 'pay_on_pickup') {
+          openCustomConfirmModal(
+            t('confirmUnpaidPackTitle'),
+            t('confirmUnpaidPackDesc', batch.ticket_number || ''),
+            t('confirmUnpaidPackPayBtn'),
+            false,
+            () => updateLaundryBatch(batchId, { status: 'verified_packed', returned_count: retCount, payment_status: 'paid' }),
+            {
+              label: t('confirmUnpaidPackAnywayBtn'),
+              onClick: () => updateLaundryBatch(batchId, { status: 'verified_packed', returned_count: retCount })
+            }
+          );
+          return;
+        }
+        updateLaundryBatch(batchId, { status: 'verified_packed', returned_count: retCount });
+      };
+
       if (retCount < expectedCount) {
         openCustomConfirmModal(
           t('confirmShortPackTitle'),
           t('confirmShortPackDesc', retCount, expectedCount),
           t('confirmShortPackBtn'),
           true,
-          () => updateLaundryBatch(batchId, { status: 'verified_packed', returned_count: retCount })
+          () => proceedWithPaymentCheck()
         );
         return;
       }
-      updateLaundryBatch(batchId, { status: 'verified_packed', returned_count: retCount });
+      proceedWithPaymentCheck();
     }
 
     async function updateLaundryBatch(batchId, patchBody) {
@@ -5071,23 +6469,21 @@
       const perm = supported ? Notification.permission : 'unsupported';
       const formBtn = document.getElementById('laundry-form-notify-btn');
       if (formBtn) {
+        formBtn.removeAttribute('title');
         if (!supported) {
           formBtn.innerHTML = `<i class="fa-regular fa-bell-slash text-[10px]"></i><span>${escapeHtml(t('laundryAlertsUnsupportedLabel'))}</span>`;
           formBtn.disabled = true;
           formBtn.classList.add('opacity-60');
         } else if (perm === 'granted') {
-          formBtn.innerHTML = `<i class="fa-solid fa-bell text-[10px] text-[#2F855A] dark:text-[#34D399]"></i><span>${escapeHtml(t('laundryAlertsEnabledLabel'))}</span><i class="fa-regular fa-circle-question text-[10px] opacity-65"></i>`;
-          formBtn.title = t('laundryAlertsTooltip');
+          formBtn.innerHTML = `<i class="fa-solid fa-bell text-[10px] text-[#2F855A] dark:text-[#34D399]"></i><span>${escapeHtml(t('laundryAlertsEnabledLabel'))}</span>`;
           formBtn.disabled = false;
           formBtn.classList.remove('opacity-60');
         } else if (perm === 'denied') {
           formBtn.innerHTML = `<i class="fa-solid fa-bell-slash text-[10px] text-rose-500"></i><span>${escapeHtml(t('laundryAlertsBlockedLabel'))}</span>`;
-          formBtn.title = t('laundryAlertsTooltip');
           formBtn.disabled = false;
           formBtn.classList.remove('opacity-60');
         } else {
           formBtn.innerHTML = `<i class="fa-regular fa-bell text-[10px]"></i><span>${escapeHtml(t('laundryEnableAlertsBtn'))}</span>`;
-          formBtn.title = t('laundryAlertsTooltip');
           formBtn.disabled = false;
           formBtn.classList.remove('opacity-60');
         }
@@ -5136,33 +6532,81 @@
       const dueToday = tracked.filter(x => x.info.state === 'due_today');
       const dueTomorrow = tracked.filter(x => x.info.state === 'due_tomorrow');
 
+      // Also evaluate Checkout Countdown state for toolbar status dot & deduplicated main-page banner
+      const coState = computeCheckoutState();
+      const coNeedsMainBanner = (
+        coState.diffMins !== null &&
+        coState.diffMins <= 240 &&
+        !coState.isStalePast &&
+        coState.variant !== 'ready' &&
+        coState.variant !== 'unset'
+      );
+      const coIsRed = coState.variant === 'overdue' || coState.variant === 'urgent';
+      const coIsAmber = coState.variant === 'warn' || (coState.conflicts && coState.conflicts.length > 0);
+
       const banner = document.getElementById('laundry-overdue-banner');
       const titleEl = document.getElementById('laundry-overdue-banner-title');
       const desc = document.getElementById('laundry-overdue-banner-desc');
       const iconWrap = document.getElementById('laundry-banner-icon-wrap');
       const iconEl = document.getElementById('laundry-banner-icon');
       const dismissBtn = document.getElementById('laundry-banner-dismiss-btn');
+      const morePill = document.getElementById('laundry-banner-more-pill');
       const dot = document.getElementById('toolbar-checkout-overdue-dot');
 
+      // Toolbar status dot: Red takes priority over Amber
       if (dot) {
-        dot.classList.toggle('hidden', tracked.length === 0);
-        dot.className = overdue.length > 0
-          ? 'absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse'
-          : tracked.length > 0
-            ? 'absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900'
-            : 'hidden';
+        if (overdue.length > 0 || coIsRed) {
+          dot.className = 'absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse';
+        } else if (tracked.length > 0 || coIsAmber) {
+          dot.className = 'absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900';
+        } else {
+          dot.className = 'hidden';
+        }
       }
       if (!banner || !desc || !titleEl) return;
 
-      if (tracked.length === 0 || (overdue.length === 0 && isUpcomingLaundryDismissed())) {
+      const hasLaundryBanner = tracked.length > 0 && (overdue.length > 0 || !isUpcomingLaundryDismissed());
+
+      // Case 1: Neither Laundry alert nor <=4h Checkout alert active -> hide banner
+      if (!hasLaundryBanner && !coNeedsMainBanner) {
         banner.classList.add('hidden');
         return;
       }
 
+      // Case 2: Only Checkout Countdown active (<= 4h left or overdue, sweep < 100%)
+      if (!hasLaundryBanner && coNeedsMainBanner) {
+        if (morePill) morePill.classList.add('hidden');
+        if (coIsRed) {
+          banner.className = 'rounded-2xl bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white p-4 shadow-lg border border-rose-300/40';
+          titleEl.textContent = coState.variant === 'overdue' ? t('coBannerOverdueTitle') : t('coBannerTitle');
+          if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0 animate-pulse';
+          if (iconEl) iconEl.className = 'fa-solid fa-door-open';
+          if (dismissBtn) { dismissBtn.classList.add('hidden'); dismissBtn.classList.remove('inline-flex'); }
+        } else if (coState.variant === 'warn') {
+          banner.className = 'rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 text-white p-4 shadow-lg border border-amber-300/40';
+          titleEl.textContent = t('coBannerTitle');
+          if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0';
+          if (iconEl) iconEl.className = 'fa-solid fa-hourglass-half';
+          if (dismissBtn) { dismissBtn.classList.remove('hidden'); dismissBtn.classList.add('inline-flex'); }
+        } else {
+          banner.className = 'rounded-2xl bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#0093C9] text-white p-4 shadow-lg border border-[#00A8E8]/40';
+          titleEl.textContent = t('coBannerTitle');
+          if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0';
+          if (iconEl) iconEl.className = 'fa-solid fa-door-open';
+          if (dismissBtn) { dismissBtn.classList.remove('hidden'); dismissBtn.classList.add('inline-flex'); }
+        }
+        const conflictNote = coState.conflicts.length
+          ? ` • ⚠ ${coState.conflicts.map(c => t('coConflictShort', c.ticket, c.lateBy)).join(', ')}`
+          : '';
+        desc.textContent = `${coState.label}${conflictNote}`;
+        updateLaundryNotifyButtonsUI();
+        return;
+      }
+
+      // Case 3: Laundry alert active (deduplicate by combining with Checkout status line if <=4h)
       const mode = overdue.length > 0 ? 'overdue' : dueToday.length > 0 ? 'due_today' : 'due_tomorrow';
       const activeList = mode === 'overdue' ? overdue : mode === 'due_today' ? dueToday : dueTomorrow;
       const hiddenAlertCount = tracked.length - activeList.length;
-      const morePill = document.getElementById('laundry-banner-more-pill');
       if (morePill) {
         if (hiddenAlertCount > 0) {
           morePill.textContent = t('laundryBannerMorePill', hiddenAlertCount);
@@ -5172,21 +6616,22 @@
         }
       }
 
-      if (mode === 'overdue') {
+      if (mode === 'overdue' || coIsRed) {
         banner.className = 'rounded-2xl bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white p-4 shadow-lg border border-rose-300/40';
-        titleEl.textContent = t('laundryOverdueBannerTitle');
+        const baseTitle = mode === 'overdue' ? t('laundryOverdueBannerTitle') : t('laundryTodayBannerTitle');
+        titleEl.textContent = coNeedsMainBanner ? `${baseTitle} ${t('coCombinedSuffix', coState.label)}` : baseTitle;
         if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0 animate-pulse';
         if (iconEl) iconEl.className = 'fa-solid fa-bell';
         if (dismissBtn) { dismissBtn.classList.add('hidden'); dismissBtn.classList.remove('inline-flex'); }
       } else if (mode === 'due_today') {
         banner.className = 'rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 text-white p-4 shadow-lg border border-amber-300/40';
-        titleEl.textContent = t('laundryTodayBannerTitle');
+        titleEl.textContent = coNeedsMainBanner ? `${t('laundryTodayBannerTitle')} ${t('coCombinedSuffix', coState.label)}` : t('laundryTodayBannerTitle');
         if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0';
         if (iconEl) iconEl.className = 'fa-solid fa-clock';
         if (dismissBtn) { dismissBtn.classList.remove('hidden'); dismissBtn.classList.add('inline-flex'); }
       } else {
         banner.className = 'rounded-2xl bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#0093C9] text-white p-4 shadow-lg border border-[#00A8E8]/40';
-        titleEl.textContent = t('laundryTomorrowBannerTitle');
+        titleEl.textContent = coNeedsMainBanner ? `${t('laundryTomorrowBannerTitle')} ${t('coCombinedSuffix', coState.label)}` : t('laundryTomorrowBannerTitle');
         if (iconWrap) iconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0';
         if (iconEl) iconEl.className = 'fa-regular fa-calendar-check';
         if (dismissBtn) { dismissBtn.classList.remove('hidden'); dismissBtn.classList.add('inline-flex'); }
@@ -5333,9 +6778,12 @@
       const modal = document.getElementById('checkout-sweep-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
       renderCheckoutSweep();
+      renderSweepClockUI();
     }
 
     function closeCheckoutSweepModal() {
+      toggleTripClockPopover(false);
+      toggleCheckoutTimePopover(false);
       const modal = document.getElementById('checkout-sweep-modal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
     }
@@ -5438,6 +6886,8 @@
       const outBatches = laundryBatches.filter(b => b.status === 'out' || b.status === 'returned');
       const totalDone = sweptCount + verifiedLaundry;
       const totalAll = packedItems.length + laundryBatches.length;
+      const hasCheckoutTime = !!(activeTrip?.checkout_date && activeTrip?.checkout_time);
+      const clearOpt = hasCheckoutTime ? { label: t('confirmRestartClearCheckout'), checked: true } : null;
 
       if (outBatches.length > 0) {
         const details = outBatches.map(b => `${b.ticket_number || (b.vendor_name || (b.source_type === 'hotel' ? t('laundryTypeHotel') : t('laundryTypeExternal')))} (${t('laundryPiecesWord', b.expected_count)})`).join(', ');
@@ -5446,27 +6896,34 @@
           t('confirmRestartDescLaundry', outBatches.length, details),
           t('confirmRestartBtn'),
           true,
-          restartCheckoutSweep
+          (clearCo) => restartCheckoutSweep(!!clearCo),
+          null,
+          clearOpt
         );
         return;
       }
-      if (totalDone > 0) {
+      if (totalDone > 0 || hasCheckoutTime) {
         openCustomConfirmModal(
           t('confirmRestartTitle'),
           t('confirmRestartDescNormal', totalDone, totalAll),
           t('confirmRestartBtn'),
           false,
-          restartCheckoutSweep
+          (clearCo) => restartCheckoutSweep(!!clearCo),
+          null,
+          clearOpt
         );
         return;
       }
-      restartCheckoutSweep();
+      restartCheckoutSweep(false);
     }
 
-    async function restartCheckoutSweep() {
+    async function restartCheckoutSweep(clearCheckoutTime = false) {
       saveSweepCheckedSet(new Set());
       sweepWasComplete = false;
       activeSweepZoneFilter = 'all';
+      if (clearCheckoutTime && activeTrip?.checkout_date && activeTrip?.checkout_time) {
+        await clearTripCheckoutTime(true);
+      }
       if (activeTrip && laundryBatches.length > 0) {
         try {
           const res = await apiRequest(`/api/trips/${activeTrip.id}/laundry-batches/next-hotel`, { method: 'POST' });
@@ -5499,25 +6956,175 @@
       await executeTripReset('full');
     }
 
+    let showCompletedLaundry = false;
+
+    function toggleCompletedLaundryBatches() {
+      showCompletedLaundry = !showCompletedLaundry;
+      renderCheckoutSweep();
+    }
+
+    function jumpToLaundryBatch(batchId) {
+      toggleSweepLaundryPanel(false);
+      const target = laundryBatches.find(b => b.id === batchId);
+      if (target && target.status === 'verified_packed') {
+        showCompletedLaundry = true;
+      }
+      activeSweepZoneFilter = 'laundry_cleaners';
+      renderCheckoutSweep();
+      setTimeout(() => {
+        const el = document.getElementById(`laundry-batch-${batchId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-[#00A8E8]');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-[#00A8E8]'), 2200);
+        }
+      }, 60);
+    }
+
+    function renderLaundryBatchCard(b) {
+      const srcLabel = b.source_type === 'external' ? t('laundryTypeExternal') : t('laundryTypeHotel');
+      const dueStr = b.expected_at ? `${t('laundryDuePrefix')} ${formatLaundryDueTime(b.expected_at, b.expected_timezone)}` : '';
+      // Avoid duplicating "Paid" in header since the emerald Paid ✓ badge sits right below
+      const summaryParts = [
+        srcLabel,
+        b.vendor_name || null,
+        b.ticket_number ? t('laundryTicketWord', b.ticket_number) : null,
+        dueStr || null,
+        t('laundryPiecesWord', b.expected_count),
+        b.payment_status !== 'paid' ? getLaundryPaymentLabel(b.payment_status) : null
+      ].filter(Boolean);
+
+      const step = b.status === 'verified_packed' ? 3 : b.status === 'returned' ? 2 : 1;
+      const retCount = b.returned_count !== null && b.returned_count !== undefined ? b.returned_count : b.expected_count;
+      const isShort = b.status !== 'out' && retCount < b.expected_count;
+      const isUnpaid = b.payment_status === 'pay_on_pickup';
+      const overdueInfo = getLaundryOverdueInfo(b);
+      // Use actual updated_at / created_at for completed timestamp (never the future expected_at due date!)
+      const completedDateStr = formatShortBatchDate(b.updated_at || b.created_at, b.expected_timezone);
+      const mapsQuery = b.source_type === 'external' ? [b.vendor_name, b.notes].filter(Boolean).join(' ').trim() : '';
+
+      const linkedList = b.linked_items || [];
+      const linkedSum = linkedList.reduce((acc, li) => acc + (li.qty_sent || 1), 0);
+      const unlinkedGap = Math.max(0, b.expected_count - linkedSum);
+
+      const rowBg = step === 3
+        ? (isUnpaid
+            ? 'bg-[#EAF6EF]/80 dark:bg-[#34D399]/[0.10] border-amber-400 dark:border-amber-500/80'
+            : 'bg-[#EAF6EF] dark:bg-[#34D399]/[0.14] border-[#A7D7BC] dark:border-[#34D399]/35')
+        : (isShort || overdueInfo.isOverdue)
+          ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-400 dark:border-rose-700'
+          : 'bg-amber-50/40 dark:bg-[#22304A]/70 border-amber-300/80 dark:border-amber-700/70';
+
+      return `
+        <div id="laundry-batch-${b.id}" class="rounded-xl border p-2.5 space-y-2 transition-shadow ${rowBg}">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span dir="auto" class="text-xs sm:text-sm font-bold text-[#00171F] dark:text-[#E0E1DD] break-words">${escapeHtml(summaryParts.join(' • '))}</span>
+                ${overdueInfo.state === 'overdue'
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-xs"><i class="fa-solid fa-bell text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
+                  : overdueInfo.state === 'due_today'
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0D1B2A]"><i class="fa-solid fa-clock text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
+                    : overdueInfo.state === 'due_tomorrow'
+                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F]"><i class="fa-regular fa-calendar-check text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
+                      : ''}
+                ${step === 2 && !isShort ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF6FC] dark:bg-[#00A8E8]/20 text-[#003459] dark:text-[#00A8E8] border border-[#00A8E8]/40"><i class="fa-solid fa-list-ol text-[9px]"></i>${escapeHtml(t('laundryReturnedCountCue'))}</span>` : ''}
+              </div>
+              <!-- Compact inline metadata row: payment status + linked items + notes/maps -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${b.payment_status === 'paid'
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border border-[#A7D7BC] dark:border-[#34D399]/35">${escapeHtml(t('laundryPaidPill'))}</span>`
+                  : `<button type="button" onclick="updateLaundryBatch('${b.id}', { payment_status: 'paid' })" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-700 transition-colors"><i class="fa-solid fa-circle-dot text-[8px] text-amber-600 dark:text-amber-400"></i>${escapeHtml(t('laundryUnpaidMarkPaidBtn'))}</button>`
+                }
+                ${linkedList.map(li => {
+                  const loc = getLocalizedTextByRaw(li.item_text);
+                  return `<span dir="auto" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/90 dark:bg-[#1B263B] text-[#1E293B] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-[#415A77]">${li.qty_sent}× ${escapeHtml(loc)}</span>`;
+                }).join('')}
+                ${(linkedList.length && unlinkedGap > 0) ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-black/5 dark:bg-white/5 text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('laundryLinkedSummary', linkedSum, unlinkedGap))}</span>` : ''}
+                ${mapsQuery ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-[#1B263B] text-[#007EA7] dark:text-[#00A8E8] border border-[#007EA7]/30 dark:border-[#00A8E8]/40 hover:underline"><i class="fa-solid fa-map-location-dot text-[9px]"></i>${escapeHtml(t('laundryOpenMapsBtn'))}</a>` : ''}
+                ${b.notes ? `<span dir="auto" class="text-[11px] text-[#526373] dark:text-[#8FA3BC]"><i class="fa-regular fa-note-sticky me-1"></i>${escapeHtml(b.notes)}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" onclick="deleteLaundryBatch('${b.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0"><i class="fa-regular fa-trash-can text-xs"></i></button>
+          </div>
+
+          <!-- 3-Step Verification Progress Indicator -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-full ${step === 1 ? 'laundry-step--active bg-amber-500 text-white' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">1. ${escapeHtml(t('laundryStatusOut'))}</span>
+            <i class="fa-solid fa-arrow-right text-[9px] text-[#526373]/60 ${currentLang === 'he' ? 'rotate-180' : ''}"></i>
+            <span class="px-2 py-0.5 rounded-full ${step === 2 ? 'bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F]' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">2. ${escapeHtml(t('laundryStatusReturned'))}</span>
+            <i class="fa-solid fa-arrow-right text-[9px] text-[#526373]/60 ${currentLang === 'he' ? 'rotate-180' : ''}"></i>
+            <span class="px-2 py-0.5 rounded-full ${step === 3 ? 'bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A]' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">3. ${escapeHtml(t('laundryStatusPacked'))}</span>
+          </div>
+
+          ${isShort ? `
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 text-xs font-bold">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>${escapeHtml(t('laundryShortWarning', retCount, b.expected_count))}</span>
+            </div>
+          ` : ''}
+
+          <!-- Step Action Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-black/5 dark:border-white/10">
+            ${step === 1 ? `
+              <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'returned', returned_count: ${b.expected_count} })" class="btn-mark-returned px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-box-open text-[11px]"></i>
+                <span>${escapeHtml(t('laundryMarkReturnedBtn'))}</span>
+              </button>
+            ` : step === 2 ? `
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-[#1E293B] dark:text-[#E0E1DD]">${escapeHtml(t('laundryReturnedCountLabel'))}</span>
+                <div class="inline-flex items-center rounded-lg border border-[#CBD5E1] dark:border-[#415A77] bg-white dark:bg-[#1B263B] overflow-hidden">
+                  <button type="button" onclick="adjustLaundryReturnedCount('${b.id}', ${Math.max(0, retCount - 1)})" class="px-2.5 py-1 text-xs font-bold hover:bg-[#EDF2F4] dark:hover:bg-[#22304A]">−</button>
+                  <input type="number" min="0" max="200" value="${retCount}" onchange="adjustLaundryReturnedCount('${b.id}', this.value)" class="w-12 py-1 text-center text-xs font-extrabold bg-transparent tabular-nums focus:outline-none" />
+                  <button type="button" onclick="adjustLaundryReturnedCount('${b.id}', ${retCount + 1})" class="px-2.5 py-1 text-xs font-bold hover:bg-[#EDF2F4] dark:hover:bg-[#22304A]">+</button>
+                </div>
+                <span class="text-xs text-[#526373] dark:text-[#8FA3BC] tabular-nums">${escapeHtml(t('laundryOfCount', b.expected_count))}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'out' })" class="btn-sweep-undo px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/[0.08] border border-[#CBD5E1] dark:border-white/20 text-[11px] font-semibold text-[#526373] dark:text-[#E0E1DD]">${escapeHtml(t('laundryStepBackBtn'))}</button>
+                <button type="button" onclick="confirmVerifyPackBatch('${b.id}', ${retCount}, ${b.expected_count})" class="px-3 py-1.5 rounded-xl bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A] text-xs font-bold flex items-center gap-1.5 transition-opacity hover:opacity-90">
+                  <i class="fa-solid fa-check text-[11px]"></i>
+                  <span>${escapeHtml(t('laundryVerifyPackBtn'))}</span>
+                </button>
+              </div>
+            ` : `
+              <span class="text-xs font-bold text-[#1E5A3C] dark:text-[#6EE7B7] flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>${escapeHtml(t('laundryReturnedCountLabel'))} ${retCount} ${escapeHtml(t('laundryOfCount', b.expected_count))}${completedDateStr ? ` • ${escapeHtml(t('laundryCompletedDatePrefix'))} ${escapeHtml(completedDateStr)}` : ''}</span>
+              </span>
+              <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'returned' })" class="btn-sweep-undo px-2.5 py-1 rounded-xl bg-white dark:bg-white/[0.08] border border-[#CBD5E1] dark:border-white/20 text-[11px] font-semibold text-[#526373] dark:text-[#E0E1DD]">${escapeHtml(t('laundryStepBackBtn'))}</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
     function renderLaundryZoneCard() {
       const totalBatches = laundryBatches.length;
       if (totalBatches === 0) return '';
-      const verifiedCount = laundryBatches.filter(b => b.status === 'verified_packed').length;
+      const openBatches = laundryBatches.filter(b => b.status !== 'verified_packed');
+      const completedBatches = laundryBatches.filter(b => b.status === 'verified_packed');
+      const verifiedCount = completedBatches.length;
       const hasAnyOut = laundryBatches.some(b => b.status === 'out');
       const hasAnyOverdue = laundryBatches.some(b => getLaundryOverdueInfo(b).isOverdue);
       const hasShort = laundryBatches.some(b => b.is_short_count);
+      const unpaidTotal = laundryBatches.filter(b => b.payment_status === 'pay_on_pickup').length;
+      const completedUnpaid = completedBatches.filter(b => b.payment_status === 'pay_on_pickup').length;
       const allDone = verifiedCount === totalBatches;
 
-      const cardBorder = allDone
+      const cardBorder = allDone && unpaidTotal === 0
         ? 'border-[#A7D7BC] dark:border-[#34D399]/40'
         : hasAnyOverdue
           ? 'border-rose-500 dark:border-rose-500 ring-1 ring-rose-500/35'
           : 'border-amber-400 dark:border-amber-500/80 ring-1 ring-amber-400/30';
-      const headBg = allDone
+      const headBg = allDone && unpaidTotal === 0
         ? 'bg-[#EAF6EF]/80 dark:bg-[#34D399]/10'
         : hasAnyOverdue
           ? 'bg-rose-50/90 dark:bg-rose-950/35'
-          : 'bg-amber-50/90 dark:bg-amber-950/35';
+          : allDone
+            ? 'bg-[#EAF6EF]/70 dark:bg-[#34D399]/10'
+            : 'bg-amber-50/90 dark:bg-amber-950/35';
 
       return `
         <div class="bg-white dark:bg-[#1B263B] rounded-2xl border-2 ${cardBorder} shadow-sm overflow-hidden">
@@ -5529,130 +7136,35 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <h4 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]">${escapeHtml(t('laundryZoneName'))}</h4>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${allDone ? 'bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A]' : 'bg-amber-500 text-white'}">${verifiedCount}/${totalBatches}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${allDone ? 'bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A]' : 'bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0D1B2A]'}">${verifiedCount}/${totalBatches}</span>
                   ${(hasAnyOut || hasShort) ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">${escapeHtml(t('sweepHighPriorityTag'))}</span>` : ''}
+                  ${unpaidTotal > 0 ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-700"><i class="fa-solid fa-circle-dot text-[7px] text-amber-600 dark:text-amber-400"></i>${escapeHtml(t('laundryHeaderUnpaidPill', unpaidTotal))}</span>` : ''}
                 </div>
                 <p class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${escapeHtml(t('laundryZoneTip'))}</p>
               </div>
             </div>
             ${hasAnyOut
               ? `<span title="${escapeHtml(t('laundryBlockedBulkTooltip'))}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 flex items-center gap-1 cursor-not-allowed"><i class="fa-solid fa-lock text-[10px]"></i><span>${escapeHtml(t('sweepClearZoneBtn'))}</span></span>`
-              : `<button type="button" onclick="toggleClearLaundryZone()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 ${allDone ? 'bg-white dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1] dark:border-[#415A77]' : 'bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] hover:opacity-90'}">${escapeHtml(allDone ? t('sweepUndoZoneBtn') : t('sweepClearZoneBtn'))}</button>`
+              : `<button type="button" onclick="toggleClearLaundryZone()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 ${allDone ? 'btn-sweep-undo bg-white dark:bg-white/[0.08] text-[#526373] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-white/20' : 'btn-clear-zone bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] hover:opacity-90'}">${escapeHtml(allDone ? t('sweepUndoZoneBtn') : t('sweepClearZoneBtn'))}</button>`
             }
           </div>
 
           <div class="p-3 space-y-2.5">
-            ${laundryBatches.map(b => {
-              const srcLabel = b.source_type === 'external' ? t('laundryTypeExternal') : t('laundryTypeHotel');
-              const dueStr = b.expected_at ? `${t('laundryDuePrefix')} ${formatLaundryDueTime(b.expected_at, b.expected_timezone)}` : '';
-              const summaryParts = [
-                srcLabel,
-                b.vendor_name || null,
-                b.ticket_number ? t('laundryTicketWord', b.ticket_number) : null,
-                dueStr || null,
-                t('laundryPiecesWord', b.expected_count),
-                getLaundryPaymentLabel(b.payment_status)
-              ].filter(Boolean);
+            ${openBatches.map(b => renderLaundryBatchCard(b)).join('')}
 
-              const step = b.status === 'verified_packed' ? 3 : b.status === 'returned' ? 2 : 1;
-              const retCount = b.returned_count !== null && b.returned_count !== undefined ? b.returned_count : b.expected_count;
-              const isShort = b.status !== 'out' && retCount < b.expected_count;
-              const overdueInfo = getLaundryOverdueInfo(b);
-              const completedDateStr = formatShortBatchDate(b.expected_at || b.updated_at || b.created_at, b.expected_timezone);
-              const mapsQuery = b.source_type === 'external' ? [b.vendor_name, b.notes].filter(Boolean).join(' ').trim() : '';
-
-              const rowBg = step === 3
-                ? 'bg-[#EAF6EF] dark:bg-[#34D399]/[0.14] border-[#A7D7BC] dark:border-[#34D399]/35'
-                : (isShort || overdueInfo.isOverdue)
-                  ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-400 dark:border-rose-700'
-                  : 'bg-amber-50/40 dark:bg-[#22304A]/70 border-amber-300/80 dark:border-amber-700/70';
-
-              return `
-                <div class="rounded-xl border p-3 space-y-2.5 ${rowBg}">
-                  <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div class="min-w-0 flex-1 space-y-1">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span dir="auto" class="text-xs sm:text-sm font-bold text-[#00171F] dark:text-[#E0E1DD] break-words">${escapeHtml(summaryParts.join(' • '))}</span>
-                        ${overdueInfo.state === 'overdue'
-                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-xs"><i class="fa-solid fa-bell text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
-                          : overdueInfo.state === 'due_today'
-                            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white"><i class="fa-solid fa-clock text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
-                            : overdueInfo.state === 'due_tomorrow'
-                              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F]"><i class="fa-regular fa-calendar-check text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
-                              : ''}
-                        ${step === 2 && !isShort ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF6FC] dark:bg-[#00A8E8]/20 text-[#003459] dark:text-[#00A8E8] border border-[#00A8E8]/40"><i class="fa-solid fa-list-ol text-[9px]"></i>${escapeHtml(t('laundryReturnedCountCue'))}</span>` : ''}
-                      </div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        ${b.notes ? `<span dir="auto" class="text-[11px] text-[#526373] dark:text-[#8FA3BC]"><i class="fa-regular fa-note-sticky me-1"></i>${escapeHtml(b.notes)}</span>` : ''}
-                        ${mapsQuery ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-[#1B263B] text-[#007EA7] dark:text-[#00A8E8] border border-[#007EA7]/30 dark:border-[#00A8E8]/40 hover:underline"><i class="fa-solid fa-map-location-dot text-[9px]"></i>${escapeHtml(t('laundryOpenMapsBtn'))}</a>` : ''}
-                        ${b.payment_status === 'paid'
-                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border border-[#A7D7BC] dark:border-[#34D399]/35">${escapeHtml(t('laundryPaidPill'))}</span>`
-                          : `<button type="button" onclick="updateLaundryBatch('${b.id}', { payment_status: 'paid' })" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-[#1B263B] hover:bg-[#EAF6EF] dark:hover:bg-[#34D399]/15 text-[#003459] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-[#415A77] transition-colors"><i class="fa-solid fa-receipt text-[9px] text-[#2F855A] dark:text-[#34D399]"></i>${escapeHtml(t('laundryMarkPaidBtn'))}</button>`
-                        }
-                      </div>
-                      ${(b.linked_items && b.linked_items.length) ? `
-                        <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                          ${b.linked_items.map(li => {
-                            const loc = getLocalizedTextByRaw(li.item_text);
-                            return `<span dir="auto" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/90 dark:bg-[#1B263B] text-[#1E293B] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-[#415A77]">${li.qty_sent}× ${escapeHtml(loc)}</span>`;
-                          }).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                    <button type="button" onclick="deleteLaundryBatch('${b.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0"><i class="fa-regular fa-trash-can text-xs"></i></button>
-                  </div>
-
-                  <!-- 3-Step Verification Progress Indicator -->
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                    <span class="px-2 py-0.5 rounded-full ${step === 1 ? 'bg-amber-500 text-white' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">1. ${escapeHtml(t('laundryStatusOut'))}</span>
-                    <i class="fa-solid fa-arrow-right text-[9px] text-[#526373]/60 ${currentLang === 'he' ? 'rotate-180' : ''}"></i>
-                    <span class="px-2 py-0.5 rounded-full ${step === 2 ? 'bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F]' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">2. ${escapeHtml(t('laundryStatusReturned'))}</span>
-                    <i class="fa-solid fa-arrow-right text-[9px] text-[#526373]/60 ${currentLang === 'he' ? 'rotate-180' : ''}"></i>
-                    <span class="px-2 py-0.5 rounded-full ${step === 3 ? 'bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A]' : 'bg-white/70 dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC]'}">3. ${escapeHtml(t('laundryStatusPacked'))}</span>
-                  </div>
-
-                  ${isShort ? `
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 text-xs font-bold">
-                      <i class="fa-solid fa-triangle-exclamation"></i>
-                      <span>${escapeHtml(t('laundryShortWarning', retCount, b.expected_count))}</span>
-                    </div>
-                  ` : ''}
-
-                  <!-- Step Action Controls -->
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/10">
-                    ${step === 1 ? `
-                      <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'returned', returned_count: ${b.expected_count} })" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
-                        <i class="fa-solid fa-box-open text-[11px]"></i>
-                        <span>${escapeHtml(t('laundryMarkReturnedBtn'))}</span>
-                      </button>
-                    ` : step === 2 ? `
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-semibold text-[#1E293B] dark:text-[#E0E1DD]">${escapeHtml(t('laundryReturnedCountLabel'))}</span>
-                        <div class="inline-flex items-center rounded-lg border border-[#CBD5E1] dark:border-[#415A77] bg-white dark:bg-[#1B263B] overflow-hidden">
-                          <button type="button" onclick="adjustLaundryReturnedCount('${b.id}', ${Math.max(0, retCount - 1)})" class="px-2.5 py-1 text-xs font-bold hover:bg-[#EDF2F4] dark:hover:bg-[#22304A]">−</button>
-                          <input type="number" min="0" max="200" value="${retCount}" onchange="adjustLaundryReturnedCount('${b.id}', this.value)" class="w-12 py-1 text-center text-xs font-extrabold bg-transparent tabular-nums focus:outline-none" />
-                          <button type="button" onclick="adjustLaundryReturnedCount('${b.id}', ${retCount + 1})" class="px-2.5 py-1 text-xs font-bold hover:bg-[#EDF2F4] dark:hover:bg-[#22304A]">+</button>
-                        </div>
-                        <span class="text-xs text-[#526373] dark:text-[#8FA3BC] tabular-nums">${escapeHtml(t('laundryOfCount', b.expected_count))}</span>
-                      </div>
-                      <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'out' })" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('laundryStepBackBtn'))}</button>
-                        <button type="button" onclick="confirmVerifyPackBatch('${b.id}', ${retCount}, ${b.expected_count})" class="px-3 py-1.5 rounded-xl bg-[#2F855A] dark:bg-[#34D399] text-white dark:text-[#0D1B2A] text-xs font-bold flex items-center gap-1.5 transition-opacity hover:opacity-90">
-                          <i class="fa-solid fa-check text-[11px]"></i>
-                          <span>${escapeHtml(t('laundryVerifyPackBtn'))}</span>
-                        </button>
-                      </div>
-                    ` : `
-                      <span class="text-xs font-bold text-[#1E5A3C] dark:text-[#6EE7B7] flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>${escapeHtml(t('laundryReturnedCountLabel'))} ${retCount} ${escapeHtml(t('laundryOfCount', b.expected_count))}${completedDateStr ? ` • ${escapeHtml(t('laundryCompletedDatePrefix'))} ${escapeHtml(completedDateStr)}` : ''}</span>
-                      </span>
-                      <button type="button" onclick="updateLaundryBatch('${b.id}', { status: 'returned' })" class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#1B263B] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC]">${escapeHtml(t('laundryStepBackBtn'))}</button>
-                    `}
-                  </div>
-                </div>
-              `;
-            }).join('')}
+            ${completedBatches.length > 0 ? `
+              <div class="${openBatches.length > 0 ? 'pt-1 border-t border-[#CBD5E1]/60 dark:border-[#415A77]/60' : ''} space-y-2">
+                <button type="button" onclick="toggleCompletedLaundryBatches()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EAF6EF]/70 dark:bg-[#34D399]/[0.10] hover:bg-[#EAF6EF] dark:hover:bg-[#34D399]/[0.16] border ${completedUnpaid > 0 ? 'border-amber-400 dark:border-amber-600' : 'border-[#A7D7BC] dark:border-[#34D399]/30'} text-xs font-bold text-[#1E5A3C] dark:text-[#6EE7B7] transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>${escapeHtml(showCompletedLaundry ? t('laundryHideCompletedBtn', completedBatches.length) : t('laundryShowCompletedBtn', completedBatches.length))}</span>
+                    ${completedUnpaid > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-700">${escapeHtml(t('laundryHeaderUnpaidPill', completedUnpaid))}</span>` : ''}
+                  </span>
+                  <i class="fa-solid ${showCompletedLaundry ? 'fa-chevron-up' : 'fa-chevron-down'} text-[11px]"></i>
+                </button>
+                ${showCompletedLaundry ? `<div class="space-y-2">${completedBatches.map(b => renderLaundryBatchCard(b)).join('')}</div>` : ''}
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
@@ -5724,7 +7236,7 @@
       // Render Wrapping Zone Stepper / Filter Bar (with Laundry & Cleaners pill pinned before Closet whenever active)
       const bar = document.getElementById('sweep-zone-bar');
       let barHtml = `
-        <button type="button" onclick="setSweepZoneFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-1.5 ${activeSweepZoneFilter === 'all' ? 'bg-[#003459] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-sm' : 'bg-[#F4F7F9] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77]'}">
+        <button type="button" onclick="setSweepZoneFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-1.5 ${activeSweepZoneFilter === 'all' ? 'zone-pill--active bg-[#003459] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-sm' : 'bg-[#F4F7F9] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77]'}">
           <span>${escapeHtml(t('sweepAllZones'))}</span>
           <span class="px-1.5 rounded-full text-[10px] bg-black/15 tabular-nums">${doneTasks}/${totalTasks}</span>
         </button>
@@ -5738,7 +7250,7 @@
         const zHasOnlyLockedLeft = zItems.length > 0 && zItems.every(i => checked.has(i.id) || !!getOutLaundryBatchForItem(i.id)) && zItems.some(i => !!getOutLaundryBatchForItem(i.id));
         const isAct = activeSweepZoneFilter === z;
         const cls = isAct
-          ? 'bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-sm'
+          ? 'zone-pill--active bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-sm'
           : zDone
             ? 'bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border-[#A7D7BC] dark:border-[#34D399]/35'
             : 'bg-[#F4F7F9] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77]';
@@ -5836,7 +7348,7 @@
                 ${meta.isCustom ? `<button type="button" onclick="deleteCustomHotelZone('${z}')" title="${escapeHtml(t('sweepDeleteZoneBtn'))}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"><i class="fa-regular fa-trash-can text-xs"></i></button>` : ''}
                 ${zHasOnlyLockedLeft
                   ? `<span title="${escapeHtml(t('laundryZoneLockedTooltip'))}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 flex items-center gap-1 cursor-not-allowed"><i class="fa-solid fa-lock text-[10px]"></i><span>${escapeHtml(t('sweepClearZoneBtn'))}</span></span>`
-                  : `<button type="button" onclick="toggleClearSweepZone('${z}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${zDone ? 'bg-white dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1] dark:border-[#415A77]' : 'bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] hover:opacity-90'}">${escapeHtml(zDone ? t('sweepUndoZoneBtn') : t('sweepClearZoneBtn'))}</button>`
+                  : `<button type="button" onclick="toggleClearSweepZone('${z}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${zDone ? 'btn-sweep-undo bg-white dark:bg-white/[0.08] text-[#526373] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-white/20' : 'btn-clear-zone bg-[#007EA7] dark:bg-[#00A8E8] text-white dark:text-[#00171F] hover:opacity-90'}">${escapeHtml(zDone ? t('sweepUndoZoneBtn') : t('sweepClearZoneBtn'))}</button>`
                 }
               </div>
             </div>
@@ -5903,6 +7415,8 @@
           </div>
         `;
       }).join('');
+      renderSweepClockUI();
+      renderOverdueLaundryBanner();
     }
 
     async function executeTripReset(mode) {
@@ -5917,20 +7431,51 @@
 
     let pendingConfirmMode = null;
 
-    function openCustomConfirmModal(title, desc, btnLabel, isDanger, onConfirm) {
+    function openCustomConfirmModal(title, desc, btnLabel, isDanger, onConfirm, secondaryAction = null, extraOption = null) {
       const modal = document.getElementById('confirm-modal');
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-desc').textContent = desc;
       const btnEl = document.getElementById('confirm-action-btn');
+      const secEl = document.getElementById('confirm-secondary-btn');
+      const extraWrap = document.getElementById('confirm-extra-wrap');
+      const extraCb = document.getElementById('confirm-extra-cb');
+      const extraLbl = document.getElementById('confirm-extra-label');
+      if (extraWrap && extraCb && extraLbl) {
+        if (extraOption && extraOption.label) {
+          extraLbl.textContent = extraOption.label;
+          extraCb.checked = extraOption.checked !== false;
+          extraWrap.classList.remove('hidden');
+          extraWrap.classList.add('flex');
+        } else {
+          extraWrap.classList.add('hidden');
+          extraWrap.classList.remove('flex');
+        }
+      }
       btnEl.textContent = btnLabel;
       btnEl.className = isDanger
         ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold'
         : 'px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold';
       btnEl.onclick = async () => {
+        const extraChecked = !!(extraOption && extraCb && extraCb.checked);
         closeConfirmModal();
-        await onConfirm();
+        await onConfirm(extraChecked);
       };
+      if (secEl) {
+        if (secondaryAction && secondaryAction.label) {
+          secEl.textContent = secondaryAction.label;
+          secEl.classList.remove('hidden');
+          secEl.onclick = async () => {
+            closeConfirmModal();
+            await secondaryAction.onClick();
+          };
+        } else {
+          secEl.classList.add('hidden');
+          secEl.onclick = null;
+        }
+      }
       modal.classList.remove('hidden'); modal.classList.add('flex');
+      // Land initial focus on Cancel (safer option so accidental Enter never confirms a warning)
+      setTimeout(() => document.getElementById('confirm-cancel-btn')?.focus(), 0);
     }
 
     function openConfirmModal(mode) {
@@ -5939,6 +7484,10 @@
       const titleEl = document.getElementById('confirm-title');
       const descEl = document.getElementById('confirm-desc');
       const btnEl = document.getElementById('confirm-action-btn');
+      const secEl = document.getElementById('confirm-secondary-btn');
+      if (secEl) { secEl.classList.add('hidden'); secEl.onclick = null; }
+      const extraWrap = document.getElementById('confirm-extra-wrap');
+      if (extraWrap) { extraWrap.classList.add('hidden'); extraWrap.classList.remove('flex'); }
 
       if (mode === 'check_all_active') {
         titleEl.textContent = t('confirmCheckAllTitle'); descEl.textContent = t('confirmCheckAllDesc');
@@ -5959,6 +7508,7 @@
         closeConfirmModal();
       };
       modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('confirm-cancel-btn')?.focus(), 0);
     }
 
     function closeConfirmModal() {
@@ -6266,12 +7816,33 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const coPop = document.getElementById('checkout-time-popover');
+        if (coPop && !coPop.classList.contains('hidden')) {
+          toggleCheckoutTimePopover(false);
+          e.stopPropagation();
+          return;
+        }
+        const clockPop = document.getElementById('trip-clock-popover');
+        if (clockPop && !clockPop.classList.contains('hidden')) {
+          toggleTripClockPopover(false);
+          e.stopPropagation();
+          return;
+        }
+        const confirmModal = document.getElementById('confirm-modal');
+        if (confirmModal && !confirmModal.classList.contains('hidden')) {
+          closeConfirmModal();
+          e.stopPropagation();
+          return;
+        }
         closeEditModal(); closeEditMasterItemModal(); closeResetTripModal(); closeCheckoutSweepModal(); closeConfirmModal(); closeTripModal(); closePasswordModal(); closeCreateMasterModal();
         const pop = document.getElementById('swatch-popover'); if (pop) pop.classList.add('hidden');
       }
     });
 
-    window.onload = initApp;
+    window.onload = () => {
+      startTripClock();
+      initApp();
+    };
   </script>
 </body>
 </html>
