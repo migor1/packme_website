@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" id="meta-theme-color" content="#003459" />
+  <title>packMe • Operations Console</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Heebo', 'Rubik', 'Inter', 'sans-serif'] },
+          colors: {
+            teal: {
+              50: '#EAF6FC', 100: '#D4EEF9', 200: '#A6DCF3', 300: '#64C5EC',
+              400: '#00A8E8', 500: '#0093C9', 600: '#007EA7', 700: '#006687',
+              800: '#003459', 900: '#002642', 950: '#00171F',
+            },
+            emerald: {
+              50: '#EAF6EF', 100: '#D3EFE0', 200: '#A7D7BC', 300: '#6EE7B7',
+              400: '#34D399', 500: '#2F855A', 600: '#2F855A', 700: '#1E5A3C',
+            },
+            slate: {
+              50: '#F4F7F9', 100: '#EDF2F4', 200: '#CBD5E1', 300: '#94A3B8',
+              400: '#8FA3BC', 500: '#526373', 600: '#415A77', 700: '#2C425E',
+              800: '#22304A', 900: '#1B263B', 950: '#0D1B2A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Heebo', 'Rubik', 'Inter', sans-serif; }
+    html.dark .bg-teal-600 { background-color: #00A8E8 !important; color: #00171F !important; }
+    html.dark .bg-teal-600:hover { background-color: #33BAEE !important; }
+  </style>
+</head>
+<body class="bg-[#F4F7F9] dark:bg-[#0D1B2A] text-[#1E293B] dark:text-[#E0E1DD] min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Deep Sea Top Header -->
+  <header class="sticky top-0 z-40 bg-[#003459] dark:bg-[#0A1522] text-white border-b border-white/10 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="/icons/icon.svg" alt="packMe" class="w-10 h-10 rounded-xl ring-1 ring-white/20" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 dir="ltr" class="text-lg sm:text-xl font-extrabold tracking-tight">packMe<span class="text-[#00A8E8]">.</span></h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00A8E8]/20 text-[#00A8E8] border border-[#00A8E8]/40 uppercase" id="env-badge">OPS</span>
+            <span id="ops-db-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/90 border border-white/15">
+              <span id="ops-health-dot" class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+              <span id="ops-db-engine">...</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-white/75" data-i18n="consoleSubtitle">מרכז בקרה וסטטיסטיקות אתר (גישת מנהל בלבד)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold tracking-wide text-white [&>option]:text-[#00171F]">
+          <option value="he">HE</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <button onclick="toggleTheme()" class="p-2 rounded-xl text-white/90 hover:bg-white/15 border border-white/20" title="Light / Dark">
+          <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+        <button onclick="loadTelemetry()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate text-xs"></i>
+          <span class="hidden sm:inline" data-i18n="refreshBtn">רענן</span>
+        </button>
+        <a href="/" class="px-3 py-2 rounded-xl bg-[#00A8E8] hover:bg-[#33BAEE] text-[#00171F] text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+          <span data-i18n="backToApp">חזרה לאפליקציה</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+
+    <!-- Top KPI Grid -->
+    <section id="kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></section>
+
+    <!-- Charts Row: 14-Day Activity + Template Popularity + Language/Theme -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 14-Day Packing Activity Chart -->
+      <div class="lg:col-span-6 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[#007EA7] dark:text-[#00A8E8]"></i>
+            <span data-i18n="activityChartTitle">פעילות אריזה יומית (14 ימים אחרונים)</span>
+          </h2>
+          <span id="actions-7d-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8]"></span>
+        </div>
+        <div id="activity-chart" dir="ltr" class="h-48"></div>
+      </div>
+
+      <!-- Template Popularity -->
+      <div class="lg:col-span-3 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-3">
+        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#2F855A] dark:text-[#34D399]"></i>
+          <span data-i18n="templatePopTitle">פופולריות תבניות</span>
+        </h2>
+        <div id="template-pop-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Language & Theme Adoption -->
+      <div class="lg:col-span-3 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-4">
+        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+          <i class="fa-solid fa-globe text-[#007EA7] dark:text-[#00A8E8]"></i>
+          <span data-i18n="langThemeTitle">שפות ומצב תצוגה</span>
+        </h2>
+        <div id="lang-breakdown" class="space-y-2"></div>
+        <div class="pt-2 border-t border-[#CBD5E1]/70 dark:border-[#415A77]/70">
+          <div id="theme-breakdown" class="text-xs text-[#526373] dark:text-[#8FA3BC]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provision New User -->
+    <section class="bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-3.5">
+      <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+        <i class="fa-solid fa-user-plus text-[#007EA7] dark:text-[#00A8E8]"></i>
+        <span data-i18n="addUserTitle">יצירת משתמש חדש</span>
+      </h2>
+      <form id="provision-user-form" autocomplete="off" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-3">
+          <label for="new-name" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colName">שם תצוגה</label>
+          <input id="new-name" name="provision_display_name" type="text" required autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm" />
+        </div>
+        <div class="sm:col-span-3">
+          <label for="new-email" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colEmail">אימייל</label>
+          <input id="new-email" name="provision_contact_email" type="email" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="user@example.com" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+        </div>
+        <div class="sm:col-span-3">
+          <label for="new-password" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colPassword">סיסמה (8+ תווים)</label>
+          <input id="new-password" name="provision_temp_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+        </div>
+        <div class="sm:col-span-3 flex items-end gap-2">
+          <div class="w-28">
+            <label for="new-role" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colRole">תפקיד</label>
+            <select id="new-role" name="provision_role" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm">
+              <option value="user" data-i18n="roleUser">User</option>
+              <option value="admin" data-i18n="roleAdmin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition-colors" data-i18n="createBtn">צור</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Per-User Usage Table -->
+    <section class="bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#22304A]">
+        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+          <i class="fa-solid fa-users text-[#007EA7] dark:text-[#00A8E8]"></i>
+          <span data-i18n="usersTableTitle">פירוט שימוש לפי משתמש</span>
+        </h2>
+        <span id="users-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#1B263B] text-[#003459] dark:text-[#00A8E8]"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-start">
+          <thead class="bg-[#F4F7F9] dark:bg-[#0D1B2A]/60 text-[#526373] dark:text-[#8FA3BC] text-[11px] uppercase border-b border-[#CBD5E1] dark:border-[#415A77]">
+            <tr>
+              <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
+              <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
+              <th class="px-3 py-3 text-center" data-i18n="colLang">שפה</th>
+              <th class="px-3 py-3 text-center" data-i18n="colMasters">תבניות</th>
+              <th class="px-3 py-3 text-center" data-i18n="colTrips">טיולים</th>
+              <th class="px-3 py-3 text-center" data-i18n="colItems">פריטים</th>
+              <th class="px-3 py-3 text-center" data-i18n="colActions">פעולות</th>
+              <th class="px-3 py-3 text-start" data-i18n="colLastLogin">כניסה אחרונה</th>
+              <th class="px-4 py-3 text-end" data-i18n="colControls">ניהול</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody" class="divide-y divide-[#CBD5E1]/60 dark:divide-[#415A77]/50"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Reset Password Modal -->
+  <div id="reset-pwd-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#1B263B] w-full max-w-sm rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex items-center justify-between">
+        <h3 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]" data-i18n="resetPwdTitle">איפוס סיסמת משתמש</h3>
+        <button onclick="closeResetPwdModal()" class="text-[#526373] dark:text-[#8FA3BC]"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form autocomplete="off" onsubmit="submitResetPwd(event)" class="p-5 space-y-4">
+        <input type="hidden" id="reset-pwd-user-id" />
+        <p id="reset-pwd-email" class="text-xs font-mono text-[#526373] dark:text-[#8FA3BC]" dir="ltr"></p>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" data-i18n="colPassword">סיסמה חדשה (8+ תווים)</label>
+          <input id="reset-pwd-input" name="reset_new_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeResetPwdModal()" class="px-4 py-2 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold" data-i18n="saveBtn">שמור</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-[#00171F] dark:bg-[#E0E1DD] text-white dark:text-[#0D1B2A] px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-[#34D399] dark:text-[#2F855A]"></i>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    const PORTAL_SLUG = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    const API_BASE = `/api/internal/${encodeURIComponent(PORTAL_SLUG)}`;
+
+    const TXT = {
+      he: {
+        dir: 'rtl',
+        consoleSubtitle: 'מרכז בקרה וסטטיסטיקות אתר (גישת מנהל בלבד)',
+        refreshBtn: 'רענן',
+        backToApp: 'חזרה לאפליקציה',
+        activityChartTitle: 'פעילות אריזה יומית (14 ימים אחרונים)',
+        templatePopTitle: 'פופולריות תבניות',
+        langThemeTitle: 'שפות ומצב תצוגה',
+        addUserTitle: 'יצירת משתמש חדש',
+        usersTableTitle: 'פירוט שימוש לפי משתמש',
+        colName: 'שם תצוגה', colEmail: 'אימייל', colPassword: 'סיסמה (8+ תווים)', colRole: 'תפקיד',
+        roleUser: 'משתמש', roleAdmin: 'מנהל',
+        colUser: 'משתמש', colStatus: 'סטטוס', colLang: 'שפה', colMasters: 'תבניות',
+        colTrips: 'טיולים', colItems: 'פריטים', colActions: 'פעולות', colLastLogin: 'כניסה אחרונה (זמן מקומי)', colControls: 'ניהול',
+        lastAdminGuard: 'מנהל פעיל אחרון',
+        tagLabels: {
+          personal: 'אישי / מותאם', custom: 'מותאם אישית', general_vacation: 'חופשה כללית',
+          ski: 'סקי ושלג', beach: 'חוף וים', city_break: 'חופשה עירונית', business: 'נסיעת עסקים', hiking: 'טיול שטח'
+        },
+        createBtn: 'צור', cancelBtn: 'ביטול', saveBtn: 'שמור', resetPwdTitle: 'איפוס סיסמת משתמש',
+        kpiTotalUsers: 'סה״כ משתמשים', kpiEnabledSub: (e, d) => `${e} פעילים • ${d} מושבתים`,
+        kpiActive24h: 'פעילים (24 שעות)', kpiActive7_30: (w, m) => `${w} ב-7 ימים • ${m} ב-30 יום`,
+        kpiTrips: 'סה״כ טיולים', kpiTripsSub: (c, a) => `${c} הושלמו • ${a} פעילים`,
+        kpiMasters: 'רשימות מאסטר', kpiMastersSub: 'תבניות אישיות שמורות',
+        kpiItems: 'פריטים ברשימות', kpiItemsSub: (p, s) => `${p} נארזו • ${s} לא נדרש`,
+        kpiActions: 'פעולות אריזה', kpiActionsSub: (h, w) => `${h} ב-24ש׳ • ${w} בשבוע`,
+        activeLabel: 'פעיל', disabledLabel: 'מושבת', neverLogged: 'טרם התחבר',
+        disableBtn: 'השבת', enableBtn: 'הפעל', resetPwdBtn: 'אפס סיסמה',
+        darkAdoption: (d, t) => `מצב כהה: ${d}/${t} משתמשים`,
+        actionsLast7d: (n) => `${n} פעולות ב-7 ימים`,
+        toastCreated: 'המשתמש נוצר בהצלחה!', toastUpdated: 'המשתמש עודכן'
+      },
+      ru: {
+        dir: 'ltr',
+        consoleSubtitle: 'Панель управления и телеметрия сайта (только админ)',
+        refreshBtn: 'Обновить',
+        backToApp: 'В приложение',
+        activityChartTitle: 'Активность сборов по дням (14 дней)',
+        templatePopTitle: 'Популярность шаблонов',
+        langThemeTitle: 'Языки и тема',
+        addUserTitle: 'Создать пользователя',
+        usersTableTitle: 'Статистика по пользователям',
+        colName: 'Имя', colEmail: 'Email', colPassword: 'Пароль (8+ симв.)', colRole: 'Роль',
+        roleUser: 'Пользователь', roleAdmin: 'Админ',
+        colUser: 'Пользователь', colStatus: 'Статус', colLang: 'Язык', colMasters: 'Шаблоны',
+        colTrips: 'Поездки', colItems: 'Вещи', colActions: 'Действия', colLastLogin: 'Последний вход (местн.)', colControls: 'Управление',
+        lastAdminGuard: 'Последний админ',
+        tagLabels: {
+          personal: 'Личный / Свой', custom: 'Пользовательский', general_vacation: 'Универсальный отпуск',
+          ski: 'Горнолыжный', beach: 'Пляжный отдых', city_break: 'Городской уикенд', business: 'Командировка', hiking: 'Поход и треккинг'
+        },
+        createBtn: 'Создать', cancelBtn: 'Отмена', saveBtn: 'Сохранить', resetPwdTitle: 'Сброс пароля',
+        kpiTotalUsers: 'Всего аккаунтов', kpiEnabledSub: (e, d) => `${e} акт. • ${d} откл.`,
+        kpiActive24h: 'Активны (24ч)', kpiActive7_30: (w, m) => `${w} за 7д • ${m} за 30д`,
+        kpiTrips: 'Всего поездок', kpiTripsSub: (c, a) => `${c} готово • ${a} актив.`,
+        kpiMasters: 'Мастер-списки', kpiMastersSub: 'Личные шаблоны',
+        kpiItems: 'Вещей в списках', kpiItemsSub: (p, s) => `${p} собр. • ${s} не нужно`,
+        kpiActions: 'Действий сборов', kpiActionsSub: (h, w) => `${h} за 24ч • ${w} за 7д`,
+        activeLabel: 'Активен', disabledLabel: 'Отключён', neverLogged: 'Не входил',
+        disableBtn: 'Откл.', enableBtn: 'Вкл.', resetPwdBtn: 'Пароль',
+        darkAdoption: (d, t) => `Тёмная тема: ${d}/${t} польз.`,
+        actionsLast7d: (n) => `${n} за 7 дней`,
+        toastCreated: 'Пользователь создан!', toastUpdated: 'Пользователь обновлён'
+      },
+      en: {
+        dir: 'ltr',
+        consoleSubtitle: 'Private Site Operations & Telemetry Console (Admin Only)',
+        refreshBtn: 'Refresh',
+        backToApp: 'Back to App',
+        activityChartTitle: 'Daily Packing Activity (Last 14 Days)',
+        templatePopTitle: 'Template Popularity',
+        langThemeTitle: 'Languages & Theme',
+        addUserTitle: 'Provision New User',
+        usersTableTitle: 'Per-User Usage Breakdown',
+        colName: 'Display Name', colEmail: 'Email', colPassword: 'Password (8+ chars)', colRole: 'Role',
+        roleUser: 'User', roleAdmin: 'Admin',
+        colUser: 'User', colStatus: 'Status', colLang: 'Lang', colMasters: 'Masters',
+        colTrips: 'Trips', colItems: 'Items', colActions: 'Actions', colLastLogin: 'Last Login (Local)', colControls: 'Controls',
+        lastAdminGuard: 'Last active admin',
+        tagLabels: {
+          personal: 'Personal / Custom', custom: 'Custom', general_vacation: 'All-Around Vacation',
+          ski: 'Ski & Snow', beach: 'Beach & Resort', city_break: 'City Break', business: 'Business Travel', hiking: 'Hiking & Trek'
+        },
+        createBtn: 'Create', cancelBtn: 'Cancel', saveBtn: 'Save', resetPwdTitle: 'Reset User Password',
+        kpiTotalUsers: 'Total Users', kpiEnabledSub: (e, d) => `${e} enabled • ${d} disabled`,
+        kpiActive24h: 'Active (24h)', kpiActive7_30: (w, m) => `${w} in 7d • ${m} in 30d`,
+        kpiTrips: 'Total Trips', kpiTripsSub: (c, a) => `${c} completed • ${a} active`,
+        kpiMasters: 'Master Lists', kpiMastersSub: 'Saved personal templates',
+        kpiItems: 'Checklist Items', kpiItemsSub: (p, s) => `${p} packed • ${s} skipped`,
+        kpiActions: 'Packing Actions', kpiActionsSub: (h, w) => `${h} (24h) • ${w} (7d)`,
+        activeLabel: 'Active', disabledLabel: 'Disabled', neverLogged: 'Never',
+        disableBtn: 'Disable', enableBtn: 'Enable', resetPwdBtn: 'Reset Pwd',
+        darkAdoption: (d, t) => `Dark mode: ${d}/${t} users`,
+        actionsLast7d: (n) => `${n} actions (7d)`,
+        toastCreated: 'User created!', toastUpdated: 'User updated'
+      }
+    };
+
+    let lang = localStorage.getItem('packme_lang') || 'he';
+    if (!TXT[lang]) lang = 'he';
+    let lastData = null;
+    let currentAdminId = null;
+
+    const FLAG_SVG = {
+      he: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="13" fill="#FFFFFF"/><rect y="1.5" width="18" height="2" fill="#0038B8"/><rect y="9.5" width="18" height="2" fill="#0038B8"/><polygon points="9,4.2 10.9,7.6 7.1,7.6" fill="none" stroke="#0038B8" stroke-width="0.75"/><polygon points="9,8.8 10.9,5.4 7.1,5.4" fill="none" stroke="#0038B8" stroke-width="0.75"/></svg>`,
+      ru: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="4.33" fill="#FFFFFF"/><rect y="4.33" width="18" height="4.33" fill="#0039A6"/><rect y="8.66" width="18" height="4.34" fill="#D52B1E"/></svg>`,
+      en: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="13" fill="#012169"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#FFFFFF" stroke-width="2.2"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#C8102E" stroke-width="1"/><path d="M9,0 V13 M0,6.5 H18" stroke="#FFFFFF" stroke-width="3.2"/><path d="M9,0 V13 M0,6.5 H18" stroke="#C8102E" stroke-width="1.8"/></svg>`
+    };
+
+    function t(k, ...args) {
+      const val = (TXT[lang] || TXT.he)[k] ?? TXT.he[k];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function formatTagLabel(tag) {
+      const labels = (TXT[lang] || TXT.he).tagLabels || {};
+      return labels[tag] || tag.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = TXT[lang].dir;
+      document.getElementById('lang-select').value = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const v = t(el.getAttribute('data-i18n'));
+        if (typeof v === 'string') el.textContent = v;
+      });
+      if (lastData) renderTelemetry(lastData);
+    }
+
+    async function setLang(l) {
+      lang = l;
+      localStorage.setItem('packme_lang', l);
+      applyLang();
+      try {
+        await api('/api/users/me/preferences', { method: 'PATCH', body: { language: l } });
+        await loadTelemetry();
+      } catch (_) {}
+    }
+
+    function applyDarkClass(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0D1B2A' : '#003459');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm text-[#00A8E8]' : 'fa-solid fa-moon text-sm';
+    }
+
+    async function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyDarkClass(isDark);
+      try {
+        await api('/api/users/me/preferences', { method: 'PATCH', body: { dark_mode: isDark } });
+        await loadTelemetry();
+      } catch (_) {}
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', ...(options.headers || {}) },
+        ...options,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.detail) || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function loadTelemetry() {
+      try {
+        const [me, data, health] = await Promise.all([
+          api('/api/auth/me'),
+          api(`${API_BASE}/telemetry`),
+          api('/api/health').catch(() => null)
+        ]);
+        if (me && me.user) {
+          currentAdminId = me.user.id;
+          if (me.user.preferences) applyDarkClass(!!me.user.preferences.dark_mode);
+        }
+        if (health && health.db_connected) {
+          document.getElementById('ops-db-engine').textContent = health.db_engine || 'DB OK';
+          document.getElementById('ops-health-dot').className = 'w-1.5 h-1.5 rounded-full bg-[#34D399]';
+        } else {
+          document.getElementById('ops-db-engine').textContent = 'DB Offline';
+          document.getElementById('ops-health-dot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        }
+        lastData = data;
+        renderTelemetry(data);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return t('neverLogged');
+      try {
+        const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
+        return new Date(normalized).toLocaleString(lang === 'he' ? 'he-IL' : lang === 'ru' ? 'ru-RU' : 'en-GB', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+        });
+      } catch (_) { return iso; }
+    }
+
+    function renderTelemetry(d) {
+      document.getElementById('env-badge').textContent = `OPS • ${d.app_env.toUpperCase()}`;
+
+      document.getElementById('kpi-grid').innerHTML = [
+        { label: t('kpiTotalUsers'), val: d.total_users, sub: t('kpiEnabledSub', d.enabled_users, d.disabled_users), icon: 'fa-users', color: 'text-[#007EA7] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
+        { label: t('kpiActive24h'), val: d.active_users_24h, sub: t('kpiActive7_30', d.active_users_7d, d.active_users_30d), icon: 'fa-signal', color: 'text-[#2F855A] dark:text-[#34D399] bg-[#EAF6EF] dark:bg-[#34D399]/15' },
+        { label: t('kpiTrips'), val: d.total_trips, sub: t('kpiTripsSub', d.completed_trips, d.active_trips), icon: 'fa-plane-departure', color: 'text-[#003459] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
+        { label: t('kpiMasters'), val: d.total_master_lists, sub: t('kpiMastersSub'), icon: 'fa-folder-open', color: 'text-[#007EA7] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
+        { label: t('kpiItems'), val: d.total_checklist_items, sub: t('kpiItemsSub', d.packed_items, d.skipped_items), icon: 'fa-list-check', color: 'text-[#2F855A] dark:text-[#34D399] bg-[#EAF6EF] dark:bg-[#34D399]/15' },
+        { label: t('kpiActions'), val: d.total_packing_actions, sub: t('kpiActionsSub', d.packing_actions_24h, d.packing_actions_7d), icon: 'fa-bolt', color: 'text-[#003459] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' }
+      ].map(k => `
+        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+          <div class="w-8 h-8 rounded-xl ${k.color} flex items-center justify-center mb-2"><i class="fa-solid ${k.icon} text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${k.val}</div>
+          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(k.label)}</div>
+          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(k.sub)}</div>
+        </div>
+      `).join('');
+
+      // 14-day chart with Y-axis scale, dashed gridlines, and explicit numeric bar labels
+      document.getElementById('actions-7d-badge').textContent = t('actionsLast7d', d.packing_actions_7d);
+      const rawMax = Math.max(0, ...d.daily_activity_14d.map(p => p.actions));
+      const yMax = Math.max(2, Math.ceil(rawMax / 2) * 2);
+      const yMid = Math.round(yMax / 2);
+      document.getElementById('activity-chart').innerHTML = `
+        <div class="h-full flex gap-2">
+          <div class="w-7 flex flex-col justify-between pb-5 pt-3 text-[10px] font-semibold text-[#526373] dark:text-[#8FA3BC] text-right tabular-nums select-none">
+            <span>${yMax}</span>
+            <span>${yMid}</span>
+            <span>0</span>
+          </div>
+          <div class="flex-1 relative flex flex-col">
+            <div class="flex-1 relative flex items-end justify-between gap-1.5 pt-4 border-b border-[#CBD5E1] dark:border-[#415A77]">
+              <div class="pointer-events-none absolute inset-x-0 top-4 border-t border-dashed border-[#CBD5E1]/70 dark:border-[#415A77]/60"></div>
+              <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1]/70 dark:border-[#415A77]/60"></div>
+              ${d.daily_activity_14d.map(p => {
+                const h = p.actions > 0 ? Math.max(8, Math.round((p.actions / yMax) * 100)) : 3;
+                return `
+                  <div class="flex-1 h-full flex flex-col items-center justify-end gap-0.5 z-10 group" title="${p.day}: ${p.actions}">
+                    <span class="text-[10px] font-bold tabular-nums ${p.actions > 0 ? 'text-[#003459] dark:text-[#00A8E8]' : 'text-transparent group-hover:text-[#526373] dark:group-hover:text-[#8FA3BC]'}">${p.actions}</span>
+                    <div class="w-full max-w-[26px] rounded-t-md ${p.actions > 0 ? 'bg-[#007EA7] dark:bg-[#00A8E8]' : 'bg-[#CBD5E1]/50 dark:bg-[#415A77]/40'} transition-all" style="height:${h}%"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="h-5 flex items-center justify-between gap-1.5 pt-1">
+              ${d.daily_activity_14d.map((p, idx) => `
+                <span class="flex-1 text-center text-[9px] font-medium text-[#526373] dark:text-[#8FA3BC] tabular-nums ${idx % 2 === 1 ? 'hidden sm:block' : ''}">${p.day.slice(5)}</span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Template popularity (human-formatted localized labels instead of raw DB slugs)
+      const maxTpl = Math.max(1, ...d.template_popularity.map(x => x.count));
+      document.getElementById('template-pop-list').innerHTML = d.template_popularity.length
+        ? d.template_popularity.map(x => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="font-semibold">${esc(formatTagLabel(x.tag))}</span><span class="font-bold tabular-nums">${x.count}</span></div>
+              <div class="h-2 rounded-full bg-[#EDF2F4] dark:bg-[#22304A] overflow-hidden"><div class="h-full bg-[#2F855A] dark:bg-[#34D399] rounded-full" style="width:${Math.round((x.count/maxTpl)*100)}%"></div></div>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-[#526373]">—</p>';
+
+      // Languages (crisp inline SVG flags instead of Windows GB/IL/RU fallback emojis) & dark mode
+      const langNames = { he: 'עברית', ru: 'Русский', en: 'English' };
+      document.getElementById('lang-breakdown').innerHTML = Object.entries(d.language_breakdown).map(([code, cnt]) => {
+        const pct = d.total_users ? Math.round((cnt / d.total_users) * 100) : 0;
+        const flag = FLAG_SVG[code] || `<span class="text-[10px] font-bold uppercase px-1 rounded bg-[#CBD5E1]/50">${esc(code)}</span>`;
+        return `
+          <div class="flex items-center justify-between text-xs bg-[#F4F7F9] dark:bg-[#22304A] px-3 py-2 rounded-xl">
+            <span class="font-semibold flex items-center gap-2">${flag}<span>${esc(langNames[code] || code)}</span></span>
+            <span class="font-bold tabular-nums">${cnt} (${pct}%)</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('theme-breakdown').textContent = t('darkAdoption', d.dark_mode_users, d.total_users);
+
+      // Users table
+      const enabledAdminCount = d.users.filter(x => x.role === 'admin' && x.is_active).length;
+      document.getElementById('users-count-pill').textContent = `${d.total_users}`;
+      document.getElementById('users-tbody').innerHTML = d.users.map(u => {
+        const isLastEnabledAdmin = u.role === 'admin' && u.is_active && enabledAdminCount <= 1;
+        const isSelf = currentAdminId && u.id === currentAdminId;
+        const canToggle = !isSelf && !isLastEnabledAdmin;
+        return `
+        <tr class="hover:bg-[#F4F7F9]/70 dark:hover:bg-[#22304A]/50 transition-colors">
+          <td class="px-4 py-3">
+            <div class="font-bold text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-1.5">
+              <span dir="auto">${esc(u.display_name)}</span>
+              ${u.role === 'admin' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#003459] dark:bg-[#00A8E8]/20 text-white dark:text-[#00A8E8] border border-transparent dark:border-[#00A8E8]/35">ADMIN</span>' : ''}
+            </div>
+            <div class="text-[11px] font-mono text-[#526373] dark:text-[#8FA3BC]" dir="ltr">${esc(u.email)}</div>
+          </td>
+          <td class="px-3 py-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.is_active ? 'bg-[#EAF6EF] text-[#1E5A3C] dark:bg-[#34D399]/15 dark:text-[#6EE7B7]' : 'bg-[#EDF2F4] text-[#475569] dark:bg-[#415A77]/40 dark:text-[#B0C0D4]'}">
+              ${esc(u.is_active ? t('activeLabel') : t('disabledLabel'))}
+            </span>
+          </td>
+          <td class="px-3 py-3 text-center uppercase font-semibold text-xs">${esc(u.language)}</td>
+          <td class="px-3 py-3 text-center font-bold tabular-nums">${u.master_lists_count}</td>
+          <td class="px-3 py-3 text-center font-bold tabular-nums">${u.trips_count}</td>
+          <td class="px-3 py-3 text-center tabular-nums">${u.items_count}</td>
+          <td class="px-3 py-3 text-center font-bold tabular-nums text-[#007EA7] dark:text-[#00A8E8]">${u.packing_actions_count}</td>
+          <td class="px-3 py-3 text-xs text-[#526373] dark:text-[#8FA3BC] whitespace-nowrap">${esc(formatDate(u.last_login_at))}</td>
+          <td class="px-4 py-3 text-end whitespace-nowrap">
+            <button onclick='openResetPwdModal(${JSON.stringify(u.id)}, ${JSON.stringify(u.email)})' class="px-2.5 py-1 rounded-lg bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8] text-[11px] font-semibold me-1">${esc(t('resetPwdBtn'))}</button>
+            ${canToggle
+              ? `<button onclick="toggleUser('${u.id}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold">${esc(u.is_active ? t('disableBtn') : t('enableBtn'))}</button>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-[#526373] dark:text-[#8FA3BC] bg-[#F4F7F9] dark:bg-[#22304A]/60" title="${esc(t('lastAdminGuard'))}"><i class="fa-solid fa-shield-halved text-[10px]"></i></span>`
+            }
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    async function handleCreateUser(e) {
+      e.preventDefault();
+      try {
+        await api(`${API_BASE}/users`, {
+          method: 'POST',
+          body: {
+            display_name: document.getElementById('new-name').value.trim(),
+            email: document.getElementById('new-email').value.trim(),
+            password: document.getElementById('new-password').value,
+            role: document.getElementById('new-role').value
+          }
+        });
+        document.getElementById('new-name').value = '';
+        document.getElementById('new-email').value = '';
+        document.getElementById('new-password').value = '';
+        await loadTelemetry();
+        showToast(t('toastCreated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function toggleUser(id, isActive) {
+      try {
+        await api(`${API_BASE}/users/${id}`, { method: 'PATCH', body: { is_active: isActive } });
+        await loadTelemetry();
+        showToast(t('toastUpdated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openResetPwdModal(id, email) {
+      document.getElementById('reset-pwd-user-id').value = id;
+      document.getElementById('reset-pwd-email').textContent = email;
+      document.getElementById('reset-pwd-input').value = '';
+      const m = document.getElementById('reset-pwd-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetPwdModal() {
+      const m = document.getElementById('reset-pwd-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function submitResetPwd(e) {
+      e.preventDefault();
+      const id = document.getElementById('reset-pwd-user-id').value;
+      try {
+        await api(`${API_BASE}/users/${id}`, { method: 'PATCH', body: { new_password: document.getElementById('reset-pwd-input').value } });
+        closeResetPwdModal();
+        showToast(t('toastUpdated'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3'); el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('opacity-100', 'translate-y-0'); el.classList.add('opacity-0', 'translate-y-3'); }, 2800);
+    }
+
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetPwdModal(); });
+    window.onload = () => {
+      applyLang();
+      loadTelemetry();
+      // Defeat Chromium aggressive autofill on Provision New User form
+      setTimeout(() => {
+        const f = document.getElementById('provision-user-form');
+        if (f) f.reset();
+      }, 150);
+    };
+  </script>
+</body>
+</html>

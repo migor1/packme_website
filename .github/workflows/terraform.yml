@@ -10,7 +10,7 @@ on:
       - ".github/workflows/terraform.yml"
   push:
     branches:
-      - dev
+#      - dev
       - prod
     paths:
       - "infra/**"

@@ -6,6 +6,10 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 ItemStatus = Literal["pending", "packed", "skipped"]
 ItemCategory = Literal["clothing", "electronics", "toiletries", "flight"]
+ErrandTag = Literal["to_buy", "laundry"]
+LaundrySourceType = Literal["hotel", "external"]
+LaundryPaymentStatus = Literal["paid", "room_folio", "pay_on_pickup"]
+LaundryBatchStatus = Literal["out", "returned", "verified_packed", "archived"]
 TripStatus = Literal["active", "archived"]
 UserRole = Literal["admin", "user"]
 LanguageCode = Literal["he", "ru", "en"]
@@ -19,6 +23,7 @@ AgeGroupId = Literal["adult", "young", "senior"]
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=256)
+    remember_me: bool = True
 
 
 class RegisterRequest(BaseModel):
@@ -70,6 +75,7 @@ class AuthStatusResponse(BaseModel):
     authenticated: bool
     allow_public_signup: bool
     user: UserResponse | None = None
+    admin_portal_path: str | None = None
 
 
 # --- Composable Pre-Defined Presets Schemas ---
@@ -81,12 +87,14 @@ class PresetComposeRequest(BaseModel):
     with_kids: bool = False
     include_core: bool | None = None
     lang: LanguageCode = "he"
+    excluded_keys: list[str] = Field(default_factory=list)
 
 
 class PresetPreviewItem(BaseModel):
     preset_key: str
     original_order: int | None = None
     category: str
+    layer: str = "core"
     text: str
     note: str = ""
 
@@ -142,6 +150,10 @@ class MasterListFromPresetsRequest(PresetComposeRequest):
     trip_end_date: date | None = None
 
 
+class MasterListReorderRequest(BaseModel):
+    item_ids: list[uuid.UUID] = Field(min_length=1)
+
+
 class MasterListUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=500)
@@ -177,6 +189,7 @@ class ChecklistItemCreate(BaseModel):
     text: str = Field(min_length=1, max_length=300)
     category: ItemCategory = "flight"
     note: str = Field(default="", max_length=500)
+    errand_tag: ErrandTag | None = None
     sync_to_master: bool = False
 
 
@@ -184,6 +197,7 @@ class ChecklistItemUpdate(BaseModel):
     text: str | None = Field(default=None, min_length=1, max_length=300)
     category: ItemCategory | None = None
     status: ItemStatus | None = None
+    errand_tag: ErrandTag | None = None
     note: str | None = Field(default=None, max_length=500)
 
 
@@ -197,6 +211,7 @@ class ChecklistItemResponse(BaseModel):
     text: str
     category: str
     status: str
+    errand_tag: str | None = None
     note: str
     updated_at: datetime
 
@@ -249,8 +264,74 @@ class TripSummaryResponse(BaseModel):
     progress: TripProgressSummary
 
 
+class LaundryBatchItemInput(BaseModel):
+    item_id: uuid.UUID
+    qty_sent: int = Field(default=1, ge=1, le=99)
+
+
+class LaundryBatchItemResponse(BaseModel):
+    item_id: uuid.UUID
+    item_text: str
+    preset_key: str | None = None
+    qty_sent: int
+
+
+class LaundryBatchCreate(BaseModel):
+    hotel_label: str = Field(default="", max_length=120)
+    source_type: LaundrySourceType = "hotel"
+    vendor_name: str = Field(default="", max_length=160)
+    ticket_number: str = Field(default="", max_length=60)
+    expected_at: datetime | None = None
+    expected_timezone: str = Field(default="", max_length=64)
+    expected_count: int = Field(default=1, ge=1, le=200)
+    payment_status: LaundryPaymentStatus = "pay_on_pickup"
+    notes: str = Field(default="", max_length=500)
+    linked_items: list[LaundryBatchItemInput] = Field(default_factory=list)
+
+
+class LaundryBatchUpdate(BaseModel):
+    hotel_label: str | None = Field(default=None, max_length=120)
+    source_type: LaundrySourceType | None = None
+    vendor_name: str | None = Field(default=None, max_length=160)
+    ticket_number: str | None = Field(default=None, max_length=60)
+    expected_at: datetime | None = None
+    expected_timezone: str | None = Field(default=None, max_length=64)
+    expected_count: int | None = Field(default=None, ge=1, le=200)
+    returned_count: int | None = Field(default=None, ge=0, le=200)
+    payment_status: LaundryPaymentStatus | None = None
+    status: LaundryBatchStatus | None = None
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class LaundryBatchResponse(BaseModel):
+    id: uuid.UUID
+    trip_id: uuid.UUID
+    hotel_label: str
+    source_type: str
+    vendor_name: str
+    ticket_number: str
+    expected_at: datetime | None = None
+    expected_timezone: str = ""
+    expected_count: int
+    returned_count: int | None = None
+    is_short_count: bool = False
+    payment_status: str
+    status: str
+    notes: str
+    created_at: datetime
+    updated_at: datetime
+    linked_items: list[LaundryBatchItemResponse] = Field(default_factory=list)
+
+
+class LaundryNextHotelResponse(BaseModel):
+    archived_count: int
+    carried_over_count: int
+    batches: list[LaundryBatchResponse]
+
+
 class TripDetailResponse(TripSummaryResponse):
     items: list[ChecklistItemResponse]
+    laundry_batches: list[LaundryBatchResponse] = Field(default_factory=list)
 
 
 # --- Stats & Behavioral Pruning Analytics Schemas ---
@@ -297,3 +378,58 @@ class UserStatsResponse(BaseModel):
     top_skipped_items: list[SkippedItemStat]
     pruning_suggestions: list[PruningSuggestion]
     category_breakdown: list[CategoryStat]
+
+
+# --- Private Owner Operations & Site-Wide Telemetry Schemas ---
+
+class DailyActivityPoint(BaseModel):
+    day: str  # YYYY-MM-DD
+    actions: int
+
+
+class ActivityTagStat(BaseModel):
+    tag: str
+    count: int
+
+
+class UserUsageRow(BaseModel):
+    id: uuid.UUID
+    email: EmailStr
+    display_name: str
+    role: UserRole
+    is_active: bool
+    language: str
+    dark_mode: bool
+    master_lists_count: int
+    trips_count: int
+    items_count: int
+    packing_actions_count: int
+    created_at: datetime
+    last_login_at: datetime | None = None
+
+
+class SiteTelemetryResponse(BaseModel):
+    app_env: str
+    total_users: int
+    enabled_users: int
+    disabled_users: int
+    active_users_24h: int
+    active_users_7d: int
+    active_users_30d: int
+    total_master_lists: int
+    total_trips: int
+    active_trips: int
+    archived_trips: int
+    completed_trips: int
+    total_checklist_items: int
+    packed_items: int
+    pending_items: int
+    skipped_items: int
+    total_packing_actions: int
+    packing_actions_24h: int
+    packing_actions_7d: int
+    language_breakdown: dict[str, int]
+    dark_mode_users: int
+    template_popularity: list[ActivityTagStat]
+    daily_activity_14d: list[DailyActivityPoint]
+    users: list[UserUsageRow]

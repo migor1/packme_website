@@ -366,38 +366,41 @@ def compose_preset_items(
     with_kids: bool = False,
     include_core: bool | None = None,
     lang: LanguageCode = "he",
+    excluded_keys: list[str] | None = None,
 ) -> list[dict]:
     """Merge Core + Activity + Demographic modules and deduplicate by preset_key."""
     act_mod = ACTIVITY_MODULES.get(activity) or ACTIVITY_MODULES["general_vacation"]
     use_core = act_mod["include_core_by_default"] if include_core is None else include_core
+    excluded = set(excluded_keys or [])
 
     merged: list[dict] = []
     seen_keys: set[str] = set()
 
-    def _append_unique(source: list[dict]) -> None:
+    def _append_unique(source: list[dict], layer: str) -> None:
         for entry in source:
             k = entry["preset_key"]
-            if k in seen_keys:
+            if k in seen_keys or k in excluded:
                 continue
             seen_keys.add(k)
             merged.append({
                 "preset_key": k,
                 "original_order": entry.get("original_order"),
                 "category": entry["category"],
+                "layer": layer,
                 "text": entry["text"].get(lang, entry["text"]["he"]),
                 "note": entry["note"].get(lang, entry["note"]["he"]),
             })
 
     if use_core:
-        _append_unique(CORE_BASE_ITEMS)
-    _append_unique(act_mod["items"])
+        _append_unique(CORE_BASE_ITEMS, "core")
+    _append_unique(act_mod["items"], act_mod["id"])
 
     if gender in ("male", "female"):
-        _append_unique(DEMOGRAPHIC_MODULES[f"gender:{gender}"])
+        _append_unique(DEMOGRAPHIC_MODULES[f"gender:{gender}"], gender)
     if age_group in ("young", "senior"):
-        _append_unique(DEMOGRAPHIC_MODULES[f"age:{age_group}"])
+        _append_unique(DEMOGRAPHIC_MODULES[f"age:{age_group}"], age_group)
     if with_kids:
-        _append_unique(DEMOGRAPHIC_MODULES["kids:true"])
+        _append_unique(DEMOGRAPHIC_MODULES["kids:true"], "kids")
 
     for idx, item in enumerate(merged, start=1):
         item["original_order"] = idx

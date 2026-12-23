@@ -1,5 +1,7 @@
 from collections import Counter
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+import hmac
 from pathlib import Path
 import uuid
 
@@ -20,8 +22,18 @@ from app.auth import (
     verify_password,
 )
 from app.config import get_settings
-from app.database import SessionLocal, get_db
-from app.models import ChecklistItem, MasterList, MasterListItem, PackingEvent, Trip, User, utcnow
+from app.database import Base, SessionLocal, engine, get_db
+from app.models import (
+    ChecklistItem,
+    LaundryBatch,
+    LaundryBatchItem,
+    MasterList,
+    MasterListItem,
+    PackingEvent,
+    Trip,
+    User,
+    utcnow,
+)
 from app.presets import (
     ALL_PRESET_ITEMS_BY_KEY,
     LanguageCode,
@@ -29,6 +41,7 @@ from app.presets import (
     list_preset_catalog,
 )
 from app.schemas import (
+    ActivityTagStat,
     AdminCreateUserRequest,
     AdminUpdateUserRequest,
     AuthStatusResponse,
@@ -38,6 +51,12 @@ from app.schemas import (
     ChecklistItemResponse,
     ChecklistItemUpdate,
     CreateTripFromMasterRequest,
+    DailyActivityPoint,
+    LaundryBatchCreate,
+    LaundryBatchItemResponse,
+    LaundryBatchResponse,
+    LaundryBatchUpdate,
+    LaundryNextHotelResponse,
     LoginRequest,
     MasterListCreate,
     MasterListDetailResponse,
@@ -45,6 +64,7 @@ from app.schemas import (
     MasterListItemCreate,
     MasterListItemResponse,
     MasterListItemUpdate,
+    MasterListReorderRequest,
     MasterListSummaryResponse,
     MasterListUpdate,
     PresetComposeRequest,
@@ -53,6 +73,7 @@ from app.schemas import (
     PruneFromMasterRequest,
     PruningSuggestion,
     RegisterRequest,
+    SiteTelemetryResponse,
     SkippedItemStat,
     TripCreate,
     TripDetailResponse,
@@ -63,6 +84,7 @@ from app.schemas import (
     UserPreferencesUpdate,
     UserResponse,
     UserStatsResponse,
+    UserUsageRow,
 )
 from app.seed import (
     bootstrap_admin_user,
@@ -76,6 +98,18 @@ CATEGORY_ORDER = ["clothing", "electronics", "toiletries", "flight"]
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    if get_settings().database_url.startswith("sqlite"):
+        Base.metadata.create_all(bind=engine)
+        # Ensure local preview SQLite tables pick up lightweight additive columns seamlessly
+        with engine.begin() as conn:
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(checklist_items)")).fetchall()}
+            if "errand_tag" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN errand_tag VARCHAR(20)"))
+            lb_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(laundry_batches)")).fetchall()}
+            if lb_cols and "expected_timezone" not in lb_cols:
+                conn.execute(
+                    text("ALTER TABLE laundry_batches ADD COLUMN expected_timezone VARCHAR(64) NOT NULL DEFAULT ''")
+                )
     db = SessionLocal()
     try:
         bootstrap_admin_user(db)
@@ -84,7 +118,36 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="PackMe Packing Checklist API", version="2.0.0", lifespan=lifespan)
+_initial_settings = get_settings()
+_is_prod = _initial_settings.app_env == "prod"
+app = FastAPI(
+    title="packMe Packing Checklist API",
+    version="2.2.0",
+    lifespan=lifespan,
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
+)
+
+
+def _as_utc(dt: datetime | None) -> datetime | None:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _verify_portal_slug_and_admin(portal_slug: str, user: User | None) -> User:
+    """Defense-in-depth gate: requires BOTH constant-time secret slug match AND verified Admin JWT.
+    Returns generic 404 Not Found on any failure so scanners get zero signal."""
+    expected = get_settings().admin_portal_slug.strip().strip("/")
+    provided = portal_slug.strip().strip("/")
+    if not expected or not hmac.compare_digest(provided, expected):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    if not user or not user.is_active or user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    return user
 
 
 # ==============================================================================
@@ -140,11 +203,54 @@ def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
     )
 
 
+def serialize_laundry_batch(batch: LaundryBatch) -> LaundryBatchResponse:
+    is_short = (
+        batch.returned_count is not None
+        and batch.returned_count < batch.expected_count
+    )
+    linked = []
+    for li in batch.linked_items:
+        if li.item is not None:
+            linked.append(
+                LaundryBatchItemResponse(
+                    item_id=li.item_id,
+                    item_text=li.item.text,
+                    preset_key=li.item.preset_key,
+                    qty_sent=li.qty_sent,
+                )
+            )
+    return LaundryBatchResponse(
+        id=batch.id,
+        trip_id=batch.trip_id,
+        hotel_label=batch.hotel_label,
+        source_type=batch.source_type,
+        vendor_name=batch.vendor_name,
+        ticket_number=batch.ticket_number,
+        expected_at=_as_utc(batch.expected_at),
+        expected_timezone=batch.expected_timezone or "",
+        expected_count=batch.expected_count,
+        returned_count=batch.returned_count,
+        is_short_count=is_short,
+        payment_status=batch.payment_status,
+        status=batch.status,
+        notes=batch.notes,
+        created_at=_as_utc(batch.created_at) or utcnow(),
+        updated_at=_as_utc(batch.updated_at) or utcnow(),
+        linked_items=linked,
+    )
+
+
 def serialize_trip_detail(trip: Trip) -> TripDetailResponse:
     summary = serialize_trip_summary(trip)
+    active_batches = [
+        serialize_laundry_batch(b)
+        for b in (trip.laundry_batches or [])
+        if b.status != "archived"
+    ]
     return TripDetailResponse(
         **summary.model_dump(),
         items=[ChecklistItemResponse.model_validate(i) for i in trip.items],
+        laundry_batches=active_batches,
     )
 
 
@@ -172,13 +278,31 @@ def serialize_master_detail(ml: MasterList) -> MasterListDetailResponse:
 def get_owned_trip_or_404(db: Session, trip_id: uuid.UUID, user: User) -> Trip:
     stmt = (
         select(Trip)
-        .options(selectinload(Trip.items), selectinload(Trip.source_master_list))
+        .options(
+            selectinload(Trip.items),
+            selectinload(Trip.source_master_list),
+            selectinload(Trip.laundry_batches)
+            .selectinload(LaundryBatch.linked_items)
+            .selectinload(LaundryBatchItem.item),
+        )
         .where(Trip.id == trip_id, Trip.user_id == user.id)
     )
     trip = db.scalar(stmt)
     if not trip:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
     return trip
+
+
+def get_owned_laundry_batch_or_404(db: Session, batch_id: uuid.UUID, user: User) -> LaundryBatch:
+    stmt = (
+        select(LaundryBatch)
+        .options(selectinload(LaundryBatch.linked_items).selectinload(LaundryBatchItem.item))
+        .where(LaundryBatch.id == batch_id, LaundryBatch.user_id == user.id)
+    )
+    batch = db.scalar(stmt)
+    if not batch:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Laundry batch not found")
+    return batch
 
 
 def get_owned_master_or_404(db: Session, master_id: uuid.UUID, user: User) -> MasterList:
@@ -200,7 +324,21 @@ def get_owned_master_or_404(db: Session, master_id: uuid.UUID, user: User) -> Ma
 @app.get("/api/health")
 def health_check(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "service": "packme-api"}
+    settings = get_settings()
+    dialect = engine.dialect.name.lower()
+    if "postgres" in dialect:
+        db_engine = "PostgreSQL"
+    elif "sqlite" in dialect:
+        db_engine = "SQLite (Local)"
+    else:
+        db_engine = dialect.upper()
+    return {
+        "status": "ok",
+        "service": "packme-api",
+        "db_connected": True,
+        "db_engine": db_engine,
+        "app_env": settings.app_env,
+    }
 
 
 # ==============================================================================
@@ -210,10 +348,16 @@ def health_check(db: Session = Depends(get_db)):
 @app.get("/api/auth/me", response_model=AuthStatusResponse)
 def auth_me(user: User | None = Depends(get_optional_user)):
     settings = get_settings()
+    portal_path = (
+        f"/{settings.admin_portal_slug.strip().strip('/')}"
+        if (user is not None and user.role == "admin")
+        else None
+    )
     return AuthStatusResponse(
         authenticated=user is not None,
         allow_public_signup=settings.allow_public_signup,
         user=UserResponse.model_validate(user) if user else None,
+        admin_portal_path=portal_path,
     )
 
 
@@ -237,7 +381,7 @@ def auth_login(payload: LoginRequest, response: Response, db: Session = Depends(
     db.refresh(user)
 
     token = create_access_token(user)
-    set_session_cookie(response, token)
+    set_session_cookie(response, token, persistent=payload.remember_me)
     return UserResponse.model_validate(user)
 
 
@@ -270,7 +414,7 @@ def auth_register(payload: RegisterRequest, response: Response, db: Session = De
     db.refresh(user)
 
     token = create_access_token(user)
-    set_session_cookie(response, token)
+    set_session_cookie(response, token, persistent=True)
     return UserResponse.model_validate(user)
 
 
@@ -308,26 +452,186 @@ def update_preferences(
 
 
 # ==============================================================================
-# Admin User Management Routes
+# Private Owner Operations & Telemetry Routes (404-Cloaked by Secret Slug + Admin JWT)
 # ==============================================================================
 
-@app.get("/api/admin/users", response_model=list[UserResponse])
-def admin_list_users(_admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+@app.get(
+    "/api/internal/{portal_slug}/telemetry",
+    response_model=SiteTelemetryResponse,
+    include_in_schema=False,
+)
+def ops_site_telemetry(
+    portal_slug: str,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    _verify_portal_slug_and_admin(portal_slug, user)
+    settings = get_settings()
+    now = utcnow()
+    cut_24h = now - timedelta(hours=24)
+    cut_7d = now - timedelta(days=7)
+    cut_30d = now - timedelta(days=30)
+    cut_14d = (now - timedelta(days=13)).date()
+
+    users = db.scalars(select(User).order_by(User.created_at.asc())).all()
+    master_lists = db.scalars(select(MasterList)).all()
+    trips = db.scalars(select(Trip).options(selectinload(Trip.items))).all()
+    events = db.scalars(select(PackingEvent)).all()
+
+    masters_per_user: Counter[uuid.UUID] = Counter(ml.user_id for ml in master_lists)
+    trips_per_user: Counter[uuid.UUID] = Counter(t.user_id for t in trips)
+    items_per_user: Counter[uuid.UUID] = Counter()
+    actions_per_user: Counter[uuid.UUID] = Counter(e.user_id for e in events)
+    latest_event_per_user: dict[uuid.UUID, datetime] = {}
+
+    actions_24h = 0
+    actions_7d = 0
+    daily_buckets: dict[str, int] = {
+        (cut_14d + timedelta(days=offset)).isoformat(): 0 for offset in range(14)
+    }
+
+    for ev in events:
+        ev_ts = _as_utc(ev.created_at)
+        if ev_ts:
+            prev = latest_event_per_user.get(ev.user_id)
+            if prev is None or ev_ts > prev:
+                latest_event_per_user[ev.user_id] = ev_ts
+            if ev_ts >= cut_24h:
+                actions_24h += 1
+            if ev_ts >= cut_7d:
+                actions_7d += 1
+            day_key = ev_ts.date().isoformat()
+            if day_key in daily_buckets:
+                daily_buckets[day_key] += 1
+
+    total_items = 0
+    packed_items = 0
+    pending_items = 0
+    skipped_items = 0
+    completed_trips = 0
+
+    for t in trips:
+        prog = compute_trip_progress(t.items)
+        total_items += prog.total
+        packed_items += prog.packed
+        pending_items += prog.pending
+        skipped_items += prog.skipped
+        items_per_user[t.user_id] += prog.total
+        if prog.active_required > 0 and prog.packed == prog.active_required:
+            completed_trips += 1
+
+    lang_counts: Counter[str] = Counter()
+    dark_mode_users = 0
+    active_24h = 0
+    active_7d = 0
+    active_30d = 0
+    user_rows: list[UserUsageRow] = []
+
+    for u in users:
+        prefs = u.preferences or {}
+        lang = str(prefs.get("language") or "he")
+        dark = bool(prefs.get("dark_mode", False))
+        lang_counts[lang] += 1
+        if dark:
+            dark_mode_users += 1
+
+        last_login = _as_utc(u.last_login_at)
+        last_ev = latest_event_per_user.get(u.id)
+        last_seen = max([d for d in (last_login, last_ev) if d is not None], default=None)
+        if last_seen:
+            if last_seen >= cut_24h:
+                active_24h += 1
+            if last_seen >= cut_7d:
+                active_7d += 1
+            if last_seen >= cut_30d:
+                active_30d += 1
+
+        user_rows.append(
+            UserUsageRow(
+                id=u.id,
+                email=u.email,
+                display_name=u.display_name,
+                role=u.role,
+                is_active=u.is_active,
+                language=lang,
+                dark_mode=dark,
+                master_lists_count=masters_per_user[u.id],
+                trips_count=trips_per_user[u.id],
+                items_count=items_per_user[u.id],
+                packing_actions_count=actions_per_user[u.id],
+                created_at=_as_utc(u.created_at) or utcnow(),
+                last_login_at=_as_utc(u.last_login_at),
+            )
+        )
+
+    tag_counts = Counter(ml.activity_tag or "custom" for ml in master_lists)
+    template_popularity = [
+        ActivityTagStat(tag=tag, count=cnt) for tag, cnt in tag_counts.most_common()
+    ]
+
+    return SiteTelemetryResponse(
+        app_env=settings.app_env,
+        total_users=len(users),
+        enabled_users=sum(1 for u in users if u.is_active),
+        disabled_users=sum(1 for u in users if not u.is_active),
+        active_users_24h=active_24h,
+        active_users_7d=active_7d,
+        active_users_30d=active_30d,
+        total_master_lists=len(master_lists),
+        total_trips=len(trips),
+        active_trips=sum(1 for t in trips if t.status == "active"),
+        archived_trips=sum(1 for t in trips if t.status == "archived"),
+        completed_trips=completed_trips,
+        total_checklist_items=total_items,
+        packed_items=packed_items,
+        pending_items=pending_items,
+        skipped_items=skipped_items,
+        total_packing_actions=len(events),
+        packing_actions_24h=actions_24h,
+        packing_actions_7d=actions_7d,
+        language_breakdown=dict(lang_counts),
+        dark_mode_users=dark_mode_users,
+        template_popularity=template_popularity,
+        daily_activity_14d=[
+            DailyActivityPoint(day=d, actions=c) for d, c in daily_buckets.items()
+        ],
+        users=user_rows,
+    )
+
+
+@app.get(
+    "/api/internal/{portal_slug}/users",
+    response_model=list[UserResponse],
+    include_in_schema=False,
+)
+def ops_list_users(
+    portal_slug: str,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    _verify_portal_slug_and_admin(portal_slug, user)
     users = db.scalars(select(User).order_by(User.created_at.asc())).all()
     return [UserResponse.model_validate(u) for u in users]
 
 
-@app.post("/api/admin/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def admin_create_user(
+@app.post(
+    "/api/internal/{portal_slug}/users",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+def ops_create_user(
+    portal_slug: str,
     payload: AdminCreateUserRequest,
-    _admin: User = Depends(require_admin),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
+    _verify_portal_slug_and_admin(portal_slug, user)
     email = payload.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
 
-    user = User(
+    new_user = User(
         email=email,
         password_hash=hash_password(payload.password),
         display_name=payload.display_name.strip(),
@@ -335,26 +639,51 @@ def admin_create_user(
         is_active=True,
         preferences={"dark_mode": False, "sound_enabled": True, "current_view": "categorized", "language": "he"},
     )
-    db.add(user)
+    db.add(new_user)
     db.flush()
-    create_starter_workspace_for_user(db, user)
+    create_starter_workspace_for_user(db, new_user)
     db.commit()
-    db.refresh(user)
-    return UserResponse.model_validate(user)
+    db.refresh(new_user)
+    return UserResponse.model_validate(new_user)
 
 
-@app.patch("/api/admin/users/{user_id}", response_model=UserResponse)
-def admin_update_user(
+@app.patch(
+    "/api/internal/{portal_slug}/users/{user_id}",
+    response_model=UserResponse,
+    include_in_schema=False,
+)
+def ops_update_user(
+    portal_slug: str,
     user_id: uuid.UUID,
     payload: AdminUpdateUserRequest,
-    admin: User = Depends(require_admin),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
+    admin = _verify_portal_slug_and_admin(portal_slug, user)
     target = db.get(User, user_id)
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     if target.id == admin.id and payload.is_active is False:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot disable current admin")
+
+    # Guardrail: never allow disabling or demoting the last enabled admin account
+    will_lose_admin = target.role == "admin" and target.is_active and (
+        payload.is_active is False or (payload.role is not None and payload.role != "admin")
+    )
+    if will_lose_admin:
+        active_admins = (
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.role == "admin", User.is_active.is_(True))
+            )
+            or 0
+        )
+        if active_admins <= 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot disable or demote the last enabled admin account.",
+            )
 
     if payload.display_name is not None:
         target.display_name = payload.display_name.strip()
@@ -405,6 +734,7 @@ def presets_preview(
         with_kids=payload.with_kids,
         include_core=payload.include_core,
         lang=payload.lang,
+        excluded_keys=payload.excluded_keys,
     )
     return PresetPreviewResponse(
         activity=payload.activity,
@@ -471,6 +801,7 @@ def create_master_list_from_presets(
         with_kids=payload.with_kids,
         include_core=payload.include_core,
         lang=payload.lang,
+        excluded_keys=payload.excluded_keys,
     )
 
     ml = MasterList(
@@ -645,6 +976,34 @@ def delete_master_list_item(
     db.delete(item)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.put("/api/master-lists/{master_id}/reorder", response_model=MasterListDetailResponse)
+def reorder_master_list_items(
+    master_id: uuid.UUID,
+    payload: MasterListReorderRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ml = get_owned_master_or_404(db, master_id, user)
+    by_id = {item.id: item for item in ml.items}
+    order = 1
+    seen: set[uuid.UUID] = set()
+    for item_id in payload.item_ids:
+        item = by_id.get(item_id)
+        if item and item_id not in seen:
+            item.original_order = order
+            order += 1
+            seen.add(item_id)
+    for item in ml.items:
+        if item.id not in seen:
+            item.original_order = order
+            order += 1
+    ml.updated_at = utcnow()
+    db.commit()
+    db.expire(ml, ["items"])
+    refreshed = get_owned_master_or_404(db, master_id, user)
+    return serialize_master_detail(refreshed)
 
 
 @app.post(
@@ -822,6 +1181,7 @@ def reset_trip(
     if payload.mode == "full":
         for item in trip.items:
             item.status = "pending"
+            item.errand_tag = None
     elif payload.mode == "unpack_only":
         for item in trip.items:
             if item.status == "packed":
@@ -881,6 +1241,7 @@ def create_item(
         text=payload.text.strip(),
         category=payload.category,
         status="pending",
+        errand_tag=payload.errand_tag,
         note=payload.note.strip(),
     )
     db.add(item)
@@ -933,8 +1294,12 @@ def update_item(
         item.category = payload.category
     if payload.note is not None:
         item.note = payload.note.strip()
+    if "errand_tag" in payload.model_fields_set:
+        item.errand_tag = payload.errand_tag
     if payload.status is not None and payload.status != old_status:
         item.status = payload.status
+        if payload.status == "packed":
+            item.errand_tag = None
         db.add(
             PackingEvent(
                 user_id=user.id,
@@ -990,6 +1355,153 @@ def delete_item(
     sync_trip_completion_timestamp(refreshed_trip, refreshed_trip.items)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ==============================================================================
+# Hotel & External Laundry Return Verification Routes
+# ==============================================================================
+
+@app.get("/api/trips/{trip_id}/laundry-batches", response_model=list[LaundryBatchResponse])
+def list_laundry_batches(
+    trip_id: uuid.UUID,
+    include_archived: bool = Query(default=False),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    return [
+        serialize_laundry_batch(b)
+        for b in trip.laundry_batches
+        if include_archived or b.status != "archived"
+    ]
+
+
+@app.post(
+    "/api/trips/{trip_id}/laundry-batches",
+    response_model=LaundryBatchResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_laundry_batch(
+    trip_id: uuid.UUID,
+    payload: LaundryBatchCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    batch = LaundryBatch(
+        trip_id=trip.id,
+        user_id=user.id,
+        hotel_label=payload.hotel_label.strip(),
+        source_type=payload.source_type,
+        vendor_name=payload.vendor_name.strip(),
+        ticket_number=payload.ticket_number.strip(),
+        expected_at=_as_utc(payload.expected_at),
+        expected_timezone=payload.expected_timezone.strip(),
+        expected_count=payload.expected_count,
+        returned_count=None,
+        payment_status=payload.payment_status,
+        status="out",
+        notes=payload.notes.strip(),
+    )
+    db.add(batch)
+    db.flush()
+
+    owned_item_ids = {i.id for i in trip.items}
+    seen_ids: set[uuid.UUID] = set()
+    for li in payload.linked_items:
+        if li.item_id in owned_item_ids and li.item_id not in seen_ids:
+            seen_ids.add(li.item_id)
+            db.add(LaundryBatchItem(batch_id=batch.id, item_id=li.item_id, qty_sent=li.qty_sent))
+
+    db.commit()
+    refreshed = get_owned_laundry_batch_or_404(db, batch.id, user)
+    return serialize_laundry_batch(refreshed)
+
+
+@app.patch("/api/laundry-batches/{batch_id}", response_model=LaundryBatchResponse)
+def update_laundry_batch(
+    batch_id: uuid.UUID,
+    payload: LaundryBatchUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    batch = get_owned_laundry_batch_or_404(db, batch_id, user)
+    fields = payload.model_fields_set
+
+    if payload.hotel_label is not None:
+        batch.hotel_label = payload.hotel_label.strip()
+    if payload.source_type is not None:
+        batch.source_type = payload.source_type
+    if payload.vendor_name is not None:
+        batch.vendor_name = payload.vendor_name.strip()
+    if payload.ticket_number is not None:
+        batch.ticket_number = payload.ticket_number.strip()
+    if "expected_at" in fields:
+        batch.expected_at = _as_utc(payload.expected_at)
+    if payload.expected_timezone is not None:
+        batch.expected_timezone = payload.expected_timezone.strip()
+    if payload.expected_count is not None:
+        batch.expected_count = payload.expected_count
+    if "returned_count" in fields:
+        batch.returned_count = payload.returned_count
+    if payload.payment_status is not None:
+        batch.payment_status = payload.payment_status
+    if payload.notes is not None:
+        batch.notes = payload.notes.strip()
+    if payload.status is not None:
+        batch.status = payload.status
+        if payload.status in ("returned", "verified_packed") and batch.returned_count is None:
+            batch.returned_count = batch.expected_count
+
+    batch.updated_at = utcnow()
+    db.commit()
+    refreshed = get_owned_laundry_batch_or_404(db, batch.id, user)
+    return serialize_laundry_batch(refreshed)
+
+
+@app.delete("/api/laundry-batches/{batch_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_laundry_batch(
+    batch_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    batch = get_owned_laundry_batch_or_404(db, batch_id, user)
+    db.delete(batch)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/api/trips/{trip_id}/laundry-batches/next-hotel", response_model=LaundryNextHotelResponse)
+def advance_laundry_batches_next_hotel(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Archive verified_packed batches from the previous hotel while preserving any unreturned/out batches."""
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    archived_count = 0
+    carried_over_count = 0
+
+    for b in trip.laundry_batches:
+        if b.status == "verified_packed":
+            b.status = "archived"
+            b.updated_at = utcnow()
+            archived_count += 1
+        elif b.status in ("out", "returned"):
+            carried_over_count += 1
+
+    db.commit()
+    refreshed_trip = get_owned_trip_or_404(db, trip_id, user)
+    remaining = [
+        serialize_laundry_batch(b)
+        for b in refreshed_trip.laundry_batches
+        if b.status != "archived"
+    ]
+    return LaundryNextHotelResponse(
+        archived_count=archived_count,
+        carried_over_count=carried_over_count,
+        batches=remaining,
+    )
 
 
 # ==============================================================================
@@ -1156,3 +1668,21 @@ if _frontend_dir.exists():
     @app.get("/index.html", include_in_schema=False)
     def serve_index():
         return FileResponse(_frontend_dir / "index.html")
+
+    @app.get("/{portal_slug}", include_in_schema=False)
+    def serve_ops_console(
+        portal_slug: str,
+        user: User | None = Depends(get_optional_user),
+    ):
+        """Serve the private Operations & Telemetry Console ONLY at the secret slug AND only to Admin.
+        All other paths (including /admin.html, /admin, wrong slugs, or non-admin requests) return 404."""
+        _verify_portal_slug_and_admin(portal_slug, user)
+        return FileResponse(
+            _frontend_dir / "ops_console.html",
+            media_type="text/html",
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, private",
+                "Pragma": "no-cache",
+                "X-Robots-Tag": "noindex, nofollow, noarchive",
+            },
+        )

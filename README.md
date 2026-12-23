@@ -99,7 +99,7 @@ cp .env.example .env
 docker compose -f deploy/docker-compose.local.yml up --build
 ```
 Open **http://localhost:8080** and sign in with the default local admin credentials from `.env.example`:
-- **Email**: `admin@packme.local`
+- **Email**: `admin@packme.dev`
 - **Password**: `ChangeMe123!`
 
 ### Option B: Run Backend Pytest Suite Directly

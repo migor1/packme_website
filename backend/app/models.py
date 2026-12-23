@@ -118,6 +118,12 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="ChecklistItem.original_order.asc().nullslast(), ChecklistItem.created_at.asc()",
     )
+    laundry_batches: Mapped[list["LaundryBatch"]] = relationship(
+        "LaundryBatch",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="LaundryBatch.created_at.desc()",
+    )
 
 
 class ChecklistItem(Base):
@@ -139,6 +145,7 @@ class ChecklistItem(Base):
     text: Mapped[str] = mapped_column(String(300), nullable=False)
     category: Mapped[str] = mapped_column(String(32), nullable=False, default="flight")
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # 'pending' | 'packed' | 'skipped'
+    errand_tag: Mapped[str | None] = mapped_column(String(20), nullable=True, default=None)  # None | 'to_buy' | 'laundry'
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
@@ -165,3 +172,58 @@ class PackingEvent(Base):
     from_status: Mapped[str] = mapped_column(String(16), nullable=False)
     to_status: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class LaundryBatch(Base):
+    """Hotel or external laundry drop-off batch for return verification during Checkout Sweep."""
+
+    __tablename__ = "laundry_batches"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    hotel_label: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    source_type: Mapped[str] = mapped_column(String(20), nullable=False, default="hotel")  # 'hotel' | 'external'
+    vendor_name: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    ticket_number: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    expected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expected_timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    expected_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    returned_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    payment_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="pay_on_pickup"
+    )  # 'paid' | 'room_folio' | 'pay_on_pickup'
+    status: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="out"
+    )  # 'out' | 'returned' | 'verified_packed' | 'archived'
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    trip: Mapped["Trip"] = relationship("Trip", back_populates="laundry_batches")
+    linked_items: Mapped[list["LaundryBatchItem"]] = relationship(
+        "LaundryBatchItem",
+        back_populates="batch",
+        cascade="all, delete-orphan",
+    )
+
+
+class LaundryBatchItem(Base):
+    """Links specific trip checklist items to an active laundry drop-off batch."""
+
+    __tablename__ = "laundry_batch_items"
+
+    batch_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("laundry_batches.id", ondelete="CASCADE"), primary_key=True
+    )
+    item_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("checklist_items.id", ondelete="CASCADE"), primary_key=True
+    )
+    qty_sent: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    batch: Mapped["LaundryBatch"] = relationship("LaundryBatch", back_populates="linked_items")
+    item: Mapped["ChecklistItem"] = relationship("ChecklistItem")

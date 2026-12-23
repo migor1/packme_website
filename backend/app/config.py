@@ -23,9 +23,10 @@ class Settings(BaseSettings):
 
     allow_public_signup: bool = False
 
-    admin_email: str = "admin@packme.local"
+    admin_email: str = "admin@packme.dev"
     admin_password: str = "ChangeMe123!"
     admin_display_name: str = "Admin"
+    admin_portal_slug: str = "ops-k9m4v2x8"
 
 
 @lru_cache

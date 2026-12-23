@@ -91,6 +91,7 @@ resource "aws_instance" "app" {
     aws_ssm_parameter.ts_authkey,
     aws_ssm_parameter.cookie_secure,
     aws_ssm_parameter.allow_public_signup,
+    aws_ssm_parameter.admin_portal_slug,
   ]
 }
 

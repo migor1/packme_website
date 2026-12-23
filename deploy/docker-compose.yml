@@ -42,6 +42,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Admin}
+      ADMIN_PORTAL_SLUG: ${ADMIN_PORTAL_SLUG:-ops-k9m4v2x8}
     networks:
       - internal
 

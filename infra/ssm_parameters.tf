@@ -19,6 +19,23 @@ resource "random_password" "jwt_secret" {
   special = false
 }
 
+resource "random_string" "admin_portal_suffix" {
+  length  = 12
+  special = false
+  upper   = false
+}
+
+resource "aws_ssm_parameter" "admin_portal_slug" {
+  name        = "${local.ssm_prefix}/ADMIN_PORTAL_SLUG"
+  description = "Secret non-obvious URL slug for the private Admin Telemetry Console"
+  type        = "SecureString"
+  value       = "ops-${random_string.admin_portal_suffix.result}"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
 resource "aws_ssm_parameter" "postgres_password" {
   name        = "${local.ssm_prefix}/POSTGRES_PASSWORD"
   description = "PostgreSQL 17 database password for PackMe"
@@ -45,7 +62,7 @@ resource "aws_ssm_parameter" "admin_email" {
   name        = "${local.ssm_prefix}/ADMIN_EMAIL"
   description = "Initial admin account email (update via AWS CLI/Console before first deploy)"
   type        = "SecureString"
-  value       = "admin@packme.local"
+  value       = "admin@packme.dev"
 
   lifecycle {
     ignore_changes = [value]

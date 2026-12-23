@@ -1,4 +1,4 @@
-const CACHE_NAME = 'packme-static-v2';
+const CACHE_NAME = 'packme-static-v17';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

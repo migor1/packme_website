@@ -46,17 +46,19 @@ def decode_access_token(token: str) -> dict | None:
         return None
 
 
-def set_session_cookie(response: Response, token: str) -> None:
+def set_session_cookie(response: Response, token: str, persistent: bool = True) -> None:
     settings = get_settings()
-    response.set_cookie(
-        key=settings.cookie_name,
-        value=token,
-        max_age=settings.jwt_expire_minutes * 60,
-        httponly=True,
-        secure=settings.cookie_secure,
-        samesite=settings.cookie_samesite,
-        path="/",
-    )
+    kwargs: dict = {
+        "key": settings.cookie_name,
+        "value": token,
+        "httponly": True,
+        "secure": settings.cookie_secure,
+        "samesite": settings.cookie_samesite,
+        "path": "/",
+    }
+    if persistent:
+        kwargs["max_age"] = settings.jwt_expire_minutes * 60
+    response.set_cookie(**kwargs)
 
 
 def clear_session_cookie(response: Response) -> None:

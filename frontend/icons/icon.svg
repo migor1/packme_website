@@ -1,40 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="packme-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#14b8a6" />
-      <stop offset="55%" stop-color="#0d9488" />
-      <stop offset="100%" stop-color="#0f766e" />
+    <linearGradient id="packme-deepsea" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#003459" />
+      <stop offset="100%" stop-color="#007EA7" />
     </linearGradient>
   </defs>
 
-  <!-- Rounded Squircle Background -->
-  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#packme-bg)" />
+  <!-- Deep Navy to Cerulean Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#packme-deepsea)" />
 
-  <!-- Suitcase Handle -->
+  <!-- Cerulean Highlight Handle -->
   <path
     d="M196 146 V126 C196 109.431 209.431 96 226 96 H286 C302.569 96 316 109.431 316 126 V146"
-    stroke="#ffffff"
+    stroke="#00A8E8"
     stroke-width="26"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
 
-  <!-- Suitcase Body -->
-  <rect x="116" y="142" width="280" height="258" rx="44" fill="#ffffff" />
+  <!-- Crisp White Suitcase Body -->
+  <rect x="116" y="142" width="280" height="258" rx="44" fill="#FFFFFF" />
 
-  <!-- Row 1: Checkmark + Top Checklist Line -->
+  <!-- Row 1: Emerald Packed Checkmark + Deep Navy Bar -->
   <path
     d="M162 214 L182 234 L218 196"
-    stroke="#0d9488"
-    stroke-width="22"
+    stroke="#2F855A"
+    stroke-width="24"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
-  <rect x="246" y="206" width="104" height="22" rx="11" fill="#0d9488" />
+  <rect x="246" y="206" width="104" height="22" rx="11" fill="#003459" />
 
-  <!-- Row 2: Full Checklist Line -->
-  <rect x="162" y="268" width="188" height="22" rx="11" fill="#0d9488" />
+  <!-- Row 2: Cerulean Bar -->
+  <rect x="162" y="268" width="188" height="22" rx="11" fill="#007EA7" />
 
-  <!-- Row 3: Bottom Checklist Line -->
-  <rect x="162" y="328" width="188" height="22" rx="11" fill="#14b8a6" />
+  <!-- Row 3: Sky Cerulean Accent Bar -->
+  <rect x="162" y="328" width="188" height="22" rx="11" fill="#00A8E8" />
 </svg>

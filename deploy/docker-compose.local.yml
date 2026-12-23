@@ -34,9 +34,10 @@ services:
       COOKIE_SECURE: "false"
       ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-false}
       APP_ENV: development
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@packme.local}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@packme.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Admin}
+      ADMIN_PORTAL_SLUG: ${ADMIN_PORTAL_SLUG:-ops-k9m4v2x8}
     networks:
       - internal
 
