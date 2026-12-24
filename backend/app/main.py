@@ -1,11 +1,12 @@
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hmac
 from pathlib import Path
+import time
 import uuid
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
@@ -25,11 +26,13 @@ from app.config import get_settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.models import (
     ChecklistItem,
+    Feedback,
     LaundryBatch,
     LaundryBatchItem,
     MasterList,
     MasterListItem,
     PackingEvent,
+    ShoppingItem,
     Trip,
     User,
     utcnow,
@@ -52,6 +55,8 @@ from app.schemas import (
     ChecklistItemUpdate,
     CreateTripFromMasterRequest,
     DailyActivityPoint,
+    FeedbackCreate,
+    FeedbackMineResponse,
     LaundryBatchCreate,
     LaundryBatchItemResponse,
     LaundryBatchResponse,
@@ -67,12 +72,21 @@ from app.schemas import (
     MasterListReorderRequest,
     MasterListSummaryResponse,
     MasterListUpdate,
+    OpsFeedbackItem,
+    OpsFeedbackListResponse,
+    OpsFeedbackStats,
+    OpsFeedbackUpdate,
     PresetComposeRequest,
     PresetPreviewItem,
     PresetPreviewResponse,
     PruneFromMasterRequest,
     PruningSuggestion,
     RegisterRequest,
+    ShoppingItemCreate,
+    ShoppingItemResponse,
+    ShoppingItemUpdate,
+    ShoppingPackAllBoughtResponse,
+    ShoppingPackInTripRequest,
     SiteTelemetryResponse,
     SkippedItemStat,
     TripCreate,
@@ -105,6 +119,8 @@ async def lifespan(_app: FastAPI):
             cols = {row[1] for row in conn.execute(text("PRAGMA table_info(checklist_items)")).fetchall()}
             if "errand_tag" not in cols:
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN errand_tag VARCHAR(20)"))
+            if "is_return_only" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN is_return_only BOOLEAN NOT NULL DEFAULT 0"))
             lb_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(laundry_batches)")).fetchall()}
             if lb_cols and "expected_timezone" not in lb_cols:
                 conn.execute(
@@ -170,10 +186,11 @@ def _verify_portal_slug_and_admin(portal_slug: str, user: User | None) -> User:
 # ==============================================================================
 
 def compute_trip_progress(items: list[ChecklistItem]) -> TripProgressSummary:
-    total = len(items)
-    packed = sum(1 for i in items if i.status == "packed")
-    skipped = sum(1 for i in items if i.status == "skipped")
-    pending = sum(1 for i in items if i.status == "pending")
+    outbound = [i for i in items if not getattr(i, "is_return_only", False)]
+    total = len(outbound)
+    packed = sum(1 for i in outbound if i.status == "packed")
+    skipped = sum(1 for i in outbound if i.status == "skipped")
+    pending = sum(1 for i in outbound if i.status == "pending")
     active_required = max(0, total - skipped)
     if active_required > 0:
         percent = round((packed / active_required) * 100)
@@ -261,6 +278,40 @@ def serialize_laundry_batch(batch: LaundryBatch) -> LaundryBatchResponse:
     )
 
 
+def _default_store_for_category(category: str | None) -> str:
+    mapping = {
+        "toiletries": "Pharmacy",
+        "electronics": "Electronics",
+        "clothing": "Clothing",
+        "flight": "General",
+    }
+    return mapping.get((category or "").lower(), "General")
+
+
+def serialize_shopping_item(si: ShoppingItem) -> ShoppingItemResponse:
+    linked = si.trip_item
+    return ShoppingItemResponse(
+        id=si.id,
+        trip_id=si.trip_id,
+        trip_item_id=si.trip_item_id,
+        trip_item_status=linked.status if linked else None,
+        trip_item_original_order=linked.original_order if linked else None,
+        trip_item_preset_key=linked.preset_key if linked else None,
+        title=si.title,
+        category=si.category,
+        store=si.store or "General",
+        buy_channel=si.buy_channel or "in_store",
+        quantity=si.quantity,
+        est_price=si.est_price,
+        currency=si.currency or "USD",
+        spec_note=si.spec_note or "",
+        status=si.status,
+        bought_at=_as_utc(si.bought_at),
+        created_at=_as_utc(si.created_at) or utcnow(),
+        updated_at=_as_utc(si.updated_at) or utcnow(),
+    )
+
+
 def serialize_trip_detail(trip: Trip) -> TripDetailResponse:
     summary = serialize_trip_summary(trip)
     active_batches = [
@@ -268,10 +319,17 @@ def serialize_trip_detail(trip: Trip) -> TripDetailResponse:
         for b in (trip.laundry_batches or [])
         if b.status != "archived"
     ]
+    # Auto-hide any linked shopping item whose Active Trip row was marked Not Needed (skipped)
+    visible_shopping = [
+        serialize_shopping_item(si)
+        for si in (trip.shopping_items or [])
+        if not (si.trip_item is not None and si.trip_item.status == "skipped")
+    ]
     return TripDetailResponse(
         **summary.model_dump(),
         items=[ChecklistItemResponse.model_validate(i) for i in trip.items],
         laundry_batches=active_batches,
+        shopping_items=visible_shopping,
     )
 
 
@@ -305,6 +363,7 @@ def get_owned_trip_or_404(db: Session, trip_id: uuid.UUID, user: User) -> Trip:
             selectinload(Trip.laundry_batches)
             .selectinload(LaundryBatch.linked_items)
             .selectinload(LaundryBatchItem.item),
+            selectinload(Trip.shopping_items).selectinload(ShoppingItem.trip_item),
         )
         .where(Trip.id == trip_id, Trip.user_id == user.id)
     )
@@ -312,6 +371,18 @@ def get_owned_trip_or_404(db: Session, trip_id: uuid.UUID, user: User) -> Trip:
     if not trip:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
     return trip
+
+
+def get_owned_shopping_item_or_404(db: Session, shopping_id: uuid.UUID, user: User) -> ShoppingItem:
+    stmt = (
+        select(ShoppingItem)
+        .options(selectinload(ShoppingItem.trip_item))
+        .where(ShoppingItem.id == shopping_id, ShoppingItem.user_id == user.id)
+    )
+    si = db.scalar(stmt)
+    if not si:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shopping item not found")
+    return si
 
 
 def get_owned_laundry_batch_or_404(db: Session, batch_id: uuid.UUID, user: User) -> LaundryBatch:
@@ -721,6 +792,253 @@ def ops_update_user(
 
 
 # ==============================================================================
+# Private Feedback & Admin-Only Ops Feedback Inbox Routes
+# ==============================================================================
+
+_FEEDBACK_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_FEEDBACK_RATE_LIMIT = 5
+_FEEDBACK_RATE_WINDOW_SECS = 600  # 5 submissions per 10 minutes
+
+
+def _enforce_feedback_rate_limit(key: str) -> None:
+    now = time.monotonic()
+    bucket = _FEEDBACK_RATE_BUCKETS[key]
+    while bucket and (now - bucket[0]) > _FEEDBACK_RATE_WINDOW_SECS:
+        bucket.popleft()
+    if len(bucket) >= _FEEDBACK_RATE_LIMIT:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many feedback submissions. Please try again in a few minutes.",
+        )
+    bucket.append(now)
+
+
+def _serialize_ops_feedback(fb: Feedback) -> OpsFeedbackItem:
+    return OpsFeedbackItem(
+        id=fb.id,
+        user_id=fb.user_id,
+        user_display_name=fb.user.display_name if fb.user else "Guest / Deleted User",
+        user_email=fb.user.email if fb.user else "—",
+        type=fb.type,
+        rating=fb.rating,
+        message=fb.message or "",
+        page_context=fb.page_context or "",
+        meta_json=fb.meta_json or {},
+        allow_public=bool(fb.allow_public),
+        visibility=fb.visibility or "private",
+        status=fb.status or "new",
+        admin_note=fb.admin_note or "",
+        created_at=_as_utc(fb.created_at) or utcnow(),
+        updated_at=_as_utc(fb.updated_at) or utcnow(),
+    )
+
+
+def _build_ops_feedback_response(db: Session) -> OpsFeedbackListResponse:
+    rows = db.scalars(
+        select(Feedback)
+        .options(selectinload(Feedback.user))
+        .order_by(Feedback.created_at.desc())
+    ).all()
+
+    now = utcnow()
+    cutoff_7d = now - timedelta(days=7)
+
+    rated = [r.rating for r in rows if r.rating is not None]
+    recent_rated = [
+        r.rating
+        for r in rows
+        if r.rating is not None and (_as_utc(r.created_at) or now) >= cutoff_7d
+    ]
+    avg_rating = round(sum(rated) / len(rated), 1) if rated else None
+    recent_7d_avg = round(sum(recent_rated) / len(recent_rated), 1) if recent_rated else None
+
+    new_rows = [r for r in rows if r.status == "new"]
+    suggestions = [r for r in rows if r.type == "suggestion"]
+    bugs = [r for r in rows if r.type == "bug"]
+    opt_ins = [r for r in rows if r.allow_public]
+
+    stats = OpsFeedbackStats(
+        total=len(rows),
+        avg_rating=avg_rating,
+        rating_count=len(rated),
+        recent_7d_avg_rating=recent_7d_avg,
+        new_count=len(new_rows),
+        new_bugs=sum(1 for r in new_rows if r.type == "bug"),
+        new_suggestions=sum(1 for r in new_rows if r.type == "suggestion"),
+        suggestions_count=len(suggestions),
+        planned_count=sum(1 for r in suggestions if r.status == "planned"),
+        reviewed_count=sum(1 for r in suggestions if r.status == "reviewed"),
+        bugs_count=len(bugs),
+        opt_in_count=len(opt_ins),
+        approved_public_count=sum(1 for r in opt_ins if r.visibility == "public_approved"),
+        pending_public_count=sum(1 for r in opt_ins if r.visibility != "public_approved"),
+    )
+    return OpsFeedbackListResponse(
+        stats=stats,
+        items=[_serialize_ops_feedback(r) for r in rows],
+    )
+
+
+@app.post("/api/feedback", response_model=FeedbackMineResponse, status_code=status.HTTP_201_CREATED)
+def submit_feedback(
+    payload: FeedbackCreate,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    client_ip = request.client.host if request.client else "unknown"
+    _enforce_feedback_rate_limit(f"user:{user.id}")
+    _enforce_feedback_rate_limit(f"ip:{client_ip}")
+
+    # Keep meta_json strictly bounded to safe scalar fields
+    raw_meta = payload.meta_json if isinstance(payload.meta_json, dict) else {}
+    safe_meta = {
+        k: str(raw_meta[k])[:80]
+        for k in ("lang", "theme", "viewport", "app_version")
+        if k in raw_meta and raw_meta[k] is not None
+    }
+
+    fb = Feedback(
+        user_id=user.id,
+        type=payload.type,
+        rating=payload.rating,
+        message=(payload.message or "").strip()[:2000],
+        page_context=(payload.page_context or "").strip()[:64],
+        meta_json=safe_meta,
+        allow_public=bool(payload.allow_public),
+        visibility="private",
+        status="new",
+        admin_note="",
+    )
+    db.add(fb)
+    db.commit()
+    db.refresh(fb)
+    return FeedbackMineResponse(
+        id=fb.id,
+        type=fb.type,
+        rating=fb.rating,
+        message=fb.message,
+        status=fb.status,
+        allow_public=bool(fb.allow_public),
+        created_at=_as_utc(fb.created_at) or utcnow(),
+    )
+
+
+@app.get("/api/feedback/mine", response_model=list[FeedbackMineResponse])
+def list_my_feedback(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(
+        select(Feedback)
+        .where(Feedback.user_id == user.id)
+        .order_by(Feedback.created_at.desc())
+        .limit(20)
+    ).all()
+    return [
+        FeedbackMineResponse(
+            id=fb.id,
+            type=fb.type,
+            rating=fb.rating,
+            message=fb.message,
+            status=fb.status,
+            allow_public=bool(fb.allow_public),
+            created_at=_as_utc(fb.created_at) or utcnow(),
+        )
+        for fb in rows
+    ]
+
+
+@app.get(
+    "/api/internal/{portal_slug}/feedback",
+    response_model=OpsFeedbackListResponse,
+    include_in_schema=False,
+)
+def ops_list_feedback(
+    portal_slug: str,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    _verify_portal_slug_and_admin(portal_slug, user)
+    return _build_ops_feedback_response(db)
+
+
+@app.patch(
+    "/api/internal/{portal_slug}/feedback/{feedback_id}",
+    response_model=OpsFeedbackItem,
+    include_in_schema=False,
+)
+def ops_update_feedback(
+    portal_slug: str,
+    feedback_id: uuid.UUID,
+    payload: OpsFeedbackUpdate,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    _verify_portal_slug_and_admin(portal_slug, user)
+    fb = db.scalar(
+        select(Feedback).options(selectinload(Feedback.user)).where(Feedback.id == feedback_id)
+    )
+    if not fb:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Feedback not found")
+
+    if payload.status is not None:
+        fb.status = payload.status
+    if payload.visibility is not None:
+        # Guardrail: never approve public quote if user did not opt in
+        if payload.visibility == "public_approved" and not fb.allow_public:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot approve public quote without user consent.",
+            )
+        fb.visibility = payload.visibility
+    if payload.admin_note is not None:
+        fb.admin_note = payload.admin_note.strip()[:2000]
+
+    fb.updated_at = utcnow()
+    db.commit()
+    db.refresh(fb)
+    return _serialize_ops_feedback(fb)
+
+
+@app.get("/api/ops/feedback", response_model=OpsFeedbackListResponse, include_in_schema=False)
+def admin_list_feedback(
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return _build_ops_feedback_response(db)
+
+
+@app.patch("/api/ops/feedback/{feedback_id}", response_model=OpsFeedbackItem, include_in_schema=False)
+def admin_update_feedback(
+    feedback_id: uuid.UUID,
+    payload: OpsFeedbackUpdate,
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    fb = db.scalar(
+        select(Feedback).options(selectinload(Feedback.user)).where(Feedback.id == feedback_id)
+    )
+    if not fb:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Feedback not found")
+    if payload.status is not None:
+        fb.status = payload.status
+    if payload.visibility is not None:
+        if payload.visibility == "public_approved" and not fb.allow_public:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot approve public quote without user consent.",
+            )
+        fb.visibility = payload.visibility
+    if payload.admin_note is not None:
+        fb.admin_note = payload.admin_note.strip()[:2000]
+    fb.updated_at = utcnow()
+    db.commit()
+    db.refresh(fb)
+    return _serialize_ops_feedback(fb)
+
+
+# ==============================================================================
 # Composable Pre-Defined Presets Library Routes
 # ==============================================================================
 
@@ -1127,6 +1445,8 @@ def create_trip(
         source_trip = get_owned_trip_or_404(db, payload.clone_from_trip_id, user)
         trip.source_master_list_id = source_trip.source_master_list_id
         for src in source_trip.items:
+            if getattr(src, "is_return_only", False):
+                continue
             db.add(
                 ChecklistItem(
                     trip_id=trip.id,
@@ -1215,15 +1535,23 @@ def reset_trip(
     trip = get_owned_trip_or_404(db, trip_id, user)
 
     if payload.mode == "full":
-        for item in trip.items:
+        for item in list(trip.items):
+            if getattr(item, "is_return_only", False):
+                db.delete(item)
+                continue
             item.status = "pending"
             item.errand_tag = None
     elif payload.mode == "unpack_only":
-        for item in trip.items:
+        for item in list(trip.items):
+            if getattr(item, "is_return_only", False):
+                db.delete(item)
+                continue
             if item.status == "packed":
                 item.status = "pending"
     elif payload.mode == "check_all_active":
         for item in trip.items:
+            if getattr(item, "is_return_only", False):
+                continue
             if item.status != "skipped":
                 item.status = "packed"
     elif payload.mode == "restore_defaults":
@@ -1269,36 +1597,52 @@ def create_item(
     db: Session = Depends(get_db),
 ):
     trip = get_owned_trip_or_404(db, trip_id, user)
-    max_order = max((i.original_order or 0 for i in trip.items), default=43)
-    item = ChecklistItem(
-        trip_id=trip.id,
-        user_id=user.id,
-        original_order=max_order + 1,
-        text=payload.text.strip(),
-        category=payload.category,
-        status="pending",
-        errand_tag=payload.errand_tag,
-        note=payload.note.strip(),
-    )
-    db.add(item)
+    if payload.is_return_only:
+        item = ChecklistItem(
+            trip_id=trip.id,
+            user_id=user.id,
+            original_order=None,
+            text=payload.text.strip(),
+            category=payload.category,
+            status="packed",
+            errand_tag=None,
+            is_return_only=True,
+            note=payload.note.strip(),
+        )
+        db.add(item)
+    else:
+        outbound_items = [i for i in trip.items if not getattr(i, "is_return_only", False)]
+        max_order = max((i.original_order or 0 for i in outbound_items), default=43)
+        item = ChecklistItem(
+            trip_id=trip.id,
+            user_id=user.id,
+            original_order=max_order + 1,
+            text=payload.text.strip(),
+            category=payload.category,
+            status="pending",
+            errand_tag=payload.errand_tag,
+            is_return_only=False,
+            note=payload.note.strip(),
+        )
+        db.add(item)
 
-    # Smart Sync-Back: optionally add the new item to the linked Personal Master List too
-    if payload.sync_to_master and trip.source_master_list_id:
-        ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
-        ml_max = max((m.original_order or 0 for m in ml.items), default=0)
-        exists = any(m.text.strip().lower() == payload.text.strip().lower() for m in ml.items)
-        if not exists:
-            db.add(
-                MasterListItem(
-                    master_list_id=ml.id,
-                    user_id=user.id,
-                    original_order=ml_max + 1,
-                    text=payload.text.strip(),
-                    category=payload.category,
-                    note=payload.note.strip(),
+        # Smart Sync-Back: optionally add the new item to the linked Personal Master List too
+        if payload.sync_to_master and trip.source_master_list_id:
+            ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
+            ml_max = max((m.original_order or 0 for m in ml.items), default=0)
+            exists = any(m.text.strip().lower() == payload.text.strip().lower() for m in ml.items)
+            if not exists:
+                db.add(
+                    MasterListItem(
+                        master_list_id=ml.id,
+                        user_id=user.id,
+                        original_order=ml_max + 1,
+                        text=payload.text.strip(),
+                        category=payload.category,
+                        note=payload.note.strip(),
+                    )
                 )
-            )
-            ml.updated_at = utcnow()
+                ml.updated_at = utcnow()
 
     db.flush()
     db.refresh(trip, attribute_names=["items"])
@@ -1332,9 +1676,24 @@ def update_item(
         item.note = payload.note.strip()
     if "errand_tag" in payload.model_fields_set:
         item.errand_tag = payload.errand_tag
+    if payload.is_return_only is not None:
+        item.is_return_only = payload.is_return_only
     if payload.status is not None and payload.status != old_status:
         item.status = payload.status
         if payload.status == "packed":
+            item.errand_tag = None
+            linked_shops = db.scalars(
+                select(ShoppingItem).where(
+                    ShoppingItem.trip_item_id == item.id,
+                    ShoppingItem.user_id == user.id,
+                )
+            ).all()
+            for si in linked_shops:
+                if si.status != "bought":
+                    si.status = "bought"
+                    si.bought_at = utcnow()
+                    si.updated_at = utcnow()
+        elif payload.status == "skipped" and item.errand_tag == "to_buy":
             item.errand_tag = None
         db.add(
             PackingEvent(
@@ -1537,6 +1896,259 @@ def advance_laundry_batches_next_hotel(
         archived_count=archived_count,
         carried_over_count=carried_over_count,
         batches=remaining,
+    )
+
+
+# ==============================================================================
+# Dedicated "To Buy" Shopping Errands Routes (Orthogonal to 3-State Packing)
+# ==============================================================================
+
+@app.get("/api/trips/{trip_id}/shopping-items", response_model=list[ShoppingItemResponse])
+def list_shopping_items(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    return [
+        serialize_shopping_item(si)
+        for si in (trip.shopping_items or [])
+        if not (si.trip_item is not None and si.trip_item.status == "skipped")
+    ]
+
+
+@app.post(
+    "/api/trips/{trip_id}/shopping-items",
+    response_model=ShoppingItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_shopping_item(
+    trip_id: uuid.UUID,
+    payload: ShoppingItemCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    linked_item: ChecklistItem | None = None
+
+    if payload.trip_item_id is not None:
+        linked_item = db.scalar(
+            select(ChecklistItem).where(
+                ChecklistItem.id == payload.trip_item_id,
+                ChecklistItem.trip_id == trip.id,
+                ChecklistItem.user_id == user.id,
+            )
+        )
+        if not linked_item:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip item not found")
+
+        existing = db.scalar(
+            select(ShoppingItem)
+            .options(selectinload(ShoppingItem.trip_item))
+            .where(ShoppingItem.trip_item_id == linked_item.id, ShoppingItem.user_id == user.id)
+        )
+        if existing:
+            if existing.status != "to_buy":
+                existing.status = "to_buy"
+                existing.bought_at = None
+                existing.updated_at = utcnow()
+            linked_item.errand_tag = "to_buy"
+            db.commit()
+            db.refresh(existing)
+            return serialize_shopping_item(existing)
+
+    title = (payload.title or (linked_item.text if linked_item else "")).strip()
+    if not title:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Title is required")
+
+    category = payload.category or (linked_item.category if linked_item else "flight")
+    store = (payload.store or _default_store_for_category(category)).strip() or "General"
+    spec_note = payload.spec_note.strip() if payload.spec_note else (linked_item.note.strip() if linked_item else "")
+
+    si = ShoppingItem(
+        trip_id=trip.id,
+        user_id=user.id,
+        trip_item_id=linked_item.id if linked_item else None,
+        title=title,
+        category=category,
+        store=store,
+        buy_channel=payload.buy_channel,
+        quantity=payload.quantity,
+        est_price=payload.est_price,
+        currency=(payload.currency or "USD").strip().upper()[:8] or "USD",
+        spec_note=spec_note,
+        status="to_buy",
+    )
+    db.add(si)
+    if linked_item is not None and linked_item.status == "pending":
+        linked_item.errand_tag = "to_buy"
+        linked_item.updated_at = utcnow()
+    db.commit()
+    refreshed = get_owned_shopping_item_or_404(db, si.id, user)
+    return serialize_shopping_item(refreshed)
+
+
+@app.patch("/api/shopping-items/{shopping_id}", response_model=ShoppingItemResponse)
+def update_shopping_item(
+    shopping_id: uuid.UUID,
+    payload: ShoppingItemUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    si = get_owned_shopping_item_or_404(db, shopping_id, user)
+    fields = payload.model_fields_set
+
+    if payload.title is not None:
+        si.title = payload.title.strip()
+    if payload.category is not None:
+        si.category = payload.category
+    if payload.store is not None:
+        si.store = payload.store.strip() or "General"
+    if payload.buy_channel is not None:
+        si.buy_channel = payload.buy_channel
+    if payload.quantity is not None:
+        si.quantity = payload.quantity
+    if "est_price" in fields:
+        si.est_price = payload.est_price
+    if payload.currency is not None:
+        si.currency = payload.currency.strip().upper()[:8] or "USD"
+    if payload.spec_note is not None:
+        si.spec_note = payload.spec_note.strip()
+    if payload.status is not None and payload.status != si.status:
+        si.status = payload.status
+        si.bought_at = utcnow() if payload.status == "bought" else None
+        if si.trip_item is not None:
+            if payload.status == "bought" and si.trip_item.errand_tag == "to_buy":
+                si.trip_item.errand_tag = None
+                si.trip_item.updated_at = utcnow()
+            elif payload.status == "to_buy" and si.trip_item.status == "pending":
+                si.trip_item.errand_tag = "to_buy"
+                si.trip_item.updated_at = utcnow()
+
+    si.updated_at = utcnow()
+    db.commit()
+    refreshed = get_owned_shopping_item_or_404(db, si.id, user)
+    return serialize_shopping_item(refreshed)
+
+
+@app.delete("/api/shopping-items/{shopping_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_shopping_item(
+    shopping_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    si = get_owned_shopping_item_or_404(db, shopping_id, user)
+    if si.trip_item is not None and si.trip_item.errand_tag == "to_buy":
+        si.trip_item.errand_tag = None
+        si.trip_item.updated_at = utcnow()
+    db.delete(si)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/api/shopping-items/{shopping_id}/pack-in-trip", response_model=TripDetailResponse)
+def pack_shopping_item_in_trip(
+    shopping_id: uuid.UUID,
+    payload: ShoppingPackInTripRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Bridge a bought shopping item into Active Trip as 'packed' (or optionally add standalone item to trip)."""
+    si = get_owned_shopping_item_or_404(db, shopping_id, user)
+    trip = get_owned_trip_or_404(db, si.trip_id, user)
+
+    si.status = "bought"
+    if si.bought_at is None:
+        si.bought_at = utcnow()
+    si.updated_at = utcnow()
+
+    if si.trip_item is not None:
+        old_status = si.trip_item.status
+        si.trip_item.status = "packed"
+        si.trip_item.errand_tag = None
+        si.trip_item.updated_at = utcnow()
+        if old_status != "packed":
+            db.add(
+                PackingEvent(
+                    user_id=user.id,
+                    trip_id=trip.id,
+                    item_id=si.trip_item.id,
+                    item_text=si.trip_item.text,
+                    category=si.trip_item.category,
+                    from_status=old_status,
+                    to_status="packed",
+                )
+            )
+    elif payload.add_to_trip:
+        max_order = max((i.original_order or 0 for i in trip.items), default=0)
+        new_item = ChecklistItem(
+            trip_id=trip.id,
+            user_id=user.id,
+            original_order=max_order + 1,
+            text=si.title,
+            category=si.category if si.category in CATEGORY_ORDER else "flight",
+            status="packed",
+            note=si.spec_note or "",
+        )
+        db.add(new_item)
+        db.flush()
+        si.trip_item_id = new_item.id
+        db.add(
+            PackingEvent(
+                user_id=user.id,
+                trip_id=trip.id,
+                item_id=new_item.id,
+                item_text=new_item.text,
+                category=new_item.category,
+                from_status="pending",
+                to_status="packed",
+            )
+        )
+
+    db.flush()
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip.id, user)
+    return serialize_trip_detail(refreshed)
+
+
+@app.post("/api/trips/{trip_id}/shopping-items/pack-all-bought", response_model=ShoppingPackAllBoughtResponse)
+def pack_all_bought_shopping_items(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Footer Sync Bridge: mark all bought linked shopping items that are still unpacked in Active Trip as packed."""
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    packed_count = 0
+
+    for si in trip.shopping_items or []:
+        if si.status == "bought" and si.trip_item is not None and si.trip_item.status == "pending":
+            si.trip_item.status = "packed"
+            si.trip_item.errand_tag = None
+            si.trip_item.updated_at = utcnow()
+            db.add(
+                PackingEvent(
+                    user_id=user.id,
+                    trip_id=trip.id,
+                    item_id=si.trip_item.id,
+                    item_text=si.trip_item.text,
+                    category=si.trip_item.category,
+                    from_status="pending",
+                    to_status="packed",
+                )
+            )
+            packed_count += 1
+
+    db.flush()
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip.id, user)
+    return ShoppingPackAllBoughtResponse(
+        packed_count=packed_count,
+        trip=serialize_trip_detail(refreshed),
     )
 
 

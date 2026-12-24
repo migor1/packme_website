@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal
 import uuid
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 ItemStatus = Literal["pending", "packed", "skipped"]
 ItemCategory = Literal["clothing", "electronics", "toiletries", "flight"]
@@ -192,6 +192,7 @@ class ChecklistItemCreate(BaseModel):
     category: ItemCategory = "flight"
     note: str = Field(default="", max_length=500)
     errand_tag: ErrandTag | None = None
+    is_return_only: bool = False
     sync_to_master: bool = False
 
 
@@ -200,6 +201,7 @@ class ChecklistItemUpdate(BaseModel):
     category: ItemCategory | None = None
     status: ItemStatus | None = None
     errand_tag: ErrandTag | None = None
+    is_return_only: bool | None = None
     note: str | None = Field(default=None, max_length=500)
 
 
@@ -214,6 +216,7 @@ class ChecklistItemResponse(BaseModel):
     category: str
     status: str
     errand_tag: str | None = None
+    is_return_only: bool = False
     note: str
     updated_at: datetime
 
@@ -344,9 +347,68 @@ class LaundryNextHotelResponse(BaseModel):
     batches: list[LaundryBatchResponse]
 
 
+ShoppingBuyChannel = Literal["in_store", "online"]
+ShoppingStatus = Literal["to_buy", "bought"]
+
+
+class ShoppingItemCreate(BaseModel):
+    trip_item_id: uuid.UUID | None = None
+    title: str | None = Field(default=None, max_length=300)
+    category: ItemCategory | None = None
+    store: str | None = Field(default=None, max_length=64)
+    buy_channel: ShoppingBuyChannel = "in_store"
+    quantity: int = Field(default=1, ge=1, le=999)
+    est_price: float | None = Field(default=None, ge=0, le=1000000)
+    currency: str = Field(default="USD", max_length=8)
+    spec_note: str = Field(default="", max_length=500)
+
+
+class ShoppingItemUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    category: ItemCategory | None = None
+    store: str | None = Field(default=None, min_length=1, max_length=64)
+    buy_channel: ShoppingBuyChannel | None = None
+    quantity: int | None = Field(default=None, ge=1, le=999)
+    est_price: float | None = Field(default=None, ge=0, le=1000000)
+    currency: str | None = Field(default=None, max_length=8)
+    spec_note: str | None = Field(default=None, max_length=500)
+    status: ShoppingStatus | None = None
+
+
+class ShoppingItemResponse(BaseModel):
+    id: uuid.UUID
+    trip_id: uuid.UUID
+    trip_item_id: uuid.UUID | None = None
+    trip_item_status: str | None = None
+    trip_item_original_order: int | None = None
+    trip_item_preset_key: str | None = None
+    title: str
+    category: str
+    store: str
+    buy_channel: str
+    quantity: int
+    est_price: float | None = None
+    currency: str
+    spec_note: str
+    status: str
+    bought_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ShoppingPackInTripRequest(BaseModel):
+    add_to_trip: bool = False
+
+
+class ShoppingPackAllBoughtResponse(BaseModel):
+    packed_count: int
+    trip: "TripDetailResponse"
+
+
 class TripDetailResponse(TripSummaryResponse):
     items: list[ChecklistItemResponse]
     laundry_batches: list[LaundryBatchResponse] = Field(default_factory=list)
+    shopping_items: list[ShoppingItemResponse] = Field(default_factory=list)
 
 
 # --- Stats & Behavioral Pruning Analytics Schemas ---
@@ -448,3 +510,84 @@ class SiteTelemetryResponse(BaseModel):
     template_popularity: list[ActivityTagStat]
     daily_activity_14d: list[DailyActivityPoint]
     users: list[UserUsageRow]
+
+
+# --- Private Feedback & Admin Ops Feedback Inbox Schemas ---
+
+FeedbackType = Literal["rating", "suggestion", "bug"]
+FeedbackVisibility = Literal["private", "public_approved"]
+FeedbackStatus = Literal["new", "reviewed", "planned", "done", "archived"]
+
+
+class FeedbackCreate(BaseModel):
+    type: FeedbackType = "rating"
+    rating: int | None = Field(default=None, ge=1, le=5)
+    message: str = Field(default="", max_length=2000)
+    page_context: str = Field(default="", max_length=64)
+    meta_json: dict = Field(default_factory=dict)
+    allow_public: bool = False
+
+    @model_validator(mode="after")
+    def validate_feedback_content(self) -> "FeedbackCreate":
+        msg = (self.message or "").strip()
+        if self.type in ("suggestion", "bug") and not msg:
+            raise ValueError("Message is required for suggestions and bug reports.")
+        if self.type == "rating" and self.rating is None and not msg:
+            raise ValueError("Please select a star rating or write a short message.")
+        return self
+
+
+class FeedbackMineResponse(BaseModel):
+    id: uuid.UUID
+    type: str
+    rating: int | None = None
+    message: str
+    status: str
+    allow_public: bool
+    created_at: datetime
+
+
+class OpsFeedbackItem(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID | None = None
+    user_display_name: str
+    user_email: str
+    type: str
+    rating: int | None = None
+    message: str
+    page_context: str
+    meta_json: dict = Field(default_factory=dict)
+    allow_public: bool
+    visibility: str
+    status: str
+    admin_note: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class OpsFeedbackStats(BaseModel):
+    total: int
+    avg_rating: float | None = None
+    rating_count: int
+    recent_7d_avg_rating: float | None = None
+    new_count: int
+    new_bugs: int
+    new_suggestions: int
+    suggestions_count: int
+    planned_count: int
+    reviewed_count: int
+    bugs_count: int
+    opt_in_count: int
+    approved_public_count: int
+    pending_public_count: int
+
+
+class OpsFeedbackListResponse(BaseModel):
+    stats: OpsFeedbackStats
+    items: list[OpsFeedbackItem]
+
+
+class OpsFeedbackUpdate(BaseModel):
+    status: FeedbackStatus | None = None
+    visibility: FeedbackVisibility | None = None
+    admin_note: str | None = Field(default=None, max_length=2000)

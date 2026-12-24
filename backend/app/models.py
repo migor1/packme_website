@@ -5,6 +5,7 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -130,6 +131,12 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="LaundryBatch.created_at.desc()",
     )
+    shopping_items: Mapped[list["ShoppingItem"]] = relationship(
+        "ShoppingItem",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="ShoppingItem.created_at.asc()",
+    )
 
 
 class ChecklistItem(Base):
@@ -152,6 +159,7 @@ class ChecklistItem(Base):
     category: Mapped[str] = mapped_column(String(32), nullable=False, default="flight")
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # 'pending' | 'packed' | 'skipped'
     errand_tag: Mapped[str | None] = mapped_column(String(20), nullable=True, default=None)  # None | 'to_buy' | 'laundry'
+    is_return_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # True for '+ Bought on trip' (Checkout Sweep only)
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
@@ -233,3 +241,66 @@ class LaundryBatchItem(Base):
 
     batch: Mapped["LaundryBatch"] = relationship("LaundryBatch", back_populates="linked_items")
     item: Mapped["ChecklistItem"] = relationship("ChecklistItem")
+
+
+class ShoppingItem(Base):
+    """Orthogonal pre-trip shopping errand (linked to a ChecklistItem or standalone purchase)."""
+
+    __tablename__ = "shopping_items"
+    __table_args__ = (
+        Index("ix_shopping_items_trip_status", "trip_id", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    trip_item_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("checklist_items.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False, default="flight")
+    store: Mapped[str] = mapped_column(String(64), nullable=False, default="General")
+    buy_channel: Mapped[str] = mapped_column(String(16), nullable=False, default="in_store")  # 'in_store' | 'online'
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    est_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
+    spec_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="to_buy")  # 'to_buy' | 'bought'
+    bought_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    trip: Mapped["Trip"] = relationship("Trip", back_populates="shopping_items")
+    trip_item: Mapped["ChecklistItem | None"] = relationship("ChecklistItem")
+
+
+class Feedback(Base):
+    """Private user feedback, bug reports, suggestions, and opt-in ratings."""
+
+    __tablename__ = "feedback"
+    __table_args__ = (
+        Index("ix_feedback_status", "status"),
+        Index("ix_feedback_created_at", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    type: Mapped[str] = mapped_column(String(20), nullable=False, default="rating")  # 'rating' | 'suggestion' | 'bug'
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1..5
+    message: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    page_context: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    meta_json: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)
+    allow_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    visibility: Mapped[str] = mapped_column(String(24), nullable=False, default="private")  # 'private' | 'public_approved'
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="new")  # 'new' | 'reviewed' | 'planned' | 'done' | 'archived'
+    admin_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    user: Mapped["User | None"] = relationship("User")

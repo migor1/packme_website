@@ -189,7 +189,120 @@
       </div>
     </section>
 
+    <!-- ================================================================ -->
+    <!-- ADMIN-ONLY FEEDBACK INBOX (4 KPI Cards + XSS-Safe Triage Table)  -->
+    <!-- ================================================================ -->
+    <section id="feedback-ops-section" class="space-y-4">
+      <!-- 4 Feedback KPI Cards (with fractional/partial-fill 5th star on Avg Rating) -->
+      <div id="fb-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Filterable Feedback Inbox Card -->
+      <div class="bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#22304A]">
+          <h2 class="font-bold text-sm sm:text-base text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
+            <i class="fa-regular fa-comment-dots text-[#007EA7] dark:text-[#00A8E8]"></i>
+            <span data-i18n="fbInboxTitle">תיבת משובים (מנהל בלבד)</span>
+          </h2>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EDF2F4] dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1] dark:border-[#415A77]">
+            <i class="fa-solid fa-lock text-[10px]"></i>
+            <span data-i18n="fbXssBadge">פרטי · מוגן XSS</span>
+          </span>
+        </div>
+
+        <!-- Triage Filter Pills + Search + Status Select -->
+        <div class="px-5 py-3.5 border-b border-[#CBD5E1]/70 dark:border-[#415A77]/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div id="fb-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[#526373] dark:text-[#8FA3BC] text-xs pointer-events-none"></i>
+              <input id="fb-search-input" type="text" oninput="handleOpsFeedbackSearch(this.value)" data-i18n-placeholder="fbSearchPlaceholder" class="w-full sm:w-56 ps-8 pe-3 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]" />
+            </div>
+            <select id="fb-status-filter" onchange="handleOpsFeedbackStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold text-[#00171F] dark:text-[#E0E1DD]">
+              <option value="all" data-i18n="fbStatusAll">סטטוס: הכל</option>
+              <option value="new" data-i18n="fbStatusNew">חדש</option>
+              <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
+              <option value="planned" data-i18n="fbStatusPlanned">מתוכנן</option>
+              <option value="done" data-i18n="fbStatusDone">בוצע</option>
+              <option value="archived" data-i18n="fbStatusArchived">ארכיון</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Submissions Table (every user message/note rendered strictly via textContent!) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-start">
+            <thead class="bg-[#F4F7F9] dark:bg-[#0D1B2A]/60 text-[#526373] dark:text-[#8FA3BC] text-[11px] uppercase border-b border-[#CBD5E1] dark:border-[#415A77]">
+              <tr>
+                <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
+                <th class="px-3 py-3 text-start" data-i18n="fbColTypeRating">סוג ודירוג</th>
+                <th class="px-3 py-3 text-start" data-i18n="fbColMessage">הודעה</th>
+                <th class="px-3 py-3 text-start" data-i18n="fbColContext">הקשר</th>
+                <th class="px-3 py-3 text-center" data-i18n="fbColConsent">הסכמה</th>
+                <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
+                <th class="px-4 py-3 text-end" data-i18n="colControls">פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="fb-tbody" class="divide-y divide-[#CBD5E1]/60 dark:divide-[#415A77]/50"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div id="fb-pagination" class="px-5 py-3 border-t border-[#CBD5E1]/70 dark:border-[#415A77]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#526373] dark:text-[#8FA3BC]"></div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- Feedback Detail & Admin Note Modal (XSS-safe textContent rendering) -->
+  <div id="fb-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#1B263B] w-full max-w-lg rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex items-center justify-between">
+        <h3 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]" data-i18n="fbDetailModalTitle">פרטי משוב והערת מנהל</h3>
+        <button type="button" onclick="closeOpsFeedbackModal()" class="text-[#526373] dark:text-[#8FA3BC]"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitOpsFeedbackDetail(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="fb-detail-id" />
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="fb-detail-user" class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]"></div>
+            <div id="fb-detail-email" dir="ltr" class="font-mono text-[11px] text-[#526373] dark:text-[#8FA3BC]"></div>
+          </div>
+          <span id="fb-detail-date" class="text-[11px] text-[#526373] dark:text-[#8FA3BC]"></span>
+        </div>
+        <div id="fb-detail-meta" dir="ltr" class="px-3 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#0D1B2A]/80 border border-[#CBD5E1]/70 dark:border-[#415A77]/70 text-[11px] text-[#526373] dark:text-[#8FA3BC]"></div>
+        <div class="rounded-xl bg-[#F8FAFC] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] p-3">
+          <p id="fb-detail-message" dir="auto" class="text-sm text-[#00171F] dark:text-[#E0E1DD] whitespace-pre-wrap break-words"></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fb-detail-status" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colStatus">סטטוס</label>
+            <select id="fb-detail-status" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold">
+              <option value="new" data-i18n="fbStatusNew">חדש</option>
+              <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
+              <option value="planned" data-i18n="fbStatusPlanned">מתוכנן</option>
+              <option value="done" data-i18n="fbStatusDone">בוצע</option>
+              <option value="archived" data-i18n="fbStatusArchived">ארכיון</option>
+            </select>
+          </div>
+          <div id="fb-detail-vis-wrap">
+            <label for="fb-detail-visibility" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="fbColConsent">ציטוט ציבורי</label>
+            <select id="fb-detail-visibility" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold">
+              <option value="private" data-i18n="fbVisPrivate">פרטי</option>
+              <option value="public_approved" data-i18n="fbVisApproved">מאושר לציטוט אנונימי</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="fb-detail-note" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="fbAdminNoteLabel">הערת מנהל פנימית</label>
+          <textarea id="fb-detail-note" dir="auto" rows="3" maxlength="2000" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeOpsFeedbackModal()" class="px-4 py-2 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold" data-i18n="saveBtn">שמור</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Reset Password Modal -->
   <div id="reset-pwd-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -256,7 +369,21 @@
         disableBtn: 'השבת', enableBtn: 'הפעל', resetPwdBtn: 'אפס סיסמה',
         darkAdoption: (d, t) => `מצב כהה: ${d}/${t} משתמשים`,
         actionsLast7d: (n) => `${n} פעולות ב-7 ימים`,
-        toastCreated: 'המשתמש נוצר בהצלחה!', toastUpdated: 'המשתמש עודכן'
+        toastCreated: 'המשתמש נוצר בהצלחה!', toastUpdated: 'המשתמש עודכן',
+        fbInboxTitle: 'תיבת משובים (מנהל בלבד)', fbXssBadge: 'פרטי · מוגן XSS',
+        fbSearchPlaceholder: 'חפש בהודעות...', fbColTypeRating: 'סוג ודירוג', fbColMessage: 'הודעה',
+        fbColContext: 'הקשר', fbColConsent: 'הסכמה', fbDetailModalTitle: 'פרטי משוב והערת מנהל',
+        fbAdminNoteLabel: 'הערת מנהל פנימית', fbVisPrivate: 'פרטי', fbVisApproved: 'מאושר לציטוט אנונימי',
+        fbStatusAll: 'סטטוס: הכל', fbStatusNew: 'חדש', fbStatusReviewed: 'נבדק', fbStatusPlanned: 'מתוכנן', fbStatusDone: 'בוצע', fbStatusArchived: 'ארכיון',
+        fbFilterAll: 'הכל', fbFilterNew: 'חדשים', fbFilterRatings: 'דירוגים', fbFilterSuggestions: 'הצעות', fbFilterBugs: 'תקלות',
+        fbKpiAvg: 'דירוג ממוצע', fbKpiAvgSub: (n, r7) => `${n} דירוגים${r7 ? ` · ${r7}★ ב-7 ימים` : ''}`,
+        fbKpiNew: 'חדשים / לא נקראו', fbKpiNewSub: (b, s) => `${b} תקלות · ${s} הצעות`,
+        fbKpiSug: 'הצעות שיפור', fbKpiSugSub: (p, r) => `${p} מתוכננות · ${r} נבדקו`,
+        fbKpiOptIn: 'אישור ציטוט ציבורי', fbKpiOptInSub: (a, p) => `אושרו: ${a} · ממתינים: ${p}`,
+        fbConsentOptIn: 'אישר ציטוט', fbConsentApproved: 'מאושר ✓', fbConsentPrivate: 'פרטי',
+        fbViewNoteBtn: 'צפה / הערה', fbEmpty: 'אין משובים התואמים לסינון.',
+        fbShowing: (a, b, tot) => `מציג ${a}–${b} מתוך ${tot} פניות`, fbPrev: 'הקודם', fbNext: 'הבא',
+        fbToastSaved: 'המשוב עודכן', fbTypeNames: { rating: 'דירוג', suggestion: 'הצעה', bug: 'תקלה' }
       },
       ru: {
         dir: 'ltr',
@@ -288,7 +415,21 @@
         disableBtn: 'Откл.', enableBtn: 'Вкл.', resetPwdBtn: 'Пароль',
         darkAdoption: (d, t) => `Тёмная тема: ${d}/${t} польз.`,
         actionsLast7d: (n) => `${n} за 7 дней`,
-        toastCreated: 'Пользователь создан!', toastUpdated: 'Пользователь обновлён'
+        toastCreated: 'Пользователь создан!', toastUpdated: 'Пользователь обновлён',
+        fbInboxTitle: 'Входящие отзывы (только админ)', fbXssBadge: 'Приватно · XSS-защита',
+        fbSearchPlaceholder: 'Поиск по сообщениям...', fbColTypeRating: 'Тип и оценка', fbColMessage: 'Сообщение',
+        fbColContext: 'Контекст', fbColConsent: 'Согласие', fbDetailModalTitle: 'Детали отзыва и заметка',
+        fbAdminNoteLabel: 'Внутренняя заметка админа', fbVisPrivate: 'Приватно', fbVisApproved: 'Одобрено для цитаты',
+        fbStatusAll: 'Статус: Все', fbStatusNew: 'Новый', fbStatusReviewed: 'Просмотрен', fbStatusPlanned: 'В планах', fbStatusDone: 'Готово', fbStatusArchived: 'Архив',
+        fbFilterAll: 'Все', fbFilterNew: 'Новые', fbFilterRatings: 'Оценки', fbFilterSuggestions: 'Идеи', fbFilterBugs: 'Ошибки',
+        fbKpiAvg: 'Средняя оценка', fbKpiAvgSub: (n, r7) => `${n} оценок${r7 ? ` · ${r7}★ за 7д` : ''}`,
+        fbKpiNew: 'Новые / Непрочит.', fbKpiNewSub: (b, s) => `${b} багов · ${s} идей`,
+        fbKpiSug: 'Предложения', fbKpiSugSub: (p, r) => `${p} в планах · ${r} просм.`,
+        fbKpiOptIn: 'Согласие на цитату', fbKpiOptInSub: (a, p) => `Одобр.: ${a} · Ожид.: ${p}`,
+        fbConsentOptIn: 'Разрешил', fbConsentApproved: 'Одобрено ✓', fbConsentPrivate: 'Приватно',
+        fbViewNoteBtn: 'Открыть', fbEmpty: 'Нет отзывов по фильтру.',
+        fbShowing: (a, b, tot) => `Показано ${a}–${b} из ${tot}`, fbPrev: 'Назад', fbNext: 'Далее',
+        fbToastSaved: 'Отзыв обновлён', fbTypeNames: { rating: 'Оценка', suggestion: 'Идея', bug: 'Ошибка' }
       },
       en: {
         dir: 'ltr',
@@ -320,13 +461,33 @@
         disableBtn: 'Disable', enableBtn: 'Enable', resetPwdBtn: 'Reset Pwd',
         darkAdoption: (d, t) => `Dark mode: ${d}/${t} users`,
         actionsLast7d: (n) => `${n} actions (7d)`,
-        toastCreated: 'User created!', toastUpdated: 'User updated'
+        toastCreated: 'User created!', toastUpdated: 'User updated',
+        fbInboxTitle: 'Feedback Inbox (Admin Only)', fbXssBadge: 'Private · XSS-escaped',
+        fbSearchPlaceholder: 'Search messages...', fbColTypeRating: 'Type & Rating', fbColMessage: 'Message',
+        fbColContext: 'Context', fbColConsent: 'Consent', fbDetailModalTitle: 'Feedback Detail & Admin Note',
+        fbAdminNoteLabel: 'Internal Admin Note', fbVisPrivate: 'Private', fbVisApproved: 'Approved Public Quote',
+        fbStatusAll: 'Status: All', fbStatusNew: 'New', fbStatusReviewed: 'Reviewed', fbStatusPlanned: 'Planned', fbStatusDone: 'Done', fbStatusArchived: 'Archived',
+        fbFilterAll: 'All', fbFilterNew: 'New', fbFilterRatings: 'Ratings', fbFilterSuggestions: 'Suggestions', fbFilterBugs: 'Bugs',
+        fbKpiAvg: 'Avg Rating', fbKpiAvgSub: (n, r7) => `${n} ratings${r7 ? ` · ${r7}★ last 7d` : ''}`,
+        fbKpiNew: 'New / Unread', fbKpiNewSub: (b, s) => `${b} bugs · ${s} suggestions`,
+        fbKpiSug: 'Suggestions', fbKpiSugSub: (p, r) => `${p} planned · ${r} reviewed`,
+        fbKpiOptIn: 'Public-Quote Opt-in', fbKpiOptInSub: (a, p) => `Approved: ${a} · Pending: ${p}`,
+        fbConsentOptIn: 'Opt-in', fbConsentApproved: 'Approved ✓', fbConsentPrivate: 'Private',
+        fbViewNoteBtn: 'View / Note', fbEmpty: 'No feedback submissions match this filter.',
+        fbShowing: (a, b, tot) => `Showing ${a}–${b} of ${tot} submissions`, fbPrev: 'Previous', fbNext: 'Next',
+        fbToastSaved: 'Feedback updated', fbTypeNames: { rating: 'Rating', suggestion: 'Suggestion', bug: 'Bug' }
       }
     };
 
     let lang = localStorage.getItem('packme_lang') || 'he';
     if (!TXT[lang]) lang = 'he';
     let lastData = null;
+    let lastFeedbackData = null;
+    let fbTypeFilter = 'all';
+    let fbStatusFilter = 'all';
+    let fbSearchQuery = '';
+    let fbPage = 1;
+    const FB_PAGE_SIZE = 10;
     let currentAdminId = null;
 
     const FLAG_SVG = {
@@ -353,7 +514,12 @@
         const v = t(el.getAttribute('data-i18n'));
         if (typeof v === 'string') el.textContent = v;
       });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const v = t(el.getAttribute('data-i18n-placeholder'));
+        if (typeof v === 'string') el.setAttribute('placeholder', v);
+      });
       if (lastData) renderTelemetry(lastData);
+      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
     }
 
     async function setLang(l) {
@@ -397,10 +563,11 @@
 
     async function loadTelemetry() {
       try {
-        const [me, data, health] = await Promise.all([
+        const [me, data, health, fbData] = await Promise.all([
           api('/api/auth/me'),
           api(`${API_BASE}/telemetry`),
-          api('/api/health').catch(() => null)
+          api('/api/health').catch(() => null),
+          api(`${API_BASE}/feedback`).catch(() => null)
         ]);
         if (me && me.user) {
           currentAdminId = me.user.id;
@@ -415,6 +582,10 @@
         }
         lastData = data;
         renderTelemetry(data);
+        if (fbData) {
+          lastFeedbackData = fbData;
+          renderFeedbackInbox(fbData);
+        }
       } catch (err) {
         showToast(err.message);
       }
@@ -610,7 +781,344 @@
       toastTimer = setTimeout(() => { el.classList.remove('opacity-100', 'translate-y-0'); el.classList.add('opacity-0', 'translate-y-3'); }, 2800);
     }
 
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetPwdModal(); });
+    // Build true fractional/partial-fill SVG stars (e.g. 4.6 fills 4 full + 60% of 5th star)
+    function renderFractionalStarsSvg(avg) {
+      const score = avg || 0;
+      const parts = [];
+      for (let i = 1; i <= 5; i++) {
+        const fillPct = Math.max(0, Math.min(100, Math.round((score - (i - 1)) * 100)));
+        const gid = `fb-star-grad-${i}`;
+        parts.push(`
+          <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="${fillPct}%" stop-color="#F59E0B"/>
+                <stop offset="${fillPct}%" stop-color="#CBD5E1"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#${gid})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        `);
+      }
+      return `<span dir="ltr" class="inline-flex items-center gap-0.5">${parts.join('')}</span>`;
+    }
+
+    function setOpsFeedbackFilter(f) {
+      fbTypeFilter = f;
+      fbPage = 1;
+      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
+    }
+
+    function handleOpsFeedbackSearch(val) {
+      fbSearchQuery = (val || '').trim().toLowerCase();
+      fbPage = 1;
+      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
+    }
+
+    function handleOpsFeedbackStatusFilter(val) {
+      fbStatusFilter = val || 'all';
+      fbPage = 1;
+      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
+    }
+
+    function setOpsFeedbackPage(p) {
+      fbPage = Math.max(1, p);
+      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
+    }
+
+    function renderFeedbackInbox(data) {
+      const st = data.stats || {};
+      const items = data.items || [];
+
+      // 4 KPI Cards
+      const avgText = st.avg_rating !== null && st.avg_rating !== undefined ? st.avg_rating.toFixed(1) : '—';
+      document.getElementById('fb-kpi-grid').innerHTML = `
+        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mb-2"><i class="fa-solid fa-star text-xs"></i></div>
+          <div class="flex items-center gap-2">
+            <span class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${esc(avgText)}<span class="text-sm font-semibold text-[#526373] dark:text-[#8FA3BC]"> /5</span></span>
+            ${renderFractionalStarsSvg(st.avg_rating)}
+          </div>
+          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiAvg'))}</div>
+          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiAvgSub', st.rating_count || 0, st.recent_7d_avg_rating))}</div>
+        </div>
+        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#22304A] text-[#007EA7] dark:text-[#00A8E8] flex items-center justify-center mb-2"><i class="fa-solid fa-inbox text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.new_count || 0}</div>
+          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiNew'))}</div>
+          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiNewSub', st.new_bugs || 0, st.new_suggestions || 0))}</div>
+        </div>
+        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8] flex items-center justify-center mb-2"><i class="fa-regular fa-lightbulb text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.suggestions_count || 0}</div>
+          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiSug'))}</div>
+          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiSugSub', st.planned_count || 0, st.reviewed_count || 0))}</div>
+        </div>
+        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#2F855A] dark:text-[#34D399] flex items-center justify-center mb-2"><i class="fa-solid fa-quote-right text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.opt_in_count || 0}</div>
+          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiOptIn'))}</div>
+          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiOptInSub', st.approved_public_count || 0, st.pending_public_count || 0))}</div>
+        </div>
+      `;
+
+      // Filter Pills
+      const pillsDef = [
+        { id: 'all', label: t('fbFilterAll'), count: items.length },
+        { id: 'new', label: t('fbFilterNew'), count: st.new_count || 0 },
+        { id: 'rating', label: t('fbFilterRatings'), count: items.filter(x => x.type === 'rating').length },
+        { id: 'suggestion', label: t('fbFilterSuggestions'), count: st.suggestions_count || 0 },
+        { id: 'bug', label: t('fbFilterBugs'), count: st.bugs_count || 0 }
+      ];
+      document.getElementById('fb-filter-pills').innerHTML = pillsDef.map(p => {
+        const act = fbTypeFilter === p.id;
+        return `
+          <button type="button" onclick="setOpsFeedbackFilter('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 border ${act ? 'bg-[#003459] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-xs' : 'bg-[#F4F7F9] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77]'}">
+            <span>${esc(p.label)}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${act ? 'bg-white/20 dark:bg-black/20' : 'bg-black/5 dark:bg-white/10'} tabular-nums">${p.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Apply filters
+      const filtered = items.filter(r => {
+        if (fbTypeFilter === 'new' && r.status !== 'new') return false;
+        if (['rating', 'suggestion', 'bug'].includes(fbTypeFilter) && r.type !== fbTypeFilter) return false;
+        if (fbStatusFilter !== 'all' && r.status !== fbStatusFilter) return false;
+        if (fbSearchQuery) {
+          const hay = `${r.message || ''} ${r.user_display_name || ''} ${r.user_email || ''} ${r.page_context || ''} ${r.admin_note || ''}`.toLowerCase();
+          if (!hay.includes(fbSearchQuery)) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / FB_PAGE_SIZE));
+      if (fbPage > totalPages) fbPage = totalPages;
+      const startIdx = (fbPage - 1) * FB_PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + FB_PAGE_SIZE);
+
+      // Build table rows strictly via DOM API + textContent (zero innerHTML on untrusted user text -> XSS-immune!)
+      const tbody = document.getElementById('fb-tbody');
+      tbody.innerHTML = '';
+
+      if (!pageItems.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'px-4 py-8 text-center text-xs text-[#526373] dark:text-[#8FA3BC]';
+        td.textContent = t('fbEmpty');
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        const typeNames = (TXT[lang] || TXT.en).fbTypeNames || TXT.en.fbTypeNames;
+        const typeStyle = {
+          rating: 'bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border border-[#A7D7BC] dark:border-[#34D399]/35',
+          suggestion: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700',
+          bug: 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
+        };
+        const statusStyle = {
+          new: 'bg-amber-50 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700',
+          reviewed: 'bg-[#EAF6FC] dark:bg-[#00A8E8]/15 text-[#003459] dark:text-[#00A8E8] border-[#007EA7]/40',
+          planned: 'bg-sky-50 dark:bg-sky-950/70 text-sky-900 dark:text-sky-200 border-sky-300 dark:border-sky-700',
+          done: 'bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border-[#A7D7BC] dark:border-[#34D399]/35',
+          archived: 'bg-[#EDF2F4] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC] border-[#CBD5E1] dark:border-[#415A77]'
+        };
+        const pagePretty = {
+          active_trip: 'Active Trip', to_buy: 'To Buy', checkout_sweep: 'Checkout',
+          my_lists: 'My Lists', templates: 'Templates', stats: 'Stats'
+        };
+
+        pageItems.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#F4F7F9]/70 dark:hover:bg-[#22304A]/50 transition-colors';
+
+          // 1. User
+          const tdUser = document.createElement('td');
+          tdUser.className = 'px-4 py-3 align-top';
+          const uName = document.createElement('div');
+          uName.className = 'font-bold text-[#00171F] dark:text-[#E0E1DD]';
+          uName.dir = 'auto';
+          uName.textContent = r.user_display_name;
+          const uEmail = document.createElement('div');
+          uEmail.className = 'text-[11px] font-mono text-[#526373] dark:text-[#8FA3BC]';
+          uEmail.dir = 'ltr';
+          uEmail.textContent = r.user_email;
+          tdUser.append(uName, uEmail);
+
+          // 2. Type & Rating
+          const tdType = document.createElement('td');
+          tdType.className = 'px-3 py-3 align-top whitespace-nowrap';
+          const badge = document.createElement('span');
+          badge.className = `inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${typeStyle[r.type] || typeStyle.rating}`;
+          badge.textContent = typeNames[r.type] || r.type;
+          tdType.appendChild(badge);
+          if (r.rating) {
+            const stars = document.createElement('div');
+            stars.className = 'text-amber-500 text-xs mt-1 tracking-tight';
+            stars.dir = 'ltr';
+            stars.textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+            tdType.appendChild(stars);
+          }
+
+          // 3. Message (strictly textContent + dir="auto"!)
+          const tdMsg = document.createElement('td');
+          tdMsg.className = 'px-3 py-3 align-top max-w-xs';
+          const msgDiv = document.createElement('div');
+          msgDiv.dir = 'auto';
+          msgDiv.className = 'text-xs text-[#00171F] dark:text-[#E0E1DD] break-words line-clamp-2';
+          msgDiv.textContent = r.message || '—';
+          tdMsg.appendChild(msgDiv);
+          if (r.admin_note) {
+            const noteDiv = document.createElement('div');
+            noteDiv.dir = 'auto';
+            noteDiv.className = 'text-[10px] text-[#007EA7] dark:text-[#00A8E8] mt-1 truncate';
+            noteDiv.textContent = `Note: ${r.admin_note}`;
+            tdMsg.appendChild(noteDiv);
+          }
+
+          // 4. Context
+          const tdCtx = document.createElement('td');
+          tdCtx.className = 'px-3 py-3 align-top whitespace-nowrap';
+          const ctxPill = document.createElement('span');
+          ctxPill.dir = 'ltr';
+          ctxPill.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#F4F7F9] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1]/70 dark:border-[#415A77]';
+          const m = r.meta_json || {};
+          ctxPill.textContent = [pagePretty[r.page_context] || r.page_context || 'App', m.lang, m.theme].filter(Boolean).join(' · ');
+          tdCtx.appendChild(ctxPill);
+
+          // 5. Consent
+          const tdConsent = document.createElement('td');
+          tdConsent.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
+          const cSpan = document.createElement('span');
+          if (r.visibility === 'public_approved') {
+            cSpan.className = 'text-[11px] font-extrabold text-[#2F855A] dark:text-[#34D399]';
+            cSpan.textContent = t('fbConsentApproved');
+          } else if (r.allow_public) {
+            cSpan.className = 'text-[11px] font-bold text-[#2F855A] dark:text-[#34D399]';
+            cSpan.textContent = t('fbConsentOptIn');
+          } else {
+            cSpan.className = 'text-[11px] font-medium text-[#526373] dark:text-[#8FA3BC]';
+            cSpan.textContent = t('fbConsentPrivate');
+          }
+          tdConsent.appendChild(cSpan);
+
+          // 6. Inline Status Dropdown
+          const tdSt = document.createElement('td');
+          tdSt.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
+          const sel = document.createElement('select');
+          sel.className = `px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${statusStyle[r.status] || statusStyle.new}`;
+          [
+            ['new', t('fbStatusNew')],
+            ['reviewed', t('fbStatusReviewed')],
+            ['planned', t('fbStatusPlanned')],
+            ['done', t('fbStatusDone')],
+            ['archived', t('fbStatusArchived')]
+          ].forEach(([val, lbl]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = lbl;
+            if (val === r.status) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.onchange = () => updateOpsFeedbackStatus(r.id, sel.value);
+          tdSt.appendChild(sel);
+
+          // 7. View / Note Action
+          const tdAct = document.createElement('td');
+          tdAct.className = 'px-4 py-3 align-top text-end whitespace-nowrap';
+          const vBtn = document.createElement('button');
+          vBtn.type = 'button';
+          vBtn.className = 'px-2.5 py-1 rounded-lg bg-[#F4F7F9] dark:bg-[#22304A] hover:bg-[#EAF6FC] dark:hover:bg-[#2C425E] text-[#003459] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold transition-colors';
+          vBtn.textContent = t('fbViewNoteBtn');
+          vBtn.onclick = () => openOpsFeedbackModal(r.id);
+          tdAct.appendChild(vBtn);
+
+          tr.append(tdUser, tdType, tdMsg, tdCtx, tdConsent, tdSt, tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Pagination Footer
+      const pagEl = document.getElementById('fb-pagination');
+      if (pagEl) {
+        if (!filtered.length) {
+          pagEl.innerHTML = '';
+        } else {
+          const showFrom = startIdx + 1;
+          const showTo = Math.min(filtered.length, startIdx + FB_PAGE_SIZE);
+          pagEl.innerHTML = `
+            <span>${esc(t('fbShowing', showFrom, showTo, filtered.length))}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" ${fbPage <= 1 ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage - 1})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] disabled:opacity-40 font-semibold">${esc(t('fbPrev'))}</button>
+              <span class="px-2 font-bold tabular-nums">${fbPage} / ${totalPages}</span>
+              <button type="button" ${fbPage >= totalPages ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage + 1})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] disabled:opacity-40 font-semibold">${esc(t('fbNext'))}</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    async function updateOpsFeedbackStatus(id, newStatus) {
+      try {
+        await api(`${API_BASE}/feedback/${id}`, { method: 'PATCH', body: { status: newStatus } });
+        const fresh = await api(`${API_BASE}/feedback`);
+        lastFeedbackData = fresh;
+        renderFeedbackInbox(fresh);
+        showToast(t('fbToastSaved'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    function openOpsFeedbackModal(id) {
+      const item = (lastFeedbackData?.items || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('fb-detail-id').value = item.id;
+      document.getElementById('fb-detail-user').textContent = item.user_display_name;
+      document.getElementById('fb-detail-email').textContent = item.user_email;
+      document.getElementById('fb-detail-date').textContent = formatDate(item.created_at);
+      const m = item.meta_json || {};
+      document.getElementById('fb-detail-meta').textContent = [
+        item.page_context || 'app',
+        m.lang, m.theme, m.viewport, m.app_version
+      ].filter(Boolean).join(' · ');
+      document.getElementById('fb-detail-message').textContent = item.message || '—';
+      document.getElementById('fb-detail-status').value = item.status || 'new';
+      const visWrap = document.getElementById('fb-detail-vis-wrap');
+      const visSel = document.getElementById('fb-detail-visibility');
+      if (visWrap && visSel) {
+        visSel.value = item.visibility || 'private';
+        visSel.disabled = !item.allow_public;
+        visWrap.classList.toggle('opacity-55', !item.allow_public);
+      }
+      document.getElementById('fb-detail-note').value = item.admin_note || '';
+      const modal = document.getElementById('fb-detail-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeOpsFeedbackModal() {
+      const modal = document.getElementById('fb-detail-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    async function submitOpsFeedbackDetail(e) {
+      e.preventDefault();
+      const id = document.getElementById('fb-detail-id').value;
+      const body = {
+        status: document.getElementById('fb-detail-status').value,
+        admin_note: document.getElementById('fb-detail-note').value
+      };
+      const visSel = document.getElementById('fb-detail-visibility');
+      if (visSel && !visSel.disabled) body.visibility = visSel.value;
+      try {
+        await api(`${API_BASE}/feedback/${id}`, { method: 'PATCH', body });
+        closeOpsFeedbackModal();
+        const fresh = await api(`${API_BASE}/feedback`);
+        lastFeedbackData = fresh;
+        renderFeedbackInbox(fresh);
+        showToast(t('fbToastSaved'));
+      } catch (err) { showToast(err.message); }
+    }
+
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeResetPwdModal(); closeOpsFeedbackModal(); } });
     window.onload = () => {
       applyLang();
       loadTelemetry();
