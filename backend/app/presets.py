@@ -359,6 +359,52 @@ def list_preset_catalog(lang: LanguageCode = "he") -> dict:
     }
 
 
+def list_preset_library(lang: LanguageCode = "he") -> list[dict]:
+    """Return grouped pre-defined item lists (Core, Kids & Family, Ski, Beach, City, Hiking, Business, General)
+    for fast item-picking inside '+ Add Item'. Never includes private owner classic_* keys."""
+    def _ser(entry: dict) -> dict:
+        return {
+            "preset_key": entry["preset_key"],
+            "category": entry["category"],
+            "text": entry["text"].get(lang, entry["text"]["he"]),
+            "note": entry["note"].get(lang, entry["note"]["he"]),
+            "search_blob": " ".join(
+                str(v) for v in list(entry["text"].values()) + list(entry["note"].values()) if v
+            ).lower(),
+        }
+
+    groups: list[dict] = []
+
+    # 1. Core Essentials
+    core_titles = {"he": "פריטי חובה בסיסיים", "ru": "Базовые вещи", "en": "Core Essentials"}
+    groups.append({
+        "id": "core",
+        "icon": "fa-star",
+        "name": core_titles.get(lang, core_titles["en"]),
+        "items": [_ser(it) for it in CORE_BASE_ITEMS],
+    })
+
+    # 2. Kids & Family
+    kids_titles = {"he": "ילדים ומשפחה", "ru": "Дети и семья", "en": "Kids & Family"}
+    groups.append({
+        "id": "kids",
+        "icon": "fa-children",
+        "name": kids_titles.get(lang, kids_titles["en"]),
+        "items": [_ser(it) for it in DEMOGRAPHIC_MODULES.get("kids:true", [])],
+    })
+
+    # 3. Activity Modules (Ski, Beach, City Break, Hiking, Business, General Vacation)
+    for mod in ACTIVITY_MODULES.values():
+        groups.append({
+            "id": mod["id"],
+            "icon": mod["icon"],
+            "name": mod["name"].get(lang, mod["name"]["en"]),
+            "items": [_ser(it) for it in mod["items"]],
+        })
+
+    return groups
+
+
 def compose_preset_items(
     activity: ActivityId = "ski",
     gender: GenderId = "any",

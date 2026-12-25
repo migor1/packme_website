@@ -322,3 +322,271 @@ def test_full_multi_user_and_master_list_workflow():
 
         user2_translations = client.get("/api/presets/translations").json()
         assert not any(k.startswith("classic_") for k in user2_translations)
+
+
+def test_family_packing_partial_qty_and_next_time_note():
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/auth/login",
+            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+        )
+        assert login.status_code == 200
+
+        # 1. Save household family profile in preferences
+        family = [
+            {"name": "Mom", "color": "#B8522E"},
+            {"name": "Dad", "color": "#2563EB"},
+            {"name": "Maya", "color": "#2F5D46"},
+        ]
+        pref_res = client.patch(
+            "/api/users/me/preferences",
+            json={"family_members": family, "current_view": "person"},
+        )
+        assert pref_res.status_code == 200
+        assert len(pref_res.json()["preferences"]["family_members"]) == 3
+
+        # 2. New trip inherits household family profile automatically
+        masters = client.get("/api/master-lists").json()
+        master_id = masters[0]["id"]
+        trip_res = client.post(
+            "/api/trips",
+            json={"title": "Family Beach Weekend", "source_master_list_id": master_id},
+        )
+        assert trip_res.status_code == 201
+        trip = trip_res.json()
+        trip_id = trip["id"]
+        assert [t["name"] for t in trip["travelers"]] == ["Mom", "Dad", "Maya"]
+
+        # 3. Create family item with traveler, qty_required=5, bag_type=morning_of, is_essential=True
+        item_res = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={
+                "text": "Kids Underwear",
+                "category": "clothing",
+                "traveler": "Maya",
+                "qty_required": 5,
+                "bag_type": "morning_of",
+                "is_essential": True,
+            },
+        )
+        assert item_res.status_code == 201
+        item = item_res.json()
+        item_id = item["id"]
+        assert item["traveler"] == "Maya"
+        assert item["qty_required"] == 5
+        assert item["qty_packed"] == 0
+        assert item["bag_type"] == "morning_of"
+        assert item["is_essential"] is True
+        assert item["status"] == "pending"
+
+        # 4. Partial packing (3 / 5) stays pending; hitting 5 / 5 auto-promotes to packed; stepping to 4 / 5 demotes to pending
+        p3 = client.patch(f"/api/items/{item_id}", json={"qty_packed": 3}).json()
+        assert p3["qty_packed"] == 3 and p3["status"] == "pending"
+
+        p5 = client.patch(f"/api/items/{item_id}", json={"qty_packed": 5}).json()
+        assert p5["qty_packed"] == 5 and p5["status"] == "packed"
+
+        p4 = client.patch(f"/api/items/{item_id}", json={"qty_packed": 4}).json()
+        assert p4["qty_packed"] == 4 and p4["status"] == "pending"
+
+        # 4.5 Essential items cannot be skipped until unstarred
+        skip_blocked = client.patch(f"/api/items/{item_id}", json={"status": "skipped"})
+        assert skip_blocked.status_code == 400
+        unstar_and_skip = client.patch(f"/api/items/{item_id}", json={"is_essential": False, "status": "skipped"})
+        assert unstar_and_skip.status_code == 200 and unstar_and_skip.json()["status"] == "skipped"
+        # Re-starring restores from skipped -> pending automatically
+        restar = client.patch(f"/api/items/{item_id}", json={"is_essential": True})
+        assert restar.status_code == 200 and restar.json()["status"] == "pending"
+
+        # 5. Save Quick "Next time..." note and sync to linked Master List
+        note_res = client.patch(
+            f"/api/trips/{trip_id}",
+            json={
+                "next_time_note": "Bring extra wipes and fewer jackets",
+                "sync_next_time_to_master": True,
+            },
+        )
+        assert note_res.status_code == 200
+        assert note_res.json()["next_time_note"] == "Bring extra wipes and fewer jackets"
+        assert note_res.json()["source_master_next_time_note"] == "Bring extra wipes and fewer jackets"
+
+        ml = client.get(f"/api/master-lists/{master_id}").json()
+        assert ml["next_time_note"] == "Bring extra wipes and fewer jackets"
+
+
+def test_scoped_no_login_guest_share_links():
+    with TestClient(app) as client:
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+
+        trip = client.post("/api/trips", json={"title": "Family Ski Trip", "seed_defaults": False}).json()
+        trip_id = trip["id"]
+
+        # Create 2 items: one for Dad (flagged To Buy), one for Mom
+        dad_item = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Ski Gloves", "category": "clothing", "traveler": "Dad", "qty_required": 2, "errand_tag": "to_buy"},
+        ).json()
+        dad_shop = client.post(
+            f"/api/trips/{trip_id}/shopping-items",
+            json={"trip_item_id": dad_item["id"], "title": "Ski Gloves", "category": "clothing"},
+        ).json()
+        assert dad_shop["status"] == "to_buy"
+        mom_item = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Passport", "category": "flight", "traveler": "Mom"},
+        ).json()
+
+        # Owner creates a share link scoped strictly to Dad
+        link_res = client.post(
+            f"/api/trips/{trip_id}/share-links",
+            json={"scope_type": "checklist", "traveler_filter": "Dad", "label": "Dad — Family Ski Trip", "lang": "en"},
+        )
+        assert link_res.status_code == 201
+        token = link_res.json()["token"]
+        assert link_res.json()["url_path"] == f"/s/{token}"
+
+        # Re-creating for the exact same scope reuses the token cleanly
+        reuse_res = client.post(
+            f"/api/trips/{trip_id}/share-links",
+            json={"scope_type": "checklist", "traveler_filter": "Dad", "label": "Dad — Family Ski Trip", "lang": "en"},
+        )
+        assert reuse_res.json()["token"] == token
+
+        # Use a completely unauthenticated guest client (no login cookie!)
+        with TestClient(app) as guest:
+            page = guest.get(f"/s/{token}")
+            assert page.status_code == 200
+            assert "noindex" in page.headers.get("x-robots-tag", "")
+
+            data = guest.get(f"/api/shared/{token}")
+            assert data.status_code == 200
+            payload = data.json()
+            assert payload["trip_title"] == "Family Ski Trip"
+            assert len(payload["items"]) == 1
+            assert payload["items"][0]["id"] == dad_item["id"]
+            assert len(payload["shopping_items"]) == 1
+            assert payload["shopping_items"][0]["trip_item_id"] == dad_item["id"]
+            assert payload["shopping_items"][0]["status"] == "to_buy"
+
+            # Guest can adjust qty_packed, qty_required, and note on Dad's item live
+            p1 = guest.patch(f"/api/shared/{token}/items/{dad_item['id']}", json={"qty_packed": 1, "note": "Packed 1 pair"})
+            assert p1.status_code == 200
+            assert p1.json()["qty_packed"] == 1 and p1.json()["status"] == "pending" and p1.json()["note"] == "Packed 1 pair"
+
+            p2 = guest.patch(f"/api/shared/{token}/items/{dad_item['id']}", json={"qty_packed": 2})
+            assert p2.status_code == 200
+            assert p2.json()["qty_packed"] == 2 and p2.json()["status"] == "packed"
+
+            # Guest CANNOT touch Mom's item outside the shared scope!
+            forbidden = guest.patch(f"/api/shared/{token}/items/{mom_item['id']}", json={"status": "packed"})
+            assert forbidden.status_code == 404
+
+        # Owner verifies Dad's live updates appear in the main trip AND linked To Buy item synced to bought!
+        refreshed = client.get(f"/api/trips/{trip_id}").json()
+        ref_dad = next(i for i in refreshed["items"] if i["id"] == dad_item["id"])
+        assert ref_dad["status"] == "packed" and ref_dad["qty_packed"] == 2 and ref_dad["note"] == "Packed 1 pair"
+        ref_shop = next(s for s in refreshed["shopping_items"] if s["trip_item_id"] == dad_item["id"])
+        assert ref_shop["status"] == "bought"
+
+        # Owner revokes all share links -> guest immediately receives 404
+        rev = client.delete(f"/api/trips/{trip_id}/share-links")
+        assert rev.status_code == 200 and rev.json()["revoked"] == 1
+        with TestClient(app) as guest:
+            assert guest.get(f"/api/shared/{token}").status_code == 404
+
+        # Verify preset-backed trip (items with preset_key) serializes translations cleanly without 500
+        seeded_trip = client.post("/api/trips", json={"title": "Seeded Preset Trip", "seed_defaults": True}).json()
+        seeded_link = client.post(
+            f"/api/trips/{seeded_trip['id']}/share-links",
+            json={"scope_type": "checklist", "label": "Seeded Preset Trip", "lang": "he"},
+        ).json()
+        with TestClient(app) as guest:
+            s_res = guest.get(f"/api/shared/{seeded_link['token']}")
+            assert s_res.status_code == 200
+            assert len(s_res.json()["preset_translations"]) > 0
+
+
+def test_custom_categories_workflow():
+    with TestClient(app) as client:
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+
+        # Save custom category in user preferences
+        pref = client.patch(
+            "/api/users/me/preferences",
+            json={"custom_categories": [{"id": "cat_baby", "name": "Baby & Toddler", "icon": "fa-baby-carriage"}]},
+        )
+        assert pref.status_code == 200
+        assert pref.json()["preferences"]["custom_categories"][0]["id"] == "cat_baby"
+
+        # Create trip item with custom category slug
+        trip = client.post("/api/trips", json={"title": "Baby Trip", "seed_defaults": False}).json()
+        item_res = client.post(
+            f"/api/trips/{trip['id']}/items",
+            json={"text": "Diapers", "category": "cat_baby", "qty_required": 20},
+        )
+        assert item_res.status_code == 201
+        assert item_res.json()["category"] == "cat_baby"
+
+        # Stats includes custom category bucket
+        stats = client.get("/api/stats").json()
+        assert any(b["category"] == "cat_baby" and b["total"] == 1 for b in stats["category_breakdown"])
+
+        # Shared guest link returns owner's custom_categories for clean rendering
+        link = client.post(
+            f"/api/trips/{trip['id']}/share-links",
+            json={"scope_type": "checklist", "label": "Baby Trip", "lang": "en"},
+        ).json()
+        with TestClient(app) as guest:
+            shared = guest.get(f"/api/shared/{link['token']}").json()
+            assert any(c["id"] == "cat_baby" and c["name"] == "Baby & Toddler" for c in shared["custom_categories"])
+
+
+def test_preset_library_and_bulk_add_items():
+    with TestClient(app) as client:
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+
+        # Pre-defined library returns grouped lists without private classic_* keys
+        lib = client.get("/api/presets/library?lang=en")
+        assert lib.status_code == 200
+        groups = lib.json()["groups"]
+        group_ids = [g["id"] for g in groups]
+        assert {"core", "kids", "ski", "beach"}.issubset(set(group_ids))
+        for g in groups:
+            assert all(not it["preset_key"].startswith("classic_") for it in g["items"])
+
+        # Bulk-add 2 ski items into a custom category, then re-send 1 duplicate -> duplicate auto-skipped
+        ski_group = next(g for g in groups if g["id"] == "ski")
+        pick = ski_group["items"][:2]
+        trip = client.post("/api/trips", json={"title": "Winter Trip", "seed_defaults": False}).json()
+        bulk1 = client.post(
+            f"/api/trips/{trip['id']}/items/bulk",
+            json={
+                "items": [
+                    {"text": pick[0]["text"], "preset_key": pick[0]["preset_key"], "category": "cat_ski"},
+                    {"text": pick[1]["text"], "preset_key": pick[1]["preset_key"], "category": "cat_ski"},
+                ]
+            },
+        )
+        assert bulk1.status_code == 201
+        assert len(bulk1.json()) == 2
+        assert all(i["category"] == "cat_ski" and i["preset_key"] for i in bulk1.json())
+
+        bulk_dup = client.post(
+            f"/api/trips/{trip['id']}/items/bulk",
+            json={"items": [{"text": pick[0]["text"], "preset_key": pick[0]["preset_key"], "category": "cat_ski"}]},
+        )
+        assert bulk_dup.status_code == 201
+        assert len(bulk_dup.json()) == 0
+
+
+
+

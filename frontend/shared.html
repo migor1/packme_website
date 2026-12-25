@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
+  <title>packMe — Shared List</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Heebo', 'Rubik', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #FAF8F4;
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #F3EFE7;
+      --bg-surface-hover: #F7F4EE;
+      --border-hairline: rgba(45, 42, 36, 0.11);
+      --border-strong: rgba(45, 42, 36, 0.22);
+      --text-primary: #1F2421;
+      --text-body: #2F3631;
+      --text-muted: #676C66;
+      --text-faint: #969A94;
+      --cta-bg: #B8522E;
+      --cta-bg-hover: #9E4424;
+      --cta-text: #FFFFFF;
+      --accent-done: #2F5D46;
+      --accent-done-bg: rgba(47, 93, 70, 0.10);
+      --accent-done-border: rgba(47, 93, 70, 0.28);
+      --status-packed-text: #264D3A;
+      --led-off: rgba(45, 42, 36, 0.10);
+    }
+    [data-theme="dark"], html.dark {
+      --bg-canvas: #0E1014;
+      --bg-surface: #15181F;
+      --bg-surface-elevated: #1A1E27;
+      --bg-surface-hover: #1C2029;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #F8FAFC;
+      --text-body: #E2E8F0;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+      --cta-bg: #FFFFFF;
+      --cta-bg-hover: #E2E8F0;
+      --cta-text: #0E1014;
+      --accent-done: #22C55E;
+      --accent-done-bg: rgba(34, 197, 94, 0.13);
+      --accent-done-border: rgba(34, 197, 94, 0.30);
+      --status-packed-text: #4ADE80;
+      --led-off: rgba(255, 255, 255, 0.08);
+    }
+    body {
+      font-family: 'Inter', 'Heebo', 'Rubik', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-body);
+      -webkit-tap-highlight-color: transparent;
+    }
+    html:not(.dark) .nordic-serif {
+      font-family: 'Fraunces', 'Heebo', 'Rubik', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+    .mc-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+    }
+    .mc-cta {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+    }
+    .mc-cta:hover { background-color: var(--cta-bg-hover); }
+    .led-bar { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 8px; }
+    .led-seg { border-radius: 2px; background-color: var(--led-off); transition: background-color 0.25s ease; }
+    .led-seg--on { background-color: var(--accent-done); }
+    .note-sticker {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 8px; border-radius: 6px; font-size: 11px; font-weight: 500;
+      background-color: #FEF7E0; color: #7C5310; border: 1px solid rgba(217, 119, 6, 0.28);
+    }
+    html.dark .note-sticker {
+      background-color: rgba(245, 158, 11, 0.13); color: #FCD34D; border-color: rgba(245, 158, 11, 0.30);
+    }
+    .mc-row--essential {
+      border-inline-start: 3px solid #D97706;
+      background-color: rgba(217, 119, 6, 0.045);
+    }
+    html.dark .mc-row--essential {
+      border-inline-start: 3px solid #F59E0B;
+      background-color: rgba(245, 158, 11, 0.075);
+    }
+    .mc-row--tobuy {
+      background-color: rgba(217, 119, 6, 0.08);
+    }
+    html.dark .mc-row--tobuy {
+      background-color: rgba(245, 158, 11, 0.11);
+    }
+    .mc-row--bought {
+      background-color: #F5FAF7;
+    }
+    html.dark .mc-row--bought {
+      background-color: rgba(34, 197, 94, 0.06);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Clean Minimal Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border-hairline)] backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span dir="ltr" class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+        <span id="shared-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-hairline)] truncate"></span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="lang-select" onchange="setGuestLang(this.value)" aria-label="Language" class="px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)] focus:outline-none">
+          <option value="he">HE</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <button type="button" onclick="toggleGuestTheme()" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+        </button>
+        <button type="button" onclick="loadSharedList(true)" id="refresh-btn" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          <i class="fa-solid fa-arrows-rotate text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 space-y-4">
+    <!-- Loading -->
+    <div id="loading-box" class="mc-card p-8 text-center text-sm text-[var(--text-muted)]">
+      <i class="fa-solid fa-spinner fa-spin me-2"></i><span id="loading-label">Loading shared list...</span>
+    </div>
+
+    <!-- Expired / Revoked / Invalid -->
+    <div id="error-box" class="hidden mc-card p-8 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-link-slash"></i>
+      </div>
+      <h1 id="error-title" class="nordic-serif text-lg font-bold text-[var(--text-primary)]"></h1>
+      <p id="error-desc" class="text-xs sm:text-sm text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed"></p>
+    </div>
+
+    <!-- Active Shared View -->
+    <div id="content-box" class="hidden space-y-4">
+      <!-- Summary + Progress Card -->
+      <section class="mc-card p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div id="shared-subtitle" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"></div>
+            <h1 id="shared-title" dir="auto" class="nordic-serif text-2xl font-bold text-[var(--text-primary)] mt-0.5 leading-snug"></h1>
+          </div>
+          <div class="text-end shrink-0">
+            <div id="shared-pct" class="font-mono text-3xl font-bold tabular-nums text-[var(--text-primary)] leading-none">0%</div>
+            <div id="shared-counts" class="text-xs text-[var(--text-muted)] mt-1 tabular-nums"></div>
+          </div>
+        </div>
+        <div id="shared-led" class="led-bar">
+          <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+          <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+          <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <span id="shared-live-hint" class="text-[var(--text-muted)] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)]"></span>
+            <span id="shared-live-text"></span>
+          </span>
+          <button id="btn-hide-done" type="button" onclick="toggleHideDone()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors">
+            <i id="hide-done-icon" class="fa-regular fa-eye text-[10px]"></i>
+            <span id="hide-done-label"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Items List -->
+      <section id="shared-list-container" class="space-y-3"></section>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1F2421] dark:bg-[#F8FAFC] text-white dark:text-[#0E1014] text-xs font-semibold shadow-lg opacity-0 translate-y-2 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    const TOKEN = window.location.pathname.split('/s/')[1]?.split('/')[0]?.split('?')[0] || '';
+    let sharedData = null;
+    let guestLang = 'en';
+    let hideDone = false;
+    let openEditId = null;
+
+    const G_I18N = {
+      he: {
+        dir: 'rtl',
+        loading: 'טוען רשימה משותפת...',
+        sharedBadge: 'רשימה משותפת',
+        tobuyBadge: 'רשימת קניות משותפת',
+        errTitle: 'הקישור אינו פעיל או שפג תוקפו',
+        errDesc: 'בקשו מבעל הטיול לשלוח קישור חדש מעמוד השיתוף ב-packMe.',
+        errTempTitle: 'לא ניתן לטעון את הרשימה כרגע',
+        errTempDesc: 'אירעה שגיאה זמנית. לחצו על כפתור הרענון למעלה כדי לנסות שוב.',
+        liveEditHint: 'ללא צורך בהתחברות — כל סימון נשמר ומסונכרן מיידית',
+        viewOnlyHint: 'מצב צפייה בלבד',
+        hideDone: 'הסתר פריטים שהושלמו',
+        packedOf: (a, b) => `${a} / ${b} נארזו`,
+        boughtOf: (a, b) => `${a} / ${b} נקנו`,
+        allDone: 'הכל הושלם! 🎉',
+        emptyList: 'אין פריטים להצגה בתצוגה זו.',
+        qtyLabel: 'כמות נדרשת',
+        noteLabel: 'הערה',
+        saveBtn: 'שמור',
+        cancelBtn: 'ביטול',
+        savedToast: 'נשמר ✓',
+        refreshedToast: 'הרשימה רועננה ✓',
+        toBuyPill: 'לקנות',
+        boughtReadyPill: 'נקנה · ממתין לאריזה',
+        confirmPackUnbought: (name) => `"${name}" עדיין מסומן לקנייה.\nלסמן כ״נקנה ונארז״?`,
+        cats: { clothing: 'ביגוד והנעלה', electronics: 'אלקטרוניקה וגאדג׳טים', toiletries: 'טואלטיקה, בריאות והיגיינה', flight: 'טיסה, אביזרים ושונות' },
+        bags: { carry_on: 'תיק יד', checked: 'מזוודה', car_stroller: 'רכב / עגלה', morning_of: 'בוקר היציאה' },
+        stores: { 'Pharmacy': 'בית מרקחת / פארם', 'Electronics': 'אלקטרוניקה', 'Outdoor & Gear': 'ציוד טיולים', 'Supermarket': 'סופרמרקט', 'Clothing': 'ביגוד והנעלה', 'Baby & Kids': 'תינוקות וילדים', 'General': 'כללי' },
+      },
+      ru: {
+        dir: 'ltr',
+        loading: 'Загружаем общий список...',
+        sharedBadge: 'Общий список',
+        tobuyBadge: 'Список покупок',
+        errTitle: 'Ссылка недействительна или устарела',
+        errDesc: 'Попросите владельца поездки отправить новую ссылку из packMe.',
+        errTempTitle: 'Не удалось загрузить список',
+        errTempDesc: 'Временная ошибка. Нажмите кнопку обновления сверху, чтобы попробовать снова.',
+        liveEditHint: 'Вход не нужен — отметки сразу синхронизируются',
+        viewOnlyHint: 'Только просмотр',
+        hideDone: 'Скрыть выполненное',
+        packedOf: (a, b) => `${a} / ${b} собрано`,
+        boughtOf: (a, b) => `${a} / ${b} куплено`,
+        allDone: 'Всё готово! 🎉',
+        emptyList: 'В этом списке пока нет позиций.',
+        qtyLabel: 'Количество',
+        noteLabel: 'Заметка',
+        saveBtn: 'Сохранить',
+        cancelBtn: 'Отмена',
+        savedToast: 'Сохранено ✓',
+        refreshedToast: 'Обновлено ✓',
+        toBuyPill: 'Купить',
+        boughtReadyPill: 'Куплено · ещё не в сумке',
+        confirmPackUnbought: (name) => `«${name}» ещё в списке покупок.\nОтметить как «Куплено и собрано»?`,
+        cats: { clothing: 'Одежда и обувь', electronics: 'Электроника', toiletries: 'Гигиена и здоровье', flight: 'Перелёт и аксессуары' },
+        bags: { carry_on: 'Ручная кладь', checked: 'Чемодан', car_stroller: 'Машина / коляска', morning_of: 'Утром' },
+        stores: { 'Pharmacy': 'Аптека', 'Electronics': 'Электроника', 'Outdoor & Gear': 'Туризм и спорт', 'Supermarket': 'Супермаркет', 'Clothing': 'Одежда', 'Baby & Kids': 'Дети и малыши', 'General': 'Общее' },
+      },
+      en: {
+        dir: 'ltr',
+        loading: 'Loading shared list...',
+        sharedBadge: 'Shared List',
+        tobuyBadge: 'Shared Shopping List',
+        errTitle: 'This share link has expired or been revoked',
+        errDesc: 'Ask the trip owner to share a fresh link from packMe.',
+        errTempTitle: 'Could not load this list right now',
+        errTempDesc: 'Something went wrong temporarily. Tap the refresh button above to try again.',
+        liveEditHint: 'No login needed — changes sync live automatically',
+        viewOnlyHint: 'View-only shared list',
+        hideDone: 'Hide completed',
+        packedOf: (a, b) => `${a} / ${b} packed`,
+        boughtOf: (a, b) => `${a} / ${b} bought`,
+        allDone: 'All set! 🎉',
+        emptyList: 'No items to show here.',
+        qtyLabel: 'Quantity',
+        noteLabel: 'Note',
+        saveBtn: 'Save',
+        cancelBtn: 'Cancel',
+        savedToast: 'Saved ✓',
+        refreshedToast: 'List refreshed ✓',
+        toBuyPill: 'To Buy',
+        boughtReadyPill: 'Bought · ready to pack',
+        confirmPackUnbought: (name) => `"${name}" is still on the To Buy list.\nMark it as Bought & Packed?`,
+        cats: { clothing: 'Clothing & Footwear', electronics: 'Electronics & Gadgets', toiletries: 'Toiletries & Health', flight: 'Flight & Accessories' },
+        bags: { carry_on: 'Carry-on', checked: 'Checked', car_stroller: 'Car / Stroller', morning_of: 'Morning Of' },
+        stores: { 'Pharmacy': 'Pharmacy', 'Electronics': 'Electronics', 'Outdoor & Gear': 'Outdoor & Gear', 'Supermarket': 'Supermarket', 'Clothing': 'Clothing', 'Baby & Kids': 'Baby & Kids', 'General': 'General' },
+      }
+    };
+
+    function gt(k, ...args) {
+      const pack = G_I18N[guestLang] || G_I18N.en;
+      const v = pack[k] !== undefined ? pack[k] : G_I18N.en[k];
+      return typeof v === 'function' ? v(...args) : v;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showGuestToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function applyGuestTheme() {
+      const saved = localStorage.getItem('packme_theme');
+      const isDark = saved === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isDark ? '#0E1014' : '#FAF8F4');
+    }
+    function toggleGuestTheme() {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem('packme_theme', nextDark ? 'dark' : 'light'); } catch (_) {}
+      applyGuestTheme();
+    }
+
+    function setGuestLang(lang) {
+      guestLang = G_I18N[lang] ? lang : 'en';
+      document.documentElement.lang = guestLang;
+      document.documentElement.dir = gt('dir');
+      const sel = document.getElementById('lang-select');
+      if (sel) sel.value = guestLang;
+      if (sharedData) renderSharedView();
+    }
+
+    function toggleHideDone() {
+      hideDone = !hideDone;
+      renderSharedView();
+    }
+
+    function getLocalizedText(item) {
+      const pk = item.preset_key || item.trip_item_preset_key;
+      const tr = sharedData && sharedData.preset_translations && pk ? sharedData.preset_translations[pk] : null;
+      if (tr && tr.text && tr.text[guestLang]) return tr.text[guestLang];
+      return item.text || item.title || '';
+    }
+
+    async function loadSharedList(manual = false) {
+      if (!TOKEN) { showError(); return; }
+      try {
+        const res = await fetch(`/api/shared/${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
+        if (!res.ok) { showError(res.status !== 404); return; }
+        sharedData = await res.json();
+        if (!manual && sharedData.lang && G_I18N[sharedData.lang]) {
+          guestLang = sharedData.lang;
+        }
+        document.documentElement.lang = guestLang;
+        document.documentElement.dir = gt('dir');
+        document.getElementById('lang-select').value = guestLang;
+        document.getElementById('loading-box').classList.add('hidden');
+        document.getElementById('error-box').classList.add('hidden');
+        document.getElementById('content-box').classList.remove('hidden');
+        renderSharedView();
+        if (manual) showGuestToast(gt('refreshedToast'));
+      } catch (_) {
+        showError(true);
+      }
+    }
+
+    function showError(isTemporary = false) {
+      document.getElementById('loading-box').classList.add('hidden');
+      document.getElementById('content-box').classList.add('hidden');
+      document.getElementById('error-box').classList.remove('hidden');
+      document.getElementById('error-title').textContent = isTemporary ? gt('errTempTitle') : gt('errTitle');
+      document.getElementById('error-desc').textContent = isTemporary ? gt('errTempDesc') : gt('errDesc');
+    }
+
+    async function patchShared(itemId, body) {
+      if (!sharedData || !sharedData.allow_edit) return;
+      try {
+        const res = await fetch(`/api/shared/${encodeURIComponent(TOKEN)}/items/${itemId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          if (res.status === 404) showError();
+          return;
+        }
+        const updated = await res.json();
+        if (sharedData.scope_type === 'tobuy') {
+          const idx = sharedData.shopping_items.findIndex(s => s.id === itemId);
+          if (idx !== -1) sharedData.shopping_items[idx] = updated;
+        } else {
+          const idx = sharedData.items.findIndex(i => i.id === itemId);
+          if (idx !== -1) sharedData.items[idx] = updated;
+          if (updated.status === 'packed') {
+            (sharedData.shopping_items || []).forEach(si => {
+              if (si.trip_item_id === itemId) si.status = 'bought';
+            });
+          }
+        }
+        renderSharedView();
+        showGuestToast(gt('savedToast'));
+      } catch (_) {}
+    }
+
+    function getLinkedShopForItem(itemId) {
+      return (sharedData && sharedData.shopping_items || []).find(si => si.trip_item_id === itemId) || null;
+    }
+
+    function getGuestTravelerColor(name) {
+      const found = (sharedData && sharedData.travelers || []).find(t => t && t.name === name);
+      return (found && found.color) ? found.color : '#B8522E';
+    }
+
+    function toggleChecklistItem(id) {
+      if (!sharedData || !sharedData.allow_edit) return;
+      const item = sharedData.items.find(i => i.id === id);
+      if (!item) return;
+      const nextStatus = item.status === 'packed' ? 'pending' : 'packed';
+      if (nextStatus === 'packed') {
+        const linkedShop = getLinkedShopForItem(id);
+        const isUnbought = (linkedShop && linkedShop.status === 'to_buy') || (!linkedShop && item.errand_tag === 'to_buy');
+        if (isUnbought && !window.confirm(gt('confirmPackUnbought', getLocalizedText(item)))) {
+          return;
+        }
+      }
+      patchShared(id, { status: nextStatus });
+    }
+
+    function stepChecklistQtyPacked(id, delta) {
+      if (!sharedData || !sharedData.allow_edit) return;
+      const item = sharedData.items.find(i => i.id === id);
+      if (!item) return;
+      const req = Math.max(1, item.qty_required || 1);
+      const cur = item.status === 'packed' ? req : Math.max(0, Math.min(req, item.qty_packed || 0));
+      const next = Math.max(0, Math.min(req, cur + delta));
+      if (next === cur) return;
+      if (next >= req) {
+        const linkedShop = getLinkedShopForItem(id);
+        const isUnbought = (linkedShop && linkedShop.status === 'to_buy') || (!linkedShop && item.errand_tag === 'to_buy');
+        if (isUnbought && !window.confirm(gt('confirmPackUnbought', getLocalizedText(item)))) {
+          return;
+        }
+      }
+      patchShared(id, { qty_packed: next });
+    }
+
+    function toggleShopItem(id) {
+      if (!sharedData || !sharedData.allow_edit) return;
+      const si = sharedData.shopping_items.find(s => s.id === id);
+      if (!si) return;
+      patchShared(id, { status: si.status === 'bought' ? 'to_buy' : 'bought' });
+    }
+
+    function stepShopQty(id, delta) {
+      if (!sharedData || !sharedData.allow_edit) return;
+      const si = sharedData.shopping_items.find(s => s.id === id);
+      if (!si) return;
+      const next = Math.max(1, Math.min(99, (si.quantity || 1) + delta));
+      if (next === (si.quantity || 1)) return;
+      patchShared(id, { quantity: next });
+    }
+
+    function toggleInlineEdit(id) {
+      openEditId = openEditId === id ? null : id;
+      renderSharedView();
+    }
+
+    function saveInlineChecklistEdit(e, id) {
+      e.preventDefault();
+      const qtyReq = Math.max(1, Math.min(99, parseInt(document.getElementById(`edit-qty-${id}`)?.value || '1', 10) || 1));
+      const note = (document.getElementById(`edit-note-${id}`)?.value || '').trim();
+      openEditId = null;
+      patchShared(id, { qty_required: qtyReq, note });
+    }
+
+    function saveInlineShopEdit(e, id) {
+      e.preventDefault();
+      const quantity = Math.max(1, Math.min(99, parseInt(document.getElementById(`edit-sqty-${id}`)?.value || '1', 10) || 1));
+      const spec_note = (document.getElementById(`edit-snote-${id}`)?.value || '').trim();
+      openEditId = null;
+      patchShared(id, { quantity, spec_note });
+    }
+
+    function renderSharedView() {
+      if (!sharedData) return;
+      const isToBuy = sharedData.scope_type === 'tobuy';
+      document.title = `${sharedData.label || sharedData.trip_title} — packMe`;
+      document.getElementById('shared-mode-badge').textContent = isToBuy ? gt('tobuyBadge') : gt('sharedBadge');
+      document.getElementById('shared-subtitle').textContent = sharedData.destination
+        ? `${sharedData.trip_title} · ${sharedData.destination}`
+        : sharedData.trip_title;
+      document.getElementById('shared-title').textContent = sharedData.label || sharedData.trip_title;
+      document.getElementById('shared-live-text').textContent = sharedData.allow_edit ? gt('liveEditHint') : gt('viewOnlyHint');
+      document.getElementById('hide-done-label').textContent = gt('hideDone');
+      document.getElementById('hide-done-icon').className = hideDone ? 'fa-regular fa-eye-slash text-[10px]' : 'fa-regular fa-eye text-[10px]';
+      const hideBtn = document.getElementById('btn-hide-done');
+      hideBtn.className = hideDone
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--accent-done-border)] bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] inline-flex items-center gap-1.5 transition-colors'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors';
+
+      const container = document.getElementById('shared-list-container');
+
+      if (isToBuy) {
+        const all = sharedData.shopping_items || [];
+        const done = all.filter(s => s.status === 'bought').length;
+        const pct = all.length > 0 ? Math.round((done / all.length) * 100) : 100;
+        updateProgressHeader(pct, gt('boughtOf', done, all.length));
+
+        const visible = hideDone ? all.filter(s => s.status !== 'bought') : all;
+        if (!visible.length) {
+          container.innerHTML = `<div class="mc-card p-8 text-center text-sm text-[var(--text-muted)]">${esc(all.length ? gt('allDone') : gt('emptyList'))}</div>`;
+          return;
+        }
+        const byStore = {};
+        visible.forEach(si => {
+          const st = si.store || 'General';
+          if (!byStore[st]) byStore[st] = [];
+          byStore[st].push(si);
+        });
+        container.innerHTML = Object.entries(byStore).map(([st, list]) => {
+          const storeLabel = (gt('stores') && gt('stores')[st]) || st;
+          return `
+            <div class="mc-card overflow-hidden">
+              <div class="px-4 py-2.5 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+                <h2 class="nordic-serif text-sm font-semibold text-[var(--text-primary)]">${esc(storeLabel)}</h2>
+                <span class="font-mono text-[11px] text-[var(--text-muted)]">${list.filter(x => x.status === 'bought').length}/${list.length}</span>
+              </div>
+              <div class="divide-y divide-[var(--border-hairline)]">
+                ${list.map(si => {
+                  const isBought = si.status === 'bought';
+                  const isEditing = openEditId === si.id;
+                  return `
+                    <div class="px-4 py-3 ${isBought ? 'opacity-70' : ''}">
+                      <div class="flex items-center justify-between gap-2.5">
+                        <button type="button" onclick="toggleShopItem('${si.id}')" class="flex items-start sm:items-center gap-3 flex-1 min-w-0 text-start">
+                          <span class="mt-0.5 sm:mt-0 w-6 h-6 rounded-md flex items-center justify-center shrink-0 border transition-colors ${isBought ? 'bg-[var(--accent-done)] border-[var(--accent-done)] text-white dark:text-[#0E1014] rounded-full' : 'border-[var(--border-strong)] dark:border-white/30'}">
+                            ${isBought ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                          </span>
+                          <span class="min-w-0 flex-1">
+                            <span dir="auto" class="block text-[15px] font-medium ${isBought ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${esc(getLocalizedText(si))}</span>
+                            ${si.spec_note ? `<span dir="auto" class="note-sticker mt-1"><i class="fa-regular fa-note-sticky text-[10px]"></i><span>${esc(si.spec_note)}</span></span>` : ''}
+                          </span>
+                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${sharedData.allow_edit ? `
+                            <div class="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] overflow-hidden">
+                              <button type="button" onclick="stepShopQty('${si.id}', -1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">−</button>
+                              <span class="px-1.5 font-mono text-xs font-bold tabular-nums">×${si.quantity || 1}</span>
+                              <button type="button" onclick="stepShopQty('${si.id}', 1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">+</button>
+                            </div>
+                            <button type="button" onclick="toggleInlineEdit('${si.id}')" class="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center justify-center"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                          ` : `<span class="font-mono text-xs font-bold text-[var(--text-muted)]">×${si.quantity || 1}</span>`}
+                        </div>
+                      </div>
+                      ${isEditing ? `
+                        <form onsubmit="saveInlineShopEdit(event, '${si.id}')" class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-end gap-2">
+                          <div class="w-20">
+                            <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">${esc(gt('qtyLabel'))}</label>
+                            <input id="edit-sqty-${si.id}" type="number" min="1" max="99" value="${si.quantity || 1}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm tabular-nums text-[var(--text-primary)]" />
+                          </div>
+                          <div class="flex-1 min-w-[160px]">
+                            <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">${esc(gt('noteLabel'))}</label>
+                            <input id="edit-snote-${si.id}" dir="auto" type="text" value="${esc(si.spec_note || '')}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)]" />
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="toggleInlineEdit('${si.id}')" class="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)]">${esc(gt('cancelBtn'))}</button>
+                            <button type="submit" class="mc-cta px-3.5 py-1.5 rounded-lg text-xs font-bold">${esc(gt('saveBtn'))}</button>
+                          </div>
+                        </form>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // Checklist view
+      const all = (sharedData.items || []).filter(i => i.status !== 'skipped');
+      const packed = all.filter(i => i.status === 'packed').length;
+      const pct = all.length > 0 ? Math.round((packed / all.length) * 100) : 100;
+      updateProgressHeader(pct, gt('packedOf', packed, all.length));
+
+      const visible = hideDone ? all.filter(i => i.status !== 'packed') : all;
+      if (!visible.length) {
+        container.innerHTML = `<div class="mc-card p-8 text-center text-sm text-[var(--text-muted)]">${esc(all.length ? gt('allDone') : gt('emptyList'))}</div>`;
+        return;
+      }
+
+      const customCats = Array.isArray(sharedData.custom_categories) ? sharedData.custom_categories : [];
+      const customCatNames = Object.fromEntries(customCats.map(c => [c.id, c.name]));
+      const catOrder = ['clothing', 'electronics', 'toiletries', 'flight'];
+      customCats.forEach(c => { if (c && c.id && !catOrder.includes(c.id)) catOrder.push(c.id); });
+      const groups = {};
+      visible.forEach(it => {
+        const c = it.category || 'flight';
+        if (!catOrder.includes(c)) catOrder.push(c);
+        if (!groups[c]) groups[c] = [];
+        groups[c].push(it);
+      });
+
+      container.innerHTML = catOrder.filter(c => groups[c] && groups[c].length).map(cid => {
+        const list = groups[cid];
+        const catName = (gt('cats') && gt('cats')[cid]) || customCatNames[cid] || cid;
+        const catDone = list.filter(i => i.status === 'packed').length;
+        return `
+          <div class="mc-card overflow-hidden">
+            <div class="px-4 py-2.5 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+              <h2 class="nordic-serif text-sm font-semibold text-[var(--text-primary)]">${esc(catName)}</h2>
+              <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded ${catDone === list.length ? 'bg-[var(--accent-done-bg)] text-[var(--status-packed-text)]' : 'text-[var(--text-muted)]'}">${catDone}/${list.length}</span>
+            </div>
+            <div class="divide-y divide-[var(--border-hairline)]">
+              ${list.map(item => {
+                const isPacked = item.status === 'packed';
+                const qtyReq = Math.max(1, item.qty_required || 1);
+                const qtyPk = isPacked ? qtyReq : Math.max(0, Math.min(qtyReq, item.qty_packed || 0));
+                const isPartial = !isPacked && qtyReq > 1 && qtyPk > 0;
+                const isEditing = openEditId === item.id;
+                const bagLbl = item.bag_type && gt('bags')[item.bag_type] ? gt('bags')[item.bag_type] : '';
+                const linkedShop = getLinkedShopForItem(item.id);
+                const isToBuy = !isPacked && ((linkedShop && linkedShop.status === 'to_buy') || (!linkedShop && item.errand_tag === 'to_buy'));
+                const isBoughtUnpacked = !isPacked && linkedShop && linkedShop.status === 'bought';
+                const shopBadgeHtml = isToBuy
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/12 text-[#B45309] dark:text-[#F59E0B] border border-amber-500/35"><i class="fa-solid fa-cart-shopping text-[9px]"></i><span>${esc(gt('toBuyPill'))}</span></span>`
+                  : isBoughtUnpacked
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)]"><i class="fa-solid fa-bag-shopping text-[9px]"></i><span>${esc(gt('boughtReadyPill'))}</span></span>`
+                    : '';
+                const travelerHtml = item.traveler
+                  ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-body)]"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${getGuestTravelerColor(item.traveler)}"></span><span dir="auto">${esc(item.traveler)}</span></span>`
+                  : '';
+                const rowTone = [
+                  item.is_essential ? 'mc-row--essential' : '',
+                  isToBuy ? 'mc-row--tobuy' : (isBoughtUnpacked ? 'mc-row--bought' : '')
+                ].filter(Boolean).join(' ');
+                return `
+                  <div class="px-4 py-3 ${rowTone}">
+                    <div class="flex items-center justify-between gap-2.5">
+                      <button type="button" onclick="toggleChecklistItem('${item.id}')" class="flex items-start sm:items-center gap-3 flex-1 min-w-0 text-start">
+                        <span class="mt-0.5 sm:mt-0 w-6 h-6 rounded-md flex items-center justify-center shrink-0 border transition-colors ${isPacked ? 'bg-[var(--accent-done)] border-[var(--accent-done)] text-white dark:text-[#0E1014] rounded-full' : isPartial ? 'border-amber-500 bg-amber-500/15 rounded-full' : 'border-[var(--border-strong)] dark:border-white/30'}">
+                          ${isPacked ? '<i class="fa-solid fa-check text-xs"></i>' : isPartial ? '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>' : ''}
+                        </span>
+                        <span class="min-w-0 flex-1">
+                          <span class="flex flex-wrap items-center gap-1.5">
+                            ${item.is_essential ? '<i class="fa-solid fa-star text-amber-500 text-[10px]"></i>' : ''}
+                            <span dir="auto" class="text-[15px] font-medium break-words ${isPacked ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${esc(getLocalizedText(item))}</span>
+                            ${bagLbl ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-[#0369A1] dark:text-[#38BDF8] border border-sky-500/25">${esc(bagLbl)}</span>` : ''}
+                            ${shopBadgeHtml}
+                          </span>
+                          ${(travelerHtml || item.note) ? `<span class="flex flex-wrap items-center gap-2 mt-1">${travelerHtml}${item.note ? `<span dir="auto" class="note-sticker"><i class="fa-regular fa-note-sticky text-[10px]"></i><span>${esc(item.note)}</span></span>` : ''}</span>` : ''}
+                        </span>
+                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${(qtyReq > 1 && sharedData.allow_edit) ? `
+                          <div class="inline-flex items-center rounded-lg border ${isPacked ? 'border-[var(--accent-done-border)] bg-[var(--accent-done-bg)]' : isPartial ? 'border-amber-500/40 bg-amber-500/10' : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)]'} overflow-hidden">
+                            <button type="button" onclick="stepChecklistQtyPacked('${item.id}', -1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">−</button>
+                            <span class="px-1.5 font-mono text-xs font-bold tabular-nums">${qtyPk}/${qtyReq}</span>
+                            <button type="button" onclick="stepChecklistQtyPacked('${item.id}', 1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">+</button>
+                          </div>
+                        ` : qtyReq > 1 ? `<span class="font-mono text-xs font-bold text-[var(--text-muted)]">${qtyPk}/${qtyReq}</span>` : ''}
+                        ${sharedData.allow_edit ? `
+                          <button type="button" onclick="toggleInlineEdit('${item.id}')" class="w-8 h-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center justify-center"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                        ` : ''}
+                      </div>
+                    </div>
+                    ${isEditing ? `
+                      <form onsubmit="saveInlineChecklistEdit(event, '${item.id}')" class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-end gap-2">
+                        <div class="w-24">
+                          <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">${esc(gt('qtyLabel'))}</label>
+                          <input id="edit-qty-${item.id}" type="number" min="1" max="99" value="${qtyReq}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm tabular-nums text-[var(--text-primary)]" />
+                        </div>
+                        <div class="flex-1 min-w-[160px]">
+                          <label class="block text-[10px] font-semibold text-[var(--text-muted)] mb-1">${esc(gt('noteLabel'))}</label>
+                          <input id="edit-note-${item.id}" dir="auto" type="text" value="${esc(item.note || '')}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)]" />
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="toggleInlineEdit('${item.id}')" class="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)]">${esc(gt('cancelBtn'))}</button>
+                          <button type="submit" class="mc-cta px-3.5 py-1.5 rounded-lg text-xs font-bold">${esc(gt('saveBtn'))}</button>
+                        </div>
+                      </form>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateProgressHeader(pct, countText) {
+      const pctEl = document.getElementById('shared-pct');
+      pctEl.textContent = `${pct}%`;
+      pctEl.className = pct === 100
+        ? 'font-mono text-3xl font-bold tabular-nums text-[var(--accent-done)] leading-none'
+        : 'font-mono text-3xl font-bold tabular-nums text-[var(--text-primary)] leading-none';
+      document.getElementById('shared-counts').textContent = countText;
+      const lit = Math.round((pct / 100) * 12);
+      document.querySelectorAll('#shared-led .led-seg').forEach((seg, idx) => {
+        seg.classList.toggle('led-seg--on', idx < lit);
+      });
+    }
+
+    applyGuestTheme();
+    loadSharedList(false);
+  </script>
+</body>
+</html>

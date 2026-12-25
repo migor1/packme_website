@@ -1,11 +1,12 @@
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 import uuid
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 ItemStatus = Literal["pending", "packed", "skipped"]
-ItemCategory = Literal["clothing", "electronics", "toiletries", "flight"]
+ItemCategory = Annotated[str, Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")]
+BagType = Literal["carry_on", "checked", "car_stroller", "morning_of"]
 ErrandTag = Literal["to_buy", "laundry"]
 LaundrySourceType = Literal["hotel", "external"]
 LaundryPaymentStatus = Literal["paid", "room_folio", "pay_on_pickup"]
@@ -37,11 +38,26 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class TravelerProfile(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    color: str = Field(default="#2F5D46", max_length=24)
+
+
+class CustomCategoryDef(BaseModel):
+    id: str = Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")
+    name: str = Field(min_length=1, max_length=60)
+    icon: str = Field(default="fa-tag", max_length=40)
+
+
 class UserPreferencesUpdate(BaseModel):
     dark_mode: bool | None = None
     sound_enabled: bool | None = None
-    current_view: Literal["categorized", "original"] | None = None
+    current_view: Literal["categorized", "original", "person", "bag"] | None = None
     language: LanguageCode | None = None
+    clock_format: Literal["auto", "24h", "12h"] | None = None
+    default_currency: Literal["auto", "USD", "ILS", "EUR", "GBP"] | None = None
+    family_members: list[TravelerProfile] | None = None
+    custom_categories: list[CustomCategoryDef] | None = None
 
 
 class UserResponse(BaseModel):
@@ -158,6 +174,7 @@ class MasterListReorderRequest(BaseModel):
 class MasterListUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=500)
+    next_time_note: str | None = Field(default=None, max_length=1500)
 
 
 class MasterListSummaryResponse(BaseModel):
@@ -168,6 +185,7 @@ class MasterListSummaryResponse(BaseModel):
     description: str
     activity_tag: str
     profile_tags: dict
+    next_time_note: str = ""
     item_count: int
     created_at: datetime
     updated_at: datetime
@@ -190,10 +208,20 @@ class CreateTripFromMasterRequest(BaseModel):
 class ChecklistItemCreate(BaseModel):
     text: str = Field(min_length=1, max_length=300)
     category: ItemCategory = "flight"
+    preset_key: str | None = Field(default=None, max_length=80)
     note: str = Field(default="", max_length=500)
     errand_tag: ErrandTag | None = None
     is_return_only: bool = False
+    traveler: str | None = Field(default=None, max_length=60)
+    qty_required: int = Field(default=1, ge=1, le=99)
+    qty_packed: int = Field(default=0, ge=0, le=99)
+    bag_type: BagType | None = None
+    is_essential: bool = False
     sync_to_master: bool = False
+
+
+class ChecklistItemBulkCreate(BaseModel):
+    items: list[ChecklistItemCreate] = Field(min_length=1, max_length=100)
 
 
 class ChecklistItemUpdate(BaseModel):
@@ -202,6 +230,11 @@ class ChecklistItemUpdate(BaseModel):
     status: ItemStatus | None = None
     errand_tag: ErrandTag | None = None
     is_return_only: bool | None = None
+    traveler: str | None = Field(default=None, max_length=60)
+    qty_required: int | None = Field(default=None, ge=1, le=99)
+    qty_packed: int | None = Field(default=None, ge=0, le=99)
+    bag_type: BagType | None = None
+    is_essential: bool | None = None
     note: str | None = Field(default=None, max_length=500)
 
 
@@ -217,6 +250,11 @@ class ChecklistItemResponse(BaseModel):
     status: str
     errand_tag: str | None = None
     is_return_only: bool = False
+    traveler: str | None = None
+    qty_required: int = 1
+    qty_packed: int = 0
+    bag_type: str | None = None
+    is_essential: bool = False
     note: str
     updated_at: datetime
 
@@ -236,6 +274,7 @@ class TripCreate(BaseModel):
     timezone: str = Field(default="", max_length=64)
     start_date: date | None = None
     end_date: date | None = None
+    travelers: list[TravelerProfile] | None = None
     seed_defaults: bool = True
     clone_from_trip_id: uuid.UUID | None = None
     source_master_list_id: uuid.UUID | None = None
@@ -252,6 +291,9 @@ class TripUpdate(BaseModel):
     checkout_remind_15m: bool | None = None
     start_date: date | None = None
     end_date: date | None = None
+    travelers: list[TravelerProfile] | None = None
+    next_time_note: str | None = Field(default=None, max_length=1500)
+    sync_next_time_to_master: bool = False
     status: TripStatus | None = None
 
 
@@ -265,6 +307,7 @@ class TripSummaryResponse(BaseModel):
     id: uuid.UUID
     source_master_list_id: uuid.UUID | None = None
     source_master_list_title: str | None = None
+    source_master_next_time_note: str | None = None
     title: str
     destination: str
     timezone: str = ""
@@ -275,6 +318,8 @@ class TripSummaryResponse(BaseModel):
     checkout_remind_15m: bool = True
     start_date: date | None
     end_date: date | None
+    travelers: list[dict] = Field(default_factory=list)
+    next_time_note: str = ""
     status: str
     created_at: datetime
     updated_at: datetime
@@ -591,3 +636,64 @@ class OpsFeedbackUpdate(BaseModel):
     status: FeedbackStatus | None = None
     visibility: FeedbackVisibility | None = None
     admin_note: str | None = Field(default=None, max_length=2000)
+
+
+# --- No-Login Scoped Guest Share Links ---
+
+ShareScopeType = Literal["checklist", "tobuy"]
+
+
+class TripShareLinkCreate(BaseModel):
+    scope_type: ShareScopeType = "checklist"
+    traveler_filter: str | None = Field(default=None, max_length=60)
+    store_filter: str | None = Field(default=None, max_length=80)
+    bag_filter: BagType | None = None
+    essential_only: bool = False
+    label: str = Field(default="", max_length=160)
+    lang: LanguageCode = "en"
+    allow_edit: bool = True
+    expires_in_days: int = Field(default=14, ge=1, le=90)
+
+
+class TripShareLinkResponse(BaseModel):
+    id: uuid.UUID
+    token: str
+    url_path: str
+    scope_type: str
+    traveler_filter: str | None = None
+    store_filter: str | None = None
+    bag_filter: str | None = None
+    essential_only: bool = False
+    label: str
+    lang: str
+    allow_edit: bool
+    expires_at: datetime
+    created_at: datetime
+    last_accessed_at: datetime | None = None
+
+
+class SharedTripPayloadResponse(BaseModel):
+    trip_title: str
+    destination: str
+    start_date: date | None = None
+    scope_type: str
+    label: str
+    lang: str
+    allow_edit: bool
+    expires_at: datetime
+    travelers: list[dict] = Field(default_factory=list)
+    custom_categories: list[dict] = Field(default_factory=list)
+    items: list[ChecklistItemResponse] = Field(default_factory=list)
+    shopping_items: list[ShoppingItemResponse] = Field(default_factory=list)
+    preset_translations: dict = Field(default_factory=dict)
+
+
+class SharedItemPatchRequest(BaseModel):
+    # Checklist fields
+    status: Literal["pending", "packed", "skipped", "to_buy", "bought"] | None = None
+    qty_packed: int | None = Field(default=None, ge=0, le=99)
+    qty_required: int | None = Field(default=None, ge=1, le=99)
+    note: str | None = Field(default=None, max_length=500)
+    # To Buy fields
+    quantity: int | None = Field(default=None, ge=1, le=99)
+    spec_note: str | None = Field(default=None, max_length=500)

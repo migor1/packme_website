@@ -59,6 +59,7 @@ class MasterList(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     activity_tag: Mapped[str] = mapped_column(String(40), nullable=False, default="custom")
     profile_tags: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)
+    next_time_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
@@ -112,6 +113,8 @@ class Trip(Base):
     checkout_remind_15m: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    travelers: Mapped[list] = mapped_column(JSONType, nullable=False, default=list)
+    next_time_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # 'active' | 'archived'
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
@@ -160,6 +163,11 @@ class ChecklistItem(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # 'pending' | 'packed' | 'skipped'
     errand_tag: Mapped[str | None] = mapped_column(String(20), nullable=True, default=None)  # None | 'to_buy' | 'laundry'
     is_return_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # True for '+ Bought on trip' (Checkout Sweep only)
+    traveler: Mapped[str | None] = mapped_column(String(60), nullable=True, default=None)
+    qty_required: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    qty_packed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    bag_type: Mapped[str | None] = mapped_column(String(24), nullable=True, default=None)  # 'carry_on' | 'checked' | 'car_stroller' | 'morning_of'
+    is_essential: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
@@ -304,3 +312,33 @@ class Feedback(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     user: Mapped["User | None"] = relationship("User")
+
+
+class TripShareLink(Base):
+    """Scoped, expiring no-login check-off link for family members (e.g. Dad's bag or Pharmacy run)."""
+
+    __tablename__ = "trip_share_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    scope_type: Mapped[str] = mapped_column(String(16), nullable=False, default="checklist")  # 'checklist' | 'tobuy'
+    traveler_filter: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    store_filter: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    bag_filter: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    essential_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    label: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    lang: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    allow_edit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_revoked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_accessed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    trip: Mapped["Trip"] = relationship("Trip")
+    user: Mapped["User"] = relationship("User")

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hmac
 from pathlib import Path
+import secrets
 import time
 import uuid
 
@@ -34,6 +35,7 @@ from app.models import (
     PackingEvent,
     ShoppingItem,
     Trip,
+    TripShareLink,
     User,
     utcnow,
 )
@@ -42,6 +44,7 @@ from app.presets import (
     LanguageCode,
     compose_preset_items,
     list_preset_catalog,
+    list_preset_library,
 )
 from app.schemas import (
     ActivityTagStat,
@@ -50,6 +53,7 @@ from app.schemas import (
     AuthStatusResponse,
     CategoryStat,
     ChangePasswordRequest,
+    ChecklistItemBulkCreate,
     ChecklistItemCreate,
     ChecklistItemResponse,
     ChecklistItemUpdate,
@@ -82,6 +86,8 @@ from app.schemas import (
     PruneFromMasterRequest,
     PruningSuggestion,
     RegisterRequest,
+    SharedItemPatchRequest,
+    SharedTripPayloadResponse,
     ShoppingItemCreate,
     ShoppingItemResponse,
     ShoppingItemUpdate,
@@ -93,6 +99,8 @@ from app.schemas import (
     TripDetailResponse,
     TripProgressSummary,
     TripResetRequest,
+    TripShareLinkCreate,
+    TripShareLinkResponse,
     TripSummaryResponse,
     TripUpdate,
     UserPreferencesUpdate,
@@ -121,6 +129,16 @@ async def lifespan(_app: FastAPI):
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN errand_tag VARCHAR(20)"))
             if "is_return_only" not in cols:
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN is_return_only BOOLEAN NOT NULL DEFAULT 0"))
+            if "traveler" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN traveler VARCHAR(60)"))
+            if "qty_required" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN qty_required INTEGER NOT NULL DEFAULT 1"))
+            if "qty_packed" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN qty_packed INTEGER NOT NULL DEFAULT 0"))
+            if "bag_type" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN bag_type VARCHAR(24)"))
+            if "is_essential" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN is_essential BOOLEAN NOT NULL DEFAULT 0"))
             lb_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(laundry_batches)")).fetchall()}
             if lb_cols and "expected_timezone" not in lb_cols:
                 conn.execute(
@@ -141,6 +159,13 @@ async def lifespan(_app: FastAPI):
                 conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_remind_60m BOOLEAN NOT NULL DEFAULT 1"))
             if tr_cols and "checkout_remind_15m" not in tr_cols:
                 conn.execute(text("ALTER TABLE trips ADD COLUMN checkout_remind_15m BOOLEAN NOT NULL DEFAULT 1"))
+            if tr_cols and "travelers" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN travelers JSON NOT NULL DEFAULT '[]'"))
+            if tr_cols and "next_time_note" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN next_time_note TEXT NOT NULL DEFAULT ''"))
+            ml_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(master_lists)")).fetchall()}
+            if ml_cols and "next_time_note" not in ml_cols:
+                conn.execute(text("ALTER TABLE master_lists ADD COLUMN next_time_note TEXT NOT NULL DEFAULT ''"))
     db = SessionLocal()
     try:
         bootstrap_admin_user(db)
@@ -223,6 +248,7 @@ def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
         id=trip.id,
         source_master_list_id=trip.source_master_list_id,
         source_master_list_title=trip.source_master_list.title if trip.source_master_list else None,
+        source_master_next_time_note=(trip.source_master_list.next_time_note or "") if trip.source_master_list else None,
         title=trip.title,
         destination=trip.destination,
         timezone=trip.timezone or "",
@@ -233,6 +259,8 @@ def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
         checkout_remind_15m=bool(trip.checkout_remind_15m) if trip.checkout_remind_15m is not None else True,
         start_date=trip.start_date,
         end_date=trip.end_date,
+        travelers=list(trip.travelers or []),
+        next_time_note=trip.next_time_note or "",
         status=trip.status,
         created_at=trip.created_at,
         updated_at=trip.updated_at,
@@ -340,6 +368,7 @@ def serialize_master_summary(ml: MasterList) -> MasterListSummaryResponse:
         description=ml.description,
         activity_tag=ml.activity_tag,
         profile_tags=ml.profile_tags or {},
+        next_time_note=ml.next_time_note or "",
         item_count=len(ml.items),
         created_at=ml.created_at,
         updated_at=ml.updated_at,
@@ -1050,6 +1079,15 @@ def presets_catalog(
     return list_preset_catalog(lang=lang)
 
 
+@app.get("/api/presets/library")
+def presets_library(
+    lang: LanguageCode = Query(default="he"),
+    _user: User = Depends(get_current_user),
+):
+    """Grouped pre-defined item library for '+ Add Item' autocomplete & bulk picker."""
+    return {"groups": list_preset_library(lang=lang)}
+
+
 @app.get("/api/presets/translations")
 def presets_translations(user: User = Depends(get_current_user)):
     """Return translation map for preset_keys so frontend renders items natively in he/ru/en.
@@ -1231,6 +1269,8 @@ def update_master_list(
         ml.title = payload.title.strip()
     if payload.description is not None:
         ml.description = payload.description.strip()
+    if payload.next_time_note is not None:
+        ml.next_time_note = payload.next_time_note.strip()
     ml.updated_at = utcnow()
     db.commit()
     refreshed = get_owned_master_or_404(db, master_id, user)
@@ -1367,6 +1407,7 @@ def create_trip_from_master(
         timezone=payload.timezone.strip(),
         start_date=payload.start_date,
         end_date=payload.end_date,
+        travelers=list((user.preferences or {}).get("family_members") or []),
         status="active",
     )
     db.add(trip)
@@ -1413,6 +1454,11 @@ def create_trip(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    initial_travelers = (
+        [t.model_dump() for t in payload.travelers]
+        if payload.travelers is not None
+        else list((user.preferences or {}).get("family_members") or [])
+    )
     trip = Trip(
         user_id=user.id,
         source_master_list_id=payload.source_master_list_id,
@@ -1421,6 +1467,7 @@ def create_trip(
         timezone=payload.timezone.strip(),
         start_date=payload.start_date,
         end_date=payload.end_date,
+        travelers=initial_travelers,
         status="active",
     )
     db.add(trip)
@@ -1444,6 +1491,8 @@ def create_trip(
     elif payload.clone_from_trip_id:
         source_trip = get_owned_trip_or_404(db, payload.clone_from_trip_id, user)
         trip.source_master_list_id = source_trip.source_master_list_id
+        if payload.travelers is None and source_trip.travelers:
+            trip.travelers = list(source_trip.travelers)
         for src in source_trip.items:
             if getattr(src, "is_return_only", False):
                 continue
@@ -1456,6 +1505,11 @@ def create_trip(
                     text=src.text,
                     category=src.category,
                     status="pending",
+                    traveler=src.traveler,
+                    qty_required=src.qty_required or 1,
+                    qty_packed=0,
+                    bag_type=src.bag_type,
+                    is_essential=bool(src.is_essential),
                     note=src.note,
                 )
             )
@@ -1505,6 +1559,20 @@ def update_trip(
         trip.start_date = payload.start_date
     if payload.end_date is not None:
         trip.end_date = payload.end_date
+    if payload.travelers is not None:
+        trip.travelers = [{"name": t.name.strip(), "color": t.color.strip()} for t in payload.travelers if t.name.strip()]
+    if payload.next_time_note is not None:
+        trip.next_time_note = payload.next_time_note.strip()
+        if payload.sync_next_time_to_master and trip.source_master_list_id:
+            ml = db.scalar(
+                select(MasterList).where(
+                    MasterList.id == trip.source_master_list_id,
+                    MasterList.user_id == user.id,
+                )
+            )
+            if ml:
+                ml.next_time_note = trip.next_time_note
+                ml.updated_at = utcnow()
     if payload.status is not None:
         trip.status = payload.status
     trip.updated_at = utcnow()
@@ -1540,20 +1608,23 @@ def reset_trip(
                 db.delete(item)
                 continue
             item.status = "pending"
+            item.qty_packed = 0
             item.errand_tag = None
     elif payload.mode == "unpack_only":
         for item in list(trip.items):
             if getattr(item, "is_return_only", False):
                 db.delete(item)
                 continue
-            if item.status == "packed":
+            if item.status == "packed" or (item.qty_packed or 0) > 0:
                 item.status = "pending"
+                item.qty_packed = 0
     elif payload.mode == "check_all_active":
         for item in trip.items:
             if getattr(item, "is_return_only", False):
                 continue
             if item.status != "skipped":
                 item.status = "packed"
+                item.qty_packed = max(1, item.qty_required or 1)
     elif payload.mode == "restore_defaults":
         for item in list(trip.items):
             db.delete(item)
@@ -1598,6 +1669,7 @@ def create_item(
 ):
     trip = get_owned_trip_or_404(db, trip_id, user)
     if payload.is_return_only:
+        req = max(1, payload.qty_required or 1)
         item = ChecklistItem(
             trip_id=trip.id,
             user_id=user.id,
@@ -1607,21 +1679,35 @@ def create_item(
             status="packed",
             errand_tag=None,
             is_return_only=True,
+            traveler=payload.traveler.strip() if payload.traveler else None,
+            qty_required=req,
+            qty_packed=req,
+            bag_type=payload.bag_type,
+            is_essential=bool(payload.is_essential),
             note=payload.note.strip(),
         )
         db.add(item)
     else:
         outbound_items = [i for i in trip.items if not getattr(i, "is_return_only", False)]
         max_order = max((i.original_order or 0 for i in outbound_items), default=43)
+        req = max(1, payload.qty_required or 1)
+        packed_q = max(0, min(req, payload.qty_packed or 0))
+        init_status = "packed" if packed_q >= req and payload.qty_packed > 0 else "pending"
         item = ChecklistItem(
             trip_id=trip.id,
             user_id=user.id,
             original_order=max_order + 1,
+            preset_key=payload.preset_key.strip() if payload.preset_key else None,
             text=payload.text.strip(),
             category=payload.category,
-            status="pending",
-            errand_tag=payload.errand_tag,
+            status=init_status,
+            errand_tag=None if init_status == "packed" else payload.errand_tag,
             is_return_only=False,
+            traveler=payload.traveler.strip() if payload.traveler else None,
+            qty_required=req,
+            qty_packed=packed_q,
+            bag_type=payload.bag_type,
+            is_essential=bool(payload.is_essential),
             note=payload.note.strip(),
         )
         db.add(item)
@@ -1637,6 +1723,7 @@ def create_item(
                         master_list_id=ml.id,
                         user_id=user.id,
                         original_order=ml_max + 1,
+                        preset_key=payload.preset_key.strip() if payload.preset_key else None,
                         text=payload.text.strip(),
                         category=payload.category,
                         note=payload.note.strip(),
@@ -1650,6 +1737,90 @@ def create_item(
     db.commit()
     db.refresh(item)
     return ChecklistItemResponse.model_validate(item)
+
+
+@app.post(
+    "/api/trips/{trip_id}/items/bulk",
+    response_model=list[ChecklistItemResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+def bulk_create_items(
+    trip_id: uuid.UUID,
+    payload: ChecklistItemBulkCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Bulk-add items from pre-defined lists or Master Lists in one transaction (auto-skips duplicates)."""
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    outbound_items = [i for i in trip.items if not getattr(i, "is_return_only", False)]
+    max_order = max((i.original_order or 0 for i in outbound_items), default=43)
+    existing_keys = {i.preset_key for i in outbound_items if i.preset_key}
+    existing_texts = {i.text.strip().lower() for i in outbound_items}
+
+    ml = None
+    ml_max = 0
+    ml_texts: set[str] = set()
+    if any(it.sync_to_master for it in payload.items) and trip.source_master_list_id:
+        ml = get_owned_master_or_404(db, trip.source_master_list_id, user)
+        ml_max = max((m.original_order or 0 for m in ml.items), default=0)
+        ml_texts = {m.text.strip().lower() for m in ml.items}
+
+    created: list[ChecklistItem] = []
+    for entry in payload.items:
+        clean_text = entry.text.strip()
+        if not clean_text:
+            continue
+        clean_key = entry.preset_key.strip() if entry.preset_key else None
+        if (clean_key and clean_key in existing_keys) or clean_text.lower() in existing_texts:
+            continue
+        max_order += 1
+        req = max(1, entry.qty_required or 1)
+        new_item = ChecklistItem(
+            trip_id=trip.id,
+            user_id=user.id,
+            original_order=max_order,
+            preset_key=clean_key,
+            text=clean_text,
+            category=entry.category,
+            status="pending",
+            errand_tag=entry.errand_tag,
+            is_return_only=False,
+            traveler=entry.traveler.strip() if entry.traveler else None,
+            qty_required=req,
+            qty_packed=0,
+            bag_type=entry.bag_type,
+            is_essential=bool(entry.is_essential),
+            note=entry.note.strip(),
+        )
+        db.add(new_item)
+        created.append(new_item)
+        if clean_key:
+            existing_keys.add(clean_key)
+        existing_texts.add(clean_text.lower())
+
+        if ml is not None and entry.sync_to_master and clean_text.lower() not in ml_texts:
+            ml_max += 1
+            db.add(
+                MasterListItem(
+                    master_list_id=ml.id,
+                    user_id=user.id,
+                    original_order=ml_max,
+                    preset_key=clean_key,
+                    text=clean_text,
+                    category=entry.category,
+                    note=entry.note.strip(),
+                )
+            )
+            ml_texts.add(clean_text.lower())
+            ml.updated_at = utcnow()
+
+    db.flush()
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    for it in created:
+        db.refresh(it)
+    return [ChecklistItemResponse.model_validate(it) for it in created]
 
 
 @app.patch("/api/items/{item_id}", response_model=ChecklistItemResponse)
@@ -1678,9 +1849,48 @@ def update_item(
         item.errand_tag = payload.errand_tag
     if payload.is_return_only is not None:
         item.is_return_only = payload.is_return_only
-    if payload.status is not None and payload.status != old_status:
-        item.status = payload.status
-        if payload.status == "packed":
+    if "traveler" in payload.model_fields_set:
+        item.traveler = payload.traveler.strip() if payload.traveler else None
+    if "bag_type" in payload.model_fields_set:
+        item.bag_type = payload.bag_type or None
+    if payload.is_essential is not None:
+        item.is_essential = bool(payload.is_essential)
+
+    req_changed = payload.qty_required is not None
+    packed_changed = payload.qty_packed is not None
+    if req_changed:
+        item.qty_required = max(1, payload.qty_required)
+        item.qty_packed = min(item.qty_packed or 0, item.qty_required)
+    if packed_changed:
+        item.qty_packed = max(0, min(item.qty_required or 1, payload.qty_packed))
+
+    # Determine target status from explicit status OR partial-packing threshold
+    target_status = payload.status
+    if target_status is None and payload.is_essential is True and item.status == "skipped":
+        target_status = "pending"
+    if target_status is None and (packed_changed or req_changed) and item.status != "skipped":
+        if (item.qty_packed or 0) >= (item.qty_required or 1):
+            target_status = "packed"
+        elif item.status == "packed":
+            target_status = "pending"
+
+    if item.is_essential and target_status == "skipped":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Essential items cannot be marked Not Needed. Unstar it first.",
+        )
+
+    if target_status is not None:
+        if target_status == "packed" and not packed_changed:
+            item.qty_packed = max(1, item.qty_required or 1)
+        elif target_status == "pending" and not packed_changed and old_status == "packed":
+            item.qty_packed = 0
+        elif target_status == "skipped" and not packed_changed:
+            item.qty_packed = 0
+
+    if target_status is not None and target_status != old_status:
+        item.status = target_status
+        if target_status == "packed":
             item.errand_tag = None
             linked_shops = db.scalars(
                 select(ShoppingItem).where(
@@ -1693,7 +1903,7 @@ def update_item(
                     si.status = "bought"
                     si.bought_at = utcnow()
                     si.updated_at = utcnow()
-        elif payload.status == "skipped" and item.errand_tag == "to_buy":
+        elif target_status == "skipped" and item.errand_tag == "to_buy":
             item.errand_tag = None
         db.add(
             PackingEvent(
@@ -1703,7 +1913,7 @@ def update_item(
                 item_text=item.text,
                 category=item.category,
                 from_status=old_status,
-                to_status=payload.status,
+                to_status=target_status,
             )
         )
 
@@ -2086,7 +2296,7 @@ def pack_shopping_item_in_trip(
             user_id=user.id,
             original_order=max_order + 1,
             text=si.title,
-            category=si.category if si.category in CATEGORY_ORDER else "flight",
+            category=si.category or "flight",
             status="packed",
             note=si.spec_note or "",
         )
@@ -2293,6 +2503,374 @@ def prune_item_from_master(
 
 
 # ==============================================================================
+# Scoped No-Login Guest Share Links (Family Handoff)
+# ==============================================================================
+
+def _serialize_share_link(link: TripShareLink) -> TripShareLinkResponse:
+    return TripShareLinkResponse(
+        id=link.id,
+        token=link.token,
+        url_path=f"/s/{link.token}",
+        scope_type=link.scope_type,
+        traveler_filter=link.traveler_filter,
+        store_filter=link.store_filter,
+        bag_filter=link.bag_filter,
+        essential_only=bool(link.essential_only),
+        label=link.label or "",
+        lang=link.lang or "en",
+        allow_edit=bool(link.allow_edit),
+        expires_at=_as_utc(link.expires_at) or utcnow(),
+        created_at=_as_utc(link.created_at) or utcnow(),
+        last_accessed_at=_as_utc(link.last_accessed_at),
+    )
+
+
+def _get_valid_share_link_or_404(db: Session, token: str) -> TripShareLink:
+    clean = (token or "").strip()
+    if not clean or len(clean) > 64:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link not found or expired")
+    stmt = (
+        select(TripShareLink)
+        .options(
+            selectinload(TripShareLink.user),
+            selectinload(TripShareLink.trip).selectinload(Trip.items),
+            selectinload(TripShareLink.trip)
+            .selectinload(Trip.shopping_items)
+            .selectinload(ShoppingItem.trip_item),
+        )
+        .where(TripShareLink.token == clean)
+    )
+    link = db.scalar(stmt)
+    if not link or link.is_revoked or link.trip is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link not found or expired")
+    exp = _as_utc(link.expires_at)
+    if exp is not None and exp <= utcnow():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link has expired")
+    return link
+
+
+def _item_matches_share_scope(item: ChecklistItem, link: TripShareLink) -> bool:
+    if getattr(item, "is_return_only", False):
+        return False
+    if link.traveler_filter == "__shared__":
+        if item.traveler:
+            return False
+    elif link.traveler_filter:
+        if item.traveler != link.traveler_filter:
+            return False
+    if link.bag_filter and item.bag_type != link.bag_filter:
+        return False
+    if link.essential_only and not item.is_essential:
+        return False
+    return True
+
+
+def _shop_matches_share_scope(si: ShoppingItem, link: TripShareLink) -> bool:
+    if si.trip_item is not None and si.trip_item.status == "skipped":
+        return False
+    if link.store_filter and (si.store or "General") != link.store_filter:
+        return False
+    return True
+
+
+@app.post(
+    "/api/trips/{trip_id}/share-links",
+    response_model=TripShareLinkResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_or_reuse_share_link(
+    trip_id: uuid.UUID,
+    payload: TripShareLinkCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    now = utcnow()
+    norm_traveler = payload.traveler_filter.strip() if payload.traveler_filter else None
+    norm_store = payload.store_filter.strip() if payload.store_filter else None
+    norm_bag = payload.bag_filter or None
+
+    # Reuse an existing active non-expired link for the exact same scope so repeated clicks stay clean
+    existing_links = db.scalars(
+        select(TripShareLink).where(
+            TripShareLink.trip_id == trip.id,
+            TripShareLink.user_id == user.id,
+            TripShareLink.is_revoked.is_(False),
+            TripShareLink.scope_type == payload.scope_type,
+        )
+    ).all()
+    for ex in existing_links:
+        exp = _as_utc(ex.expires_at)
+        if exp is not None and exp <= now:
+            continue
+        if (
+            (ex.traveler_filter or None) == norm_traveler
+            and (ex.store_filter or None) == norm_store
+            and (ex.bag_filter or None) == norm_bag
+            and bool(ex.essential_only) == bool(payload.essential_only)
+        ):
+            ex.label = payload.label.strip() or ex.label
+            ex.lang = payload.lang
+            ex.allow_edit = bool(payload.allow_edit)
+            ex.expires_at = now + timedelta(days=payload.expires_in_days)
+            db.commit()
+            db.refresh(ex)
+            return _serialize_share_link(ex)
+
+    link = TripShareLink(
+        token=secrets.token_urlsafe(24),
+        trip_id=trip.id,
+        user_id=user.id,
+        scope_type=payload.scope_type,
+        traveler_filter=norm_traveler,
+        store_filter=norm_store,
+        bag_filter=norm_bag,
+        essential_only=bool(payload.essential_only),
+        label=payload.label.strip(),
+        lang=payload.lang,
+        allow_edit=bool(payload.allow_edit),
+        is_revoked=False,
+        expires_at=now + timedelta(days=payload.expires_in_days),
+    )
+    db.add(link)
+    db.commit()
+    db.refresh(link)
+    return _serialize_share_link(link)
+
+
+@app.get("/api/trips/{trip_id}/share-links", response_model=list[TripShareLinkResponse])
+def list_trip_share_links(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    now = utcnow()
+    rows = db.scalars(
+        select(TripShareLink)
+        .where(
+            TripShareLink.trip_id == trip.id,
+            TripShareLink.user_id == user.id,
+            TripShareLink.is_revoked.is_(False),
+        )
+        .order_by(TripShareLink.created_at.desc())
+    ).all()
+    active = [r for r in rows if (_as_utc(r.expires_at) or now) > now]
+    return [_serialize_share_link(r) for r in active]
+
+
+@app.delete("/api/trips/{trip_id}/share-links")
+def revoke_all_trip_share_links(
+    trip_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    rows = db.scalars(
+        select(TripShareLink).where(
+            TripShareLink.trip_id == trip.id,
+            TripShareLink.user_id == user.id,
+            TripShareLink.is_revoked.is_(False),
+        )
+    ).all()
+    for r in rows:
+        r.is_revoked = True
+    db.commit()
+    return {"revoked": len(rows)}
+
+
+@app.delete("/api/share-links/{link_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_single_share_link(
+    link_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    link = db.scalar(
+        select(TripShareLink).where(TripShareLink.id == link_id, TripShareLink.user_id == user.id)
+    )
+    if not link:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link not found")
+    link.is_revoked = True
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.get("/api/shared/{token}", response_model=SharedTripPayloadResponse)
+def get_shared_trip_view(token: str, response: Response, db: Session = Depends(get_db)):
+    link = _get_valid_share_link_or_404(db, token)
+    link.last_accessed_at = utcnow()
+    db.commit()
+
+    trip = link.trip
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+
+    scoped_items: list[ChecklistItemResponse] = []
+    scoped_shops: list[ShoppingItemResponse] = []
+    used_preset_keys: set[str] = set()
+
+    if link.scope_type == "tobuy":
+        for si in trip.shopping_items or []:
+            if _shop_matches_share_scope(si, link):
+                serialized = serialize_shopping_item(si)
+                scoped_shops.append(serialized)
+                if serialized.trip_item_preset_key:
+                    used_preset_keys.add(serialized.trip_item_preset_key)
+    else:
+        scoped_item_ids: set[uuid.UUID] = set()
+        for item in trip.items or []:
+            if _item_matches_share_scope(item, link):
+                scoped_items.append(ChecklistItemResponse.model_validate(item))
+                scoped_item_ids.add(item.id)
+                if item.preset_key:
+                    used_preset_keys.add(item.preset_key)
+        # Also return linked shopping_items ONLY for scoped checklist items so guest sees To Buy / Bought status
+        for si in trip.shopping_items or []:
+            if si.trip_item_id and si.trip_item_id in scoped_item_ids:
+                scoped_shops.append(serialize_shopping_item(si))
+
+    translations: dict = {}
+    for pk in used_preset_keys:
+        pitem = ALL_PRESET_ITEMS_BY_KEY.get(pk)
+        if pitem:
+            translations[pk] = {"text": pitem.get("text", {}), "note": pitem.get("note", {})}
+
+    return SharedTripPayloadResponse(
+        trip_title=trip.title,
+        destination=trip.destination or "",
+        start_date=trip.start_date,
+        scope_type=link.scope_type,
+        label=link.label or "",
+        lang=link.lang or "en",
+        allow_edit=bool(link.allow_edit),
+        expires_at=_as_utc(link.expires_at) or utcnow(),
+        travelers=list(trip.travelers or []),
+        custom_categories=list((link.user.preferences or {}).get("custom_categories") or []) if link.user else [],
+        items=scoped_items,
+        shopping_items=scoped_shops,
+        preset_translations=translations,
+    )
+
+
+@app.patch("/api/shared/{token}/items/{item_id}")
+def patch_shared_item(
+    token: str,
+    item_id: uuid.UUID,
+    payload: SharedItemPatchRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    link = _get_valid_share_link_or_404(db, token)
+    if not link.allow_edit:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This shared link is view-only")
+
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+
+    trip = link.trip
+
+    if link.scope_type == "tobuy":
+        si = db.scalar(
+            select(ShoppingItem)
+            .options(selectinload(ShoppingItem.trip_item))
+            .where(ShoppingItem.id == item_id, ShoppingItem.trip_id == trip.id)
+        )
+        if not si or not _shop_matches_share_scope(si, link):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found in shared list")
+        if payload.status in ("to_buy", "bought"):
+            si.status = payload.status
+            si.bought_at = utcnow() if payload.status == "bought" else None
+            if si.trip_item is not None:
+                si.trip_item.errand_tag = "to_buy" if payload.status == "to_buy" else None
+                si.trip_item.updated_at = utcnow()
+        if payload.quantity is not None:
+            si.quantity = max(1, min(99, payload.quantity))
+        if payload.spec_note is not None:
+            si.spec_note = payload.spec_note.strip()
+        si.updated_at = utcnow()
+        link.last_accessed_at = utcnow()
+        db.commit()
+        db.refresh(si)
+        return serialize_shopping_item(si)
+
+    # Checklist scope
+    item = db.scalar(
+        select(ChecklistItem).where(ChecklistItem.id == item_id, ChecklistItem.trip_id == trip.id)
+    )
+    if not item or not _item_matches_share_scope(item, link):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found in shared list")
+
+    old_status = item.status
+    req_changed = payload.qty_required is not None
+    packed_changed = payload.qty_packed is not None
+    if req_changed:
+        item.qty_required = max(1, min(99, payload.qty_required))
+        item.qty_packed = min(item.qty_packed or 0, item.qty_required)
+    if packed_changed:
+        item.qty_packed = max(0, min(item.qty_required or 1, payload.qty_packed))
+    if payload.note is not None:
+        item.note = payload.note.strip()
+
+    target_status = payload.status if payload.status in ("pending", "packed", "skipped") else None
+    if target_status is None and (packed_changed or req_changed) and item.status != "skipped":
+        if (item.qty_packed or 0) >= (item.qty_required or 1):
+            target_status = "packed"
+        elif item.status == "packed":
+            target_status = "pending"
+
+    if item.is_essential and target_status == "skipped":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Essential items cannot be marked Not Needed.",
+        )
+
+    if target_status is not None:
+        if target_status == "packed" and not packed_changed:
+            item.qty_packed = max(1, item.qty_required or 1)
+        elif target_status == "pending" and not packed_changed and old_status == "packed":
+            item.qty_packed = 0
+        elif target_status == "skipped" and not packed_changed:
+            item.qty_packed = 0
+
+    if target_status is not None and target_status != old_status:
+        item.status = target_status
+        if target_status == "packed":
+            item.errand_tag = None
+            linked_shops = db.scalars(
+                select(ShoppingItem).where(
+                    ShoppingItem.trip_item_id == item.id,
+                    ShoppingItem.trip_id == trip.id,
+                )
+            ).all()
+            for si in linked_shops:
+                if si.status != "bought":
+                    si.status = "bought"
+                    si.bought_at = utcnow()
+                    si.updated_at = utcnow()
+        elif target_status == "skipped" and item.errand_tag == "to_buy":
+            item.errand_tag = None
+        db.add(
+            PackingEvent(
+                user_id=trip.user_id,
+                trip_id=trip.id,
+                item_id=item.id,
+                item_text=item.text,
+                category=item.category,
+                from_status=old_status,
+                to_status=target_status,
+            )
+        )
+
+    item.updated_at = utcnow()
+    link.last_accessed_at = utcnow()
+    db.flush()
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    db.refresh(item)
+    return ChecklistItemResponse.model_validate(item)
+
+
+# ==============================================================================
 # Static Frontend Fallback
 # ==============================================================================
 
@@ -2316,6 +2894,18 @@ if _frontend_dir.exists():
     @app.get("/index.html", include_in_schema=False)
     def serve_index():
         return FileResponse(_frontend_dir / "index.html")
+
+    @app.get("/s/{token}", include_in_schema=False)
+    def serve_shared_guest_page(token: str):
+        """Serve standalone no-login guest check-off page for a shared trip link."""
+        return FileResponse(
+            _frontend_dir / "shared.html",
+            media_type="text/html",
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate",
+                "X-Robots-Tag": "noindex, nofollow, noarchive",
+            },
+        )
 
     @app.get("/{portal_slug}", include_in_schema=False)
     def serve_ops_console(

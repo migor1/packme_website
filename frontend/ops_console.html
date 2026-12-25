@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <meta name="theme-color" id="meta-theme-color" content="#003459" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
   <title>packMe • Operations Console</title>
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -21,18 +21,18 @@
           fontFamily: { sans: ['Heebo', 'Rubik', 'Inter', 'sans-serif'] },
           colors: {
             teal: {
-              50: '#EAF6FC', 100: '#D4EEF9', 200: '#A6DCF3', 300: '#64C5EC',
-              400: '#00A8E8', 500: '#0093C9', 600: '#007EA7', 700: '#006687',
-              800: '#003459', 900: '#002642', 950: '#00171F',
+              50: '#FBF3EF', 100: '#F5E3DA', 200: '#E8C4B3', 300: '#D89E84',
+              400: '#C97552', 500: '#B8522E', 600: '#B8522E', 700: '#9E4424',
+              800: '#264D3A', 900: '#1F3A2E', 950: '#15251E',
             },
             emerald: {
-              50: '#EAF6EF', 100: '#D3EFE0', 200: '#A7D7BC', 300: '#6EE7B7',
-              400: '#34D399', 500: '#2F855A', 600: '#2F855A', 700: '#1E5A3C',
+              50: '#EEF5F1', 100: '#DCECE2', 200: '#B7D9C4', 300: '#6EE7B7',
+              400: '#34D399', 500: '#2F5D46', 600: '#2F5D46', 700: '#264D3A',
             },
             slate: {
-              50: '#F4F7F9', 100: '#EDF2F4', 200: '#CBD5E1', 300: '#94A3B8',
-              400: '#8FA3BC', 500: '#526373', 600: '#415A77', 700: '#2C425E',
-              800: '#22304A', 900: '#1B263B', 950: '#0D1B2A',
+              50: '#FAF8F4', 100: '#F3EFE7', 200: '#E2DDD3', 300: '#CBC4B8',
+              400: '#94A3B8', 500: '#676C66', 600: '#4B524C', 700: '#2A303C',
+              800: '#1A1E27', 900: '#15181F', 950: '#0E1014',
             }
           }
         }
@@ -41,22 +41,23 @@
   </script>
 
   <style>
-    body { font-family: 'Heebo', 'Rubik', 'Inter', sans-serif; }
-    html.dark .bg-teal-600 { background-color: #00A8E8 !important; color: #00171F !important; }
-    html.dark .bg-teal-600:hover { background-color: #33BAEE !important; }
+    body { font-family: 'Inter', 'Heebo', 'Rubik', sans-serif; }
+    html:not(.dark) .nordic-serif { font-family: 'Fraunces', 'Heebo', 'Rubik', Georgia, serif; letter-spacing: -0.015em; }
+    html.dark .bg-teal-600 { background-color: #FFFFFF !important; color: #0E1014 !important; }
+    html.dark .bg-teal-600:hover { background-color: #E2E8F0 !important; }
   </style>
 </head>
-<body class="bg-[#F4F7F9] dark:bg-[#0D1B2A] text-[#1E293B] dark:text-[#E0E1DD] min-h-screen flex flex-col transition-colors duration-200">
+<body class="bg-[#FAF8F4] dark:bg-[#0E1014] text-[#2F3631] dark:text-[#F8FAFC] min-h-screen flex flex-col transition-colors duration-200">
 
   <!-- Deep Sea Top Header -->
-  <header class="sticky top-0 z-40 bg-[#003459] dark:bg-[#0A1522] text-white border-b border-white/10 shadow-md">
+  <header class="sticky top-0 z-40 bg-[#264D3A] dark:bg-[#15181F] text-white border-b border-white/10 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="/icons/icon.svg" alt="packMe" class="w-10 h-10 rounded-xl ring-1 ring-white/20" />
         <div>
           <div class="flex items-center gap-2">
-            <h1 dir="ltr" class="text-lg sm:text-xl font-extrabold tracking-tight">packMe<span class="text-[#00A8E8]">.</span></h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00A8E8]/20 text-[#00A8E8] border border-[#00A8E8]/40 uppercase" id="env-badge">OPS</span>
+            <h1 dir="ltr" class="nordic-serif text-xl font-bold tracking-tight">packMe<span class="text-[#6EE7B7]">.</span></h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#22C55E]/20 text-[#22C55E] border border-[#22C55E]/40 uppercase" id="env-badge">OPS</span>
             <span id="ops-db-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/90 border border-white/15">
               <span id="ops-health-dot" class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
               <span id="ops-db-engine">...</span>
@@ -67,7 +68,7 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold tracking-wide text-white [&>option]:text-[#00171F]">
+        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold tracking-wide text-white [&>option]:text-[#1F2421]">
           <option value="he">HE</option>
           <option value="ru">RU</option>
           <option value="en">EN</option>
@@ -79,7 +80,7 @@
           <i class="fa-solid fa-arrows-rotate text-xs"></i>
           <span class="hidden sm:inline" data-i18n="refreshBtn">רענן</span>
         </button>
-        <a href="/" class="px-3 py-2 rounded-xl bg-[#00A8E8] hover:bg-[#33BAEE] text-[#00171F] text-xs font-bold flex items-center gap-1.5">
+        <a href="/" class="px-3 py-2 rounded-xl bg-[#B8522E] hover:bg-[#9E4424] dark:bg-white dark:hover:bg-slate-200 text-white dark:text-[#0E1014] text-xs font-bold flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           <span data-i18n="backToApp">חזרה לאפליקציה</span>
         </a>
@@ -95,62 +96,62 @@
     <!-- Charts Row: 14-Day Activity + Template Popularity + Language/Theme -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- 14-Day Packing Activity Chart -->
-      <div class="lg:col-span-6 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-4">
+      <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-            <i class="fa-solid fa-chart-column text-[#007EA7] dark:text-[#00A8E8]"></i>
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[#B8522E] dark:text-[#22C55E]"></i>
             <span data-i18n="activityChartTitle">פעילות אריזה יומית (14 ימים אחרונים)</span>
           </h2>
-          <span id="actions-7d-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8]"></span>
+          <span id="actions-7d-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E]"></span>
         </div>
         <div id="activity-chart" dir="ltr" class="h-48"></div>
       </div>
 
       <!-- Template Popularity -->
-      <div class="lg:col-span-3 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-3">
-        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-          <i class="fa-solid fa-wand-magic-sparkles text-[#2F855A] dark:text-[#34D399]"></i>
+      <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-3">
+        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-[#2F5D46] dark:text-[#34D399]"></i>
           <span data-i18n="templatePopTitle">פופולריות תבניות</span>
         </h2>
         <div id="template-pop-list" class="space-y-2.5"></div>
       </div>
 
       <!-- Language & Theme Adoption -->
-      <div class="lg:col-span-3 bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-4">
-        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-          <i class="fa-solid fa-globe text-[#007EA7] dark:text-[#00A8E8]"></i>
+      <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-4">
+        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+          <i class="fa-solid fa-globe text-[#B8522E] dark:text-[#22C55E]"></i>
           <span data-i18n="langThemeTitle">שפות ומצב תצוגה</span>
         </h2>
         <div id="lang-breakdown" class="space-y-2"></div>
-        <div class="pt-2 border-t border-[#CBD5E1]/70 dark:border-[#415A77]/70">
-          <div id="theme-breakdown" class="text-xs text-[#526373] dark:text-[#8FA3BC]"></div>
+        <div class="pt-2 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70">
+          <div id="theme-breakdown" class="text-xs text-[#676C66] dark:text-[#94A3B8]"></div>
         </div>
       </div>
     </section>
 
     <!-- Provision New User -->
-    <section class="bg-white dark:bg-[#1B263B] rounded-2xl p-5 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm space-y-3.5">
-      <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-        <i class="fa-solid fa-user-plus text-[#007EA7] dark:text-[#00A8E8]"></i>
+    <section class="bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-3.5">
+      <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+        <i class="fa-solid fa-user-plus text-[#B8522E] dark:text-[#22C55E]"></i>
         <span data-i18n="addUserTitle">יצירת משתמש חדש</span>
       </h2>
       <form id="provision-user-form" autocomplete="off" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <div class="sm:col-span-3">
-          <label for="new-name" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colName">שם תצוגה</label>
-          <input id="new-name" name="provision_display_name" type="text" required autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm" />
+          <label for="new-name" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colName">שם תצוגה</label>
+          <input id="new-name" name="provision_display_name" type="text" required autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm" />
         </div>
         <div class="sm:col-span-3">
-          <label for="new-email" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colEmail">אימייל</label>
-          <input id="new-email" name="provision_contact_email" type="email" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="user@example.com" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+          <label for="new-email" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colEmail">אימייל</label>
+          <input id="new-email" name="provision_contact_email" type="email" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="user@example.com" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
         </div>
         <div class="sm:col-span-3">
-          <label for="new-password" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colPassword">סיסמה (8+ תווים)</label>
-          <input id="new-password" name="provision_temp_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+          <label for="new-password" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colPassword">סיסמה (8+ תווים)</label>
+          <input id="new-password" name="provision_temp_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
         </div>
         <div class="sm:col-span-3 flex items-end gap-2">
           <div class="w-28">
-            <label for="new-role" class="block text-[11px] font-semibold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colRole">תפקיד</label>
-            <select id="new-role" name="provision_role" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm">
+            <label for="new-role" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colRole">תפקיד</label>
+            <select id="new-role" name="provision_role" class="w-full px-2.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm">
               <option value="user" data-i18n="roleUser">User</option>
               <option value="admin" data-i18n="roleAdmin">Admin</option>
             </select>
@@ -161,17 +162,17 @@
     </section>
 
     <!-- Per-User Usage Table -->
-    <section class="bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#22304A]">
-        <h2 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-          <i class="fa-solid fa-users text-[#007EA7] dark:text-[#00A8E8]"></i>
+    <section class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#1A1E27]">
+        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+          <i class="fa-solid fa-users text-[#B8522E] dark:text-[#22C55E]"></i>
           <span data-i18n="usersTableTitle">פירוט שימוש לפי משתמש</span>
         </h2>
-        <span id="users-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#1B263B] text-[#003459] dark:text-[#00A8E8]"></span>
+        <span id="users-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FBF3EF] dark:bg-[#15181F] text-[#264D3A] dark:text-[#22C55E]"></span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs sm:text-sm text-start">
-          <thead class="bg-[#F4F7F9] dark:bg-[#0D1B2A]/60 text-[#526373] dark:text-[#8FA3BC] text-[11px] uppercase border-b border-[#CBD5E1] dark:border-[#415A77]">
+          <thead class="bg-[#FAF8F4] dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
             <tr>
               <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
               <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
@@ -184,7 +185,7 @@
               <th class="px-4 py-3 text-end" data-i18n="colControls">ניהול</th>
             </tr>
           </thead>
-          <tbody id="users-tbody" class="divide-y divide-[#CBD5E1]/60 dark:divide-[#415A77]/50"></tbody>
+          <tbody id="users-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
         </table>
       </div>
     </section>
@@ -197,27 +198,27 @@
       <div id="fb-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
       <!-- Filterable Feedback Inbox Card -->
-      <div class="bg-white dark:bg-[#1B263B] rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#22304A]">
-          <h2 class="font-bold text-sm sm:text-base text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-2">
-            <i class="fa-regular fa-comment-dots text-[#007EA7] dark:text-[#00A8E8]"></i>
+      <div class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#1A1E27]">
+          <h2 class="font-bold text-sm sm:text-base text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-regular fa-comment-dots text-[#B8522E] dark:text-[#22C55E]"></i>
             <span data-i18n="fbInboxTitle">תיבת משובים (מנהל בלבד)</span>
           </h2>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EDF2F4] dark:bg-[#1B263B] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1] dark:border-[#415A77]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EFE7] dark:bg-[#15181F] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3] dark:border-[#2A303C]">
             <i class="fa-solid fa-lock text-[10px]"></i>
             <span data-i18n="fbXssBadge">פרטי · מוגן XSS</span>
           </span>
         </div>
 
         <!-- Triage Filter Pills + Search + Status Select -->
-        <div class="px-5 py-3.5 border-b border-[#CBD5E1]/70 dark:border-[#415A77]/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="px-5 py-3.5 border-b border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div id="fb-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative flex-1 sm:flex-initial">
-              <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[#526373] dark:text-[#8FA3BC] text-xs pointer-events-none"></i>
-              <input id="fb-search-input" type="text" oninput="handleOpsFeedbackSearch(this.value)" data-i18n-placeholder="fbSearchPlaceholder" class="w-full sm:w-56 ps-8 pe-3 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs text-[#00171F] dark:text-[#E0E1DD]" />
+              <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-xs pointer-events-none"></i>
+              <input id="fb-search-input" type="text" oninput="handleOpsFeedbackSearch(this.value)" data-i18n-placeholder="fbSearchPlaceholder" class="w-full sm:w-56 ps-8 pe-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]" />
             </div>
-            <select id="fb-status-filter" onchange="handleOpsFeedbackStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold text-[#00171F] dark:text-[#E0E1DD]">
+            <select id="fb-status-filter" onchange="handleOpsFeedbackStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold text-[#1F2421] dark:text-[#F8FAFC]">
               <option value="all" data-i18n="fbStatusAll">סטטוס: הכל</option>
               <option value="new" data-i18n="fbStatusNew">חדש</option>
               <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
@@ -231,7 +232,7 @@
         <!-- Submissions Table (every user message/note rendered strictly via textContent!) -->
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-start">
-            <thead class="bg-[#F4F7F9] dark:bg-[#0D1B2A]/60 text-[#526373] dark:text-[#8FA3BC] text-[11px] uppercase border-b border-[#CBD5E1] dark:border-[#415A77]">
+            <thead class="bg-[#FAF8F4] dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
               <tr>
                 <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
                 <th class="px-3 py-3 text-start" data-i18n="fbColTypeRating">סוג ודירוג</th>
@@ -242,12 +243,12 @@
                 <th class="px-4 py-3 text-end" data-i18n="colControls">פעולות</th>
               </tr>
             </thead>
-            <tbody id="fb-tbody" class="divide-y divide-[#CBD5E1]/60 dark:divide-[#415A77]/50"></tbody>
+            <tbody id="fb-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
           </table>
         </div>
 
         <!-- Pagination Footer -->
-        <div id="fb-pagination" class="px-5 py-3 border-t border-[#CBD5E1]/70 dark:border-[#415A77]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#526373] dark:text-[#8FA3BC]"></div>
+        <div id="fb-pagination" class="px-5 py-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#676C66] dark:text-[#94A3B8]"></div>
       </div>
     </section>
 
@@ -255,28 +256,28 @@
 
   <!-- Feedback Detail & Admin Note Modal (XSS-safe textContent rendering) -->
   <div id="fb-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-[#1B263B] w-full max-w-lg rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex items-center justify-between">
-        <h3 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]" data-i18n="fbDetailModalTitle">פרטי משוב והערת מנהל</h3>
-        <button type="button" onclick="closeOpsFeedbackModal()" class="text-[#526373] dark:text-[#8FA3BC]"><i class="fa-solid fa-xmark"></i></button>
+    <div class="bg-white dark:bg-[#15181F] w-full max-w-lg rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex items-center justify-between">
+        <h3 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC]" data-i18n="fbDetailModalTitle">פרטי משוב והערת מנהל</h3>
+        <button type="button" onclick="closeOpsFeedbackModal()" class="text-[#676C66] dark:text-[#94A3B8]"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="submitOpsFeedbackDetail(event)" class="p-5 space-y-3.5 text-xs">
         <input type="hidden" id="fb-detail-id" />
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div id="fb-detail-user" class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]"></div>
-            <div id="fb-detail-email" dir="ltr" class="font-mono text-[11px] text-[#526373] dark:text-[#8FA3BC]"></div>
+            <div id="fb-detail-user" class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC]"></div>
+            <div id="fb-detail-email" dir="ltr" class="font-mono text-[11px] text-[#676C66] dark:text-[#94A3B8]"></div>
           </div>
-          <span id="fb-detail-date" class="text-[11px] text-[#526373] dark:text-[#8FA3BC]"></span>
+          <span id="fb-detail-date" class="text-[11px] text-[#676C66] dark:text-[#94A3B8]"></span>
         </div>
-        <div id="fb-detail-meta" dir="ltr" class="px-3 py-1.5 rounded-xl bg-[#F4F7F9] dark:bg-[#0D1B2A]/80 border border-[#CBD5E1]/70 dark:border-[#415A77]/70 text-[11px] text-[#526373] dark:text-[#8FA3BC]"></div>
-        <div class="rounded-xl bg-[#F8FAFC] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] p-3">
-          <p id="fb-detail-message" dir="auto" class="text-sm text-[#00171F] dark:text-[#E0E1DD] whitespace-pre-wrap break-words"></p>
+        <div id="fb-detail-meta" dir="ltr" class="px-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#0E1014]/80 border border-[#E2DDD3]/70 dark:border-[#2A303C]/70 text-[11px] text-[#676C66] dark:text-[#94A3B8]"></div>
+        <div class="rounded-xl bg-[#F8FAFC] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] p-3">
+          <p id="fb-detail-message" dir="auto" class="text-sm text-[#1F2421] dark:text-[#F8FAFC] whitespace-pre-wrap break-words"></p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="fb-detail-status" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="colStatus">סטטוס</label>
-            <select id="fb-detail-status" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold">
+            <label for="fb-detail-status" class="block text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colStatus">סטטוס</label>
+            <select id="fb-detail-status" class="w-full px-2.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold">
               <option value="new" data-i18n="fbStatusNew">חדש</option>
               <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
               <option value="planned" data-i18n="fbStatusPlanned">מתוכנן</option>
@@ -285,19 +286,19 @@
             </select>
           </div>
           <div id="fb-detail-vis-wrap">
-            <label for="fb-detail-visibility" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="fbColConsent">ציטוט ציבורי</label>
-            <select id="fb-detail-visibility" class="w-full px-2.5 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs font-semibold">
+            <label for="fb-detail-visibility" class="block text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="fbColConsent">ציטוט ציבורי</label>
+            <select id="fb-detail-visibility" class="w-full px-2.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold">
               <option value="private" data-i18n="fbVisPrivate">פרטי</option>
               <option value="public_approved" data-i18n="fbVisApproved">מאושר לציטוט אנונימי</option>
             </select>
           </div>
         </div>
         <div>
-          <label for="fb-detail-note" class="block text-[11px] font-bold text-[#526373] dark:text-[#8FA3BC] mb-1" data-i18n="fbAdminNoteLabel">הערת מנהל פנימית</label>
-          <textarea id="fb-detail-note" dir="auto" rows="3" maxlength="2000" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-xs"></textarea>
+          <label for="fb-detail-note" class="block text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="fbAdminNoteLabel">הערת מנהל פנימית</label>
+          <textarea id="fb-detail-note" dir="auto" rows="3" maxlength="2000" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeOpsFeedbackModal()" class="px-4 py-2 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+          <button type="button" onclick="closeOpsFeedbackModal()" class="px-4 py-2 rounded-xl bg-[#F3EFE7] dark:bg-[#1A1E27] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold" data-i18n="saveBtn">שמור</button>
         </div>
       </form>
@@ -306,20 +307,20 @@
 
   <!-- Reset Password Modal -->
   <div id="reset-pwd-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-[#1B263B] w-full max-w-sm rounded-2xl border border-[#CBD5E1] dark:border-[#415A77] shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#CBD5E1] dark:border-[#415A77] flex items-center justify-between">
-        <h3 class="font-bold text-sm text-[#00171F] dark:text-[#E0E1DD]" data-i18n="resetPwdTitle">איפוס סיסמת משתמש</h3>
-        <button onclick="closeResetPwdModal()" class="text-[#526373] dark:text-[#8FA3BC]"><i class="fa-solid fa-xmark"></i></button>
+    <div class="bg-white dark:bg-[#15181F] w-full max-w-sm rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex items-center justify-between">
+        <h3 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC]" data-i18n="resetPwdTitle">איפוס סיסמת משתמש</h3>
+        <button onclick="closeResetPwdModal()" class="text-[#676C66] dark:text-[#94A3B8]"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form autocomplete="off" onsubmit="submitResetPwd(event)" class="p-5 space-y-4">
         <input type="hidden" id="reset-pwd-user-id" />
-        <p id="reset-pwd-email" class="text-xs font-mono text-[#526373] dark:text-[#8FA3BC]" dir="ltr"></p>
+        <p id="reset-pwd-email" class="text-xs font-mono text-[#676C66] dark:text-[#94A3B8]" dir="ltr"></p>
         <div>
           <label class="block text-xs font-semibold mb-1.5" data-i18n="colPassword">סיסמה חדשה (8+ תווים)</label>
-          <input id="reset-pwd-input" name="reset_new_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl bg-[#F4F7F9] dark:bg-[#22304A] border border-[#CBD5E1] dark:border-[#415A77] text-sm text-left" />
+          <input id="reset-pwd-input" name="reset_new_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeResetPwdModal()" class="px-4 py-2 rounded-xl bg-[#EDF2F4] dark:bg-[#22304A] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+          <button type="button" onclick="closeResetPwdModal()" class="px-4 py-2 rounded-xl bg-[#F3EFE7] dark:bg-[#1A1E27] text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold" data-i18n="saveBtn">שמור</button>
         </div>
       </form>
@@ -328,8 +329,8 @@
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="bg-[#00171F] dark:bg-[#E0E1DD] text-white dark:text-[#0D1B2A] px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2">
-      <i class="fa-solid fa-circle-check text-[#34D399] dark:text-[#2F855A]"></i>
+    <div class="bg-[#1F2421] dark:bg-[#F8FAFC] text-white dark:text-[#0E1014] px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-[#34D399] dark:text-[#2F5D46]"></i>
       <span id="toast-msg"></span>
     </div>
   </div>
@@ -535,8 +536,8 @@
     function applyDarkClass(isDark) {
       document.documentElement.classList.toggle('dark', !!isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0D1B2A' : '#003459');
-      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm text-[#00A8E8]' : 'fa-solid fa-moon text-sm';
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0E1014' : '#264D3A');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm text-[#22C55E]' : 'fa-solid fa-moon text-sm';
     }
 
     async function toggleTheme() {
@@ -609,18 +610,18 @@
       document.getElementById('env-badge').textContent = `OPS • ${d.app_env.toUpperCase()}`;
 
       document.getElementById('kpi-grid').innerHTML = [
-        { label: t('kpiTotalUsers'), val: d.total_users, sub: t('kpiEnabledSub', d.enabled_users, d.disabled_users), icon: 'fa-users', color: 'text-[#007EA7] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
-        { label: t('kpiActive24h'), val: d.active_users_24h, sub: t('kpiActive7_30', d.active_users_7d, d.active_users_30d), icon: 'fa-signal', color: 'text-[#2F855A] dark:text-[#34D399] bg-[#EAF6EF] dark:bg-[#34D399]/15' },
-        { label: t('kpiTrips'), val: d.total_trips, sub: t('kpiTripsSub', d.completed_trips, d.active_trips), icon: 'fa-plane-departure', color: 'text-[#003459] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
-        { label: t('kpiMasters'), val: d.total_master_lists, sub: t('kpiMastersSub'), icon: 'fa-folder-open', color: 'text-[#007EA7] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' },
-        { label: t('kpiItems'), val: d.total_checklist_items, sub: t('kpiItemsSub', d.packed_items, d.skipped_items), icon: 'fa-list-check', color: 'text-[#2F855A] dark:text-[#34D399] bg-[#EAF6EF] dark:bg-[#34D399]/15' },
-        { label: t('kpiActions'), val: d.total_packing_actions, sub: t('kpiActionsSub', d.packing_actions_24h, d.packing_actions_7d), icon: 'fa-bolt', color: 'text-[#003459] dark:text-[#00A8E8] bg-[#EAF6FC] dark:bg-[#22304A]' }
+        { label: t('kpiTotalUsers'), val: d.total_users, sub: t('kpiEnabledSub', d.enabled_users, d.disabled_users), icon: 'fa-users', color: 'text-[#B8522E] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
+        { label: t('kpiActive24h'), val: d.active_users_24h, sub: t('kpiActive7_30', d.active_users_7d, d.active_users_30d), icon: 'fa-signal', color: 'text-[#2F5D46] dark:text-[#34D399] bg-[#EEF5F1] dark:bg-[#34D399]/15' },
+        { label: t('kpiTrips'), val: d.total_trips, sub: t('kpiTripsSub', d.completed_trips, d.active_trips), icon: 'fa-plane-departure', color: 'text-[#264D3A] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
+        { label: t('kpiMasters'), val: d.total_master_lists, sub: t('kpiMastersSub'), icon: 'fa-folder-open', color: 'text-[#B8522E] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
+        { label: t('kpiItems'), val: d.total_checklist_items, sub: t('kpiItemsSub', d.packed_items, d.skipped_items), icon: 'fa-list-check', color: 'text-[#2F5D46] dark:text-[#34D399] bg-[#EEF5F1] dark:bg-[#34D399]/15' },
+        { label: t('kpiActions'), val: d.total_packing_actions, sub: t('kpiActionsSub', d.packing_actions_24h, d.packing_actions_7d), icon: 'fa-bolt', color: 'text-[#264D3A] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' }
       ].map(k => `
-        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
           <div class="w-8 h-8 rounded-xl ${k.color} flex items-center justify-center mb-2"><i class="fa-solid ${k.icon} text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${k.val}</div>
-          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(k.label)}</div>
-          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(k.sub)}</div>
+          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${k.val}</div>
+          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(k.label)}</div>
+          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(k.sub)}</div>
         </div>
       `).join('');
 
@@ -631,28 +632,28 @@
       const yMid = Math.round(yMax / 2);
       document.getElementById('activity-chart').innerHTML = `
         <div class="h-full flex gap-2">
-          <div class="w-7 flex flex-col justify-between pb-5 pt-3 text-[10px] font-semibold text-[#526373] dark:text-[#8FA3BC] text-right tabular-nums select-none">
+          <div class="w-7 flex flex-col justify-between pb-5 pt-3 text-[10px] font-semibold text-[#676C66] dark:text-[#94A3B8] text-right tabular-nums select-none">
             <span>${yMax}</span>
             <span>${yMid}</span>
             <span>0</span>
           </div>
           <div class="flex-1 relative flex flex-col">
-            <div class="flex-1 relative flex items-end justify-between gap-1.5 pt-4 border-b border-[#CBD5E1] dark:border-[#415A77]">
-              <div class="pointer-events-none absolute inset-x-0 top-4 border-t border-dashed border-[#CBD5E1]/70 dark:border-[#415A77]/60"></div>
-              <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#CBD5E1]/70 dark:border-[#415A77]/60"></div>
+            <div class="flex-1 relative flex items-end justify-between gap-1.5 pt-4 border-b border-[#E2DDD3] dark:border-[#2A303C]">
+              <div class="pointer-events-none absolute inset-x-0 top-4 border-t border-dashed border-[#E2DDD3]/70 dark:border-[#2A303C]/60"></div>
+              <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#E2DDD3]/70 dark:border-[#2A303C]/60"></div>
               ${d.daily_activity_14d.map(p => {
                 const h = p.actions > 0 ? Math.max(8, Math.round((p.actions / yMax) * 100)) : 3;
                 return `
                   <div class="flex-1 h-full flex flex-col items-center justify-end gap-0.5 z-10 group" title="${p.day}: ${p.actions}">
-                    <span class="text-[10px] font-bold tabular-nums ${p.actions > 0 ? 'text-[#003459] dark:text-[#00A8E8]' : 'text-transparent group-hover:text-[#526373] dark:group-hover:text-[#8FA3BC]'}">${p.actions}</span>
-                    <div class="w-full max-w-[26px] rounded-t-md ${p.actions > 0 ? 'bg-[#007EA7] dark:bg-[#00A8E8]' : 'bg-[#CBD5E1]/50 dark:bg-[#415A77]/40'} transition-all" style="height:${h}%"></div>
+                    <span class="text-[10px] font-bold tabular-nums ${p.actions > 0 ? 'text-[#264D3A] dark:text-[#22C55E]' : 'text-transparent group-hover:text-[#676C66] dark:group-hover:text-[#94A3B8]'}">${p.actions}</span>
+                    <div class="w-full max-w-[26px] rounded-t-md ${p.actions > 0 ? 'bg-[#B8522E] dark:bg-[#22C55E]' : 'bg-[#E2DDD3]/50 dark:bg-[#2A303C]/40'} transition-all" style="height:${h}%"></div>
                   </div>
                 `;
               }).join('')}
             </div>
             <div class="h-5 flex items-center justify-between gap-1.5 pt-1">
               ${d.daily_activity_14d.map((p, idx) => `
-                <span class="flex-1 text-center text-[9px] font-medium text-[#526373] dark:text-[#8FA3BC] tabular-nums ${idx % 2 === 1 ? 'hidden sm:block' : ''}">${p.day.slice(5)}</span>
+                <span class="flex-1 text-center text-[9px] font-medium text-[#676C66] dark:text-[#94A3B8] tabular-nums ${idx % 2 === 1 ? 'hidden sm:block' : ''}">${p.day.slice(5)}</span>
               `).join('')}
             </div>
           </div>
@@ -665,18 +666,18 @@
         ? d.template_popularity.map(x => `
             <div class="space-y-1">
               <div class="flex justify-between text-xs"><span class="font-semibold">${esc(formatTagLabel(x.tag))}</span><span class="font-bold tabular-nums">${x.count}</span></div>
-              <div class="h-2 rounded-full bg-[#EDF2F4] dark:bg-[#22304A] overflow-hidden"><div class="h-full bg-[#2F855A] dark:bg-[#34D399] rounded-full" style="width:${Math.round((x.count/maxTpl)*100)}%"></div></div>
+              <div class="h-2 rounded-full bg-[#F3EFE7] dark:bg-[#1A1E27] overflow-hidden"><div class="h-full bg-[#2F5D46] dark:bg-[#34D399] rounded-full" style="width:${Math.round((x.count/maxTpl)*100)}%"></div></div>
             </div>
           `).join('')
-        : '<p class="text-xs text-[#526373]">—</p>';
+        : '<p class="text-xs text-[#676C66]">—</p>';
 
       // Languages (crisp inline SVG flags instead of Windows GB/IL/RU fallback emojis) & dark mode
       const langNames = { he: 'עברית', ru: 'Русский', en: 'English' };
       document.getElementById('lang-breakdown').innerHTML = Object.entries(d.language_breakdown).map(([code, cnt]) => {
         const pct = d.total_users ? Math.round((cnt / d.total_users) * 100) : 0;
-        const flag = FLAG_SVG[code] || `<span class="text-[10px] font-bold uppercase px-1 rounded bg-[#CBD5E1]/50">${esc(code)}</span>`;
+        const flag = FLAG_SVG[code] || `<span class="text-[10px] font-bold uppercase px-1 rounded bg-[#E2DDD3]/50">${esc(code)}</span>`;
         return `
-          <div class="flex items-center justify-between text-xs bg-[#F4F7F9] dark:bg-[#22304A] px-3 py-2 rounded-xl">
+          <div class="flex items-center justify-between text-xs bg-[#FAF8F4] dark:bg-[#1A1E27] px-3 py-2 rounded-xl">
             <span class="font-semibold flex items-center gap-2">${flag}<span>${esc(langNames[code] || code)}</span></span>
             <span class="font-bold tabular-nums">${cnt} (${pct}%)</span>
           </div>
@@ -692,16 +693,16 @@
         const isSelf = currentAdminId && u.id === currentAdminId;
         const canToggle = !isSelf && !isLastEnabledAdmin;
         return `
-        <tr class="hover:bg-[#F4F7F9]/70 dark:hover:bg-[#22304A]/50 transition-colors">
+        <tr class="hover:bg-[#FAF8F4]/70 dark:hover:bg-[#1A1E27]/50 transition-colors">
           <td class="px-4 py-3">
-            <div class="font-bold text-[#00171F] dark:text-[#E0E1DD] flex items-center gap-1.5">
+            <div class="font-bold text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-1.5">
               <span dir="auto">${esc(u.display_name)}</span>
-              ${u.role === 'admin' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#003459] dark:bg-[#00A8E8]/20 text-white dark:text-[#00A8E8] border border-transparent dark:border-[#00A8E8]/35">ADMIN</span>' : ''}
+              ${u.role === 'admin' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#264D3A] dark:bg-[#22C55E]/20 text-white dark:text-[#22C55E] border border-transparent dark:border-[#22C55E]/35">ADMIN</span>' : ''}
             </div>
-            <div class="text-[11px] font-mono text-[#526373] dark:text-[#8FA3BC]" dir="ltr">${esc(u.email)}</div>
+            <div class="text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8]" dir="ltr">${esc(u.email)}</div>
           </td>
           <td class="px-3 py-3 text-center">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.is_active ? 'bg-[#EAF6EF] text-[#1E5A3C] dark:bg-[#34D399]/15 dark:text-[#6EE7B7]' : 'bg-[#EDF2F4] text-[#475569] dark:bg-[#415A77]/40 dark:text-[#B0C0D4]'}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.is_active ? 'bg-[#EEF5F1] text-[#264D3A] dark:bg-[#34D399]/15 dark:text-[#6EE7B7]' : 'bg-[#F3EFE7] text-[#475569] dark:bg-[#2A303C]/40 dark:text-[#B0C0D4]'}">
               ${esc(u.is_active ? t('activeLabel') : t('disabledLabel'))}
             </span>
           </td>
@@ -709,13 +710,13 @@
           <td class="px-3 py-3 text-center font-bold tabular-nums">${u.master_lists_count}</td>
           <td class="px-3 py-3 text-center font-bold tabular-nums">${u.trips_count}</td>
           <td class="px-3 py-3 text-center tabular-nums">${u.items_count}</td>
-          <td class="px-3 py-3 text-center font-bold tabular-nums text-[#007EA7] dark:text-[#00A8E8]">${u.packing_actions_count}</td>
-          <td class="px-3 py-3 text-xs text-[#526373] dark:text-[#8FA3BC] whitespace-nowrap">${esc(formatDate(u.last_login_at))}</td>
+          <td class="px-3 py-3 text-center font-bold tabular-nums text-[#B8522E] dark:text-[#22C55E]">${u.packing_actions_count}</td>
+          <td class="px-3 py-3 text-xs text-[#676C66] dark:text-[#94A3B8] whitespace-nowrap">${esc(formatDate(u.last_login_at))}</td>
           <td class="px-4 py-3 text-end whitespace-nowrap">
-            <button onclick='openResetPwdModal(${JSON.stringify(u.id)}, ${JSON.stringify(u.email)})' class="px-2.5 py-1 rounded-lg bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8] text-[11px] font-semibold me-1">${esc(t('resetPwdBtn'))}</button>
+            <button onclick='openResetPwdModal(${JSON.stringify(u.id)}, ${JSON.stringify(u.email)})' class="px-2.5 py-1 rounded-lg bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E] text-[11px] font-semibold me-1">${esc(t('resetPwdBtn'))}</button>
             ${canToggle
-              ? `<button onclick="toggleUser('${u.id}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold">${esc(u.is_active ? t('disableBtn') : t('enableBtn'))}</button>`
-              : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-[#526373] dark:text-[#8FA3BC] bg-[#F4F7F9] dark:bg-[#22304A]/60" title="${esc(t('lastAdminGuard'))}"><i class="fa-solid fa-shield-halved text-[10px]"></i></span>`
+              ? `<button onclick="toggleUser('${u.id}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold">${esc(u.is_active ? t('disableBtn') : t('enableBtn'))}</button>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-[#676C66] dark:text-[#94A3B8] bg-[#FAF8F4] dark:bg-[#1A1E27]/60" title="${esc(t('lastAdminGuard'))}"><i class="fa-solid fa-shield-halved text-[10px]"></i></span>`
             }
           </td>
         </tr>
@@ -793,7 +794,7 @@
             <defs>
               <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="${fillPct}%" stop-color="#F59E0B"/>
-                <stop offset="${fillPct}%" stop-color="#CBD5E1"/>
+                <stop offset="${fillPct}%" stop-color="#E2DDD3"/>
               </linearGradient>
             </defs>
             <path fill="url(#${gid})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -833,32 +834,32 @@
       // 4 KPI Cards
       const avgText = st.avg_rating !== null && st.avg_rating !== undefined ? st.avg_rating.toFixed(1) : '—';
       document.getElementById('fb-kpi-grid').innerHTML = `
-        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
           <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mb-2"><i class="fa-solid fa-star text-xs"></i></div>
           <div class="flex items-center gap-2">
-            <span class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${esc(avgText)}<span class="text-sm font-semibold text-[#526373] dark:text-[#8FA3BC]"> /5</span></span>
+            <span class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${esc(avgText)}<span class="text-sm font-semibold text-[#676C66] dark:text-[#94A3B8]"> /5</span></span>
             ${renderFractionalStarsSvg(st.avg_rating)}
           </div>
-          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiAvg'))}</div>
-          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiAvgSub', st.rating_count || 0, st.recent_7d_avg_rating))}</div>
+          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiAvg'))}</div>
+          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiAvgSub', st.rating_count || 0, st.recent_7d_avg_rating))}</div>
         </div>
-        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
-          <div class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#22304A] text-[#007EA7] dark:text-[#00A8E8] flex items-center justify-center mb-2"><i class="fa-solid fa-inbox text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.new_count || 0}</div>
-          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiNew'))}</div>
-          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiNewSub', st.new_bugs || 0, st.new_suggestions || 0))}</div>
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#B8522E] dark:text-[#22C55E] flex items-center justify-center mb-2"><i class="fa-solid fa-inbox text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.new_count || 0}</div>
+          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiNew'))}</div>
+          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiNewSub', st.new_bugs || 0, st.new_suggestions || 0))}</div>
         </div>
-        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
-          <div class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#22304A] text-[#003459] dark:text-[#00A8E8] flex items-center justify-center mb-2"><i class="fa-regular fa-lightbulb text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.suggestions_count || 0}</div>
-          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiSug'))}</div>
-          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiSugSub', st.planned_count || 0, st.reviewed_count || 0))}</div>
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E] flex items-center justify-center mb-2"><i class="fa-regular fa-lightbulb text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.suggestions_count || 0}</div>
+          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiSug'))}</div>
+          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiSugSub', st.planned_count || 0, st.reviewed_count || 0))}</div>
         </div>
-        <div class="bg-white dark:bg-[#1B263B] rounded-2xl p-4 border border-[#CBD5E1] dark:border-[#415A77] shadow-sm">
-          <div class="w-8 h-8 rounded-xl bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#2F855A] dark:text-[#34D399] flex items-center justify-center mb-2"><i class="fa-solid fa-quote-right text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#00171F] dark:text-[#E0E1DD] tabular-nums">${st.opt_in_count || 0}</div>
-          <div class="text-xs font-bold text-[#1E293B] dark:text-[#E0E1DD] mt-0.5">${esc(t('fbKpiOptIn'))}</div>
-          <div class="text-[11px] text-[#526373] dark:text-[#8FA3BC] mt-0.5">${esc(t('fbKpiOptInSub', st.approved_public_count || 0, st.pending_public_count || 0))}</div>
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#2F5D46] dark:text-[#34D399] flex items-center justify-center mb-2"><i class="fa-solid fa-quote-right text-xs"></i></div>
+          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.opt_in_count || 0}</div>
+          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiOptIn'))}</div>
+          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiOptInSub', st.approved_public_count || 0, st.pending_public_count || 0))}</div>
         </div>
       `;
 
@@ -873,7 +874,7 @@
       document.getElementById('fb-filter-pills').innerHTML = pillsDef.map(p => {
         const act = fbTypeFilter === p.id;
         return `
-          <button type="button" onclick="setOpsFeedbackFilter('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 border ${act ? 'bg-[#003459] dark:bg-[#00A8E8] text-white dark:text-[#00171F] border-transparent shadow-xs' : 'bg-[#F4F7F9] dark:bg-[#22304A] text-[#1E293B] dark:text-[#E0E1DD] border-[#CBD5E1] dark:border-[#415A77]'}">
+          <button type="button" onclick="setOpsFeedbackFilter('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 border ${act ? 'bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] border-transparent shadow-xs' : 'bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#2F3631] dark:text-[#F8FAFC] border-[#E2DDD3] dark:border-[#2A303C]'}">
             <span>${esc(p.label)}</span>
             <span class="px-1.5 rounded-full text-[10px] ${act ? 'bg-white/20 dark:bg-black/20' : 'bg-black/5 dark:bg-white/10'} tabular-nums">${p.count}</span>
           </button>
@@ -905,23 +906,23 @@
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 7;
-        td.className = 'px-4 py-8 text-center text-xs text-[#526373] dark:text-[#8FA3BC]';
+        td.className = 'px-4 py-8 text-center text-xs text-[#676C66] dark:text-[#94A3B8]';
         td.textContent = t('fbEmpty');
         tr.appendChild(td);
         tbody.appendChild(tr);
       } else {
         const typeNames = (TXT[lang] || TXT.en).fbTypeNames || TXT.en.fbTypeNames;
         const typeStyle = {
-          rating: 'bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border border-[#A7D7BC] dark:border-[#34D399]/35',
+          rating: 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7] border border-[#B7D9C4] dark:border-[#34D399]/35',
           suggestion: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700',
           bug: 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
         };
         const statusStyle = {
           new: 'bg-amber-50 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700',
-          reviewed: 'bg-[#EAF6FC] dark:bg-[#00A8E8]/15 text-[#003459] dark:text-[#00A8E8] border-[#007EA7]/40',
+          reviewed: 'bg-[#FBF3EF] dark:bg-[#22C55E]/15 text-[#264D3A] dark:text-[#22C55E] border-[#B8522E]/40',
           planned: 'bg-sky-50 dark:bg-sky-950/70 text-sky-900 dark:text-sky-200 border-sky-300 dark:border-sky-700',
-          done: 'bg-[#EAF6EF] dark:bg-[#34D399]/15 text-[#1E5A3C] dark:text-[#6EE7B7] border-[#A7D7BC] dark:border-[#34D399]/35',
-          archived: 'bg-[#EDF2F4] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC] border-[#CBD5E1] dark:border-[#415A77]'
+          done: 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7] border-[#B7D9C4] dark:border-[#34D399]/35',
+          archived: 'bg-[#F3EFE7] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8] border-[#E2DDD3] dark:border-[#2A303C]'
         };
         const pagePretty = {
           active_trip: 'Active Trip', to_buy: 'To Buy', checkout_sweep: 'Checkout',
@@ -930,17 +931,17 @@
 
         pageItems.forEach(r => {
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-[#F4F7F9]/70 dark:hover:bg-[#22304A]/50 transition-colors';
+          tr.className = 'hover:bg-[#FAF8F4]/70 dark:hover:bg-[#1A1E27]/50 transition-colors';
 
           // 1. User
           const tdUser = document.createElement('td');
           tdUser.className = 'px-4 py-3 align-top';
           const uName = document.createElement('div');
-          uName.className = 'font-bold text-[#00171F] dark:text-[#E0E1DD]';
+          uName.className = 'font-bold text-[#1F2421] dark:text-[#F8FAFC]';
           uName.dir = 'auto';
           uName.textContent = r.user_display_name;
           const uEmail = document.createElement('div');
-          uEmail.className = 'text-[11px] font-mono text-[#526373] dark:text-[#8FA3BC]';
+          uEmail.className = 'text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8]';
           uEmail.dir = 'ltr';
           uEmail.textContent = r.user_email;
           tdUser.append(uName, uEmail);
@@ -965,13 +966,13 @@
           tdMsg.className = 'px-3 py-3 align-top max-w-xs';
           const msgDiv = document.createElement('div');
           msgDiv.dir = 'auto';
-          msgDiv.className = 'text-xs text-[#00171F] dark:text-[#E0E1DD] break-words line-clamp-2';
+          msgDiv.className = 'text-xs text-[#1F2421] dark:text-[#F8FAFC] break-words line-clamp-2';
           msgDiv.textContent = r.message || '—';
           tdMsg.appendChild(msgDiv);
           if (r.admin_note) {
             const noteDiv = document.createElement('div');
             noteDiv.dir = 'auto';
-            noteDiv.className = 'text-[10px] text-[#007EA7] dark:text-[#00A8E8] mt-1 truncate';
+            noteDiv.className = 'text-[10px] text-[#B8522E] dark:text-[#22C55E] mt-1 truncate';
             noteDiv.textContent = `Note: ${r.admin_note}`;
             tdMsg.appendChild(noteDiv);
           }
@@ -981,7 +982,7 @@
           tdCtx.className = 'px-3 py-3 align-top whitespace-nowrap';
           const ctxPill = document.createElement('span');
           ctxPill.dir = 'ltr';
-          ctxPill.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#F4F7F9] dark:bg-[#22304A] text-[#526373] dark:text-[#8FA3BC] border border-[#CBD5E1]/70 dark:border-[#415A77]';
+          ctxPill.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3]/70 dark:border-[#2A303C]';
           const m = r.meta_json || {};
           ctxPill.textContent = [pagePretty[r.page_context] || r.page_context || 'App', m.lang, m.theme].filter(Boolean).join(' · ');
           tdCtx.appendChild(ctxPill);
@@ -991,13 +992,13 @@
           tdConsent.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
           const cSpan = document.createElement('span');
           if (r.visibility === 'public_approved') {
-            cSpan.className = 'text-[11px] font-extrabold text-[#2F855A] dark:text-[#34D399]';
+            cSpan.className = 'text-[11px] font-extrabold text-[#2F5D46] dark:text-[#34D399]';
             cSpan.textContent = t('fbConsentApproved');
           } else if (r.allow_public) {
-            cSpan.className = 'text-[11px] font-bold text-[#2F855A] dark:text-[#34D399]';
+            cSpan.className = 'text-[11px] font-bold text-[#2F5D46] dark:text-[#34D399]';
             cSpan.textContent = t('fbConsentOptIn');
           } else {
-            cSpan.className = 'text-[11px] font-medium text-[#526373] dark:text-[#8FA3BC]';
+            cSpan.className = 'text-[11px] font-medium text-[#676C66] dark:text-[#94A3B8]';
             cSpan.textContent = t('fbConsentPrivate');
           }
           tdConsent.appendChild(cSpan);
@@ -1028,7 +1029,7 @@
           tdAct.className = 'px-4 py-3 align-top text-end whitespace-nowrap';
           const vBtn = document.createElement('button');
           vBtn.type = 'button';
-          vBtn.className = 'px-2.5 py-1 rounded-lg bg-[#F4F7F9] dark:bg-[#22304A] hover:bg-[#EAF6FC] dark:hover:bg-[#2C425E] text-[#003459] dark:text-[#E0E1DD] border border-[#CBD5E1] dark:border-[#415A77] text-[11px] font-semibold transition-colors';
+          vBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#FBF3EF] dark:hover:bg-[#222733] text-[#264D3A] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold transition-colors';
           vBtn.textContent = t('fbViewNoteBtn');
           vBtn.onclick = () => openOpsFeedbackModal(r.id);
           tdAct.appendChild(vBtn);
@@ -1049,9 +1050,9 @@
           pagEl.innerHTML = `
             <span>${esc(t('fbShowing', showFrom, showTo, filtered.length))}</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" ${fbPage <= 1 ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage - 1})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] disabled:opacity-40 font-semibold">${esc(t('fbPrev'))}</button>
+              <button type="button" ${fbPage <= 1 ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage - 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbPrev'))}</button>
               <span class="px-2 font-bold tabular-nums">${fbPage} / ${totalPages}</span>
-              <button type="button" ${fbPage >= totalPages ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage + 1})" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] dark:border-[#415A77] disabled:opacity-40 font-semibold">${esc(t('fbNext'))}</button>
+              <button type="button" ${fbPage >= totalPages ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage + 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbNext'))}</button>
             </div>
           `;
         }
