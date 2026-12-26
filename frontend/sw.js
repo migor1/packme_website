@@ -1,7 +1,8 @@
-const CACHE_NAME = 'packme-static-v56';
+const CACHE_NAME = 'packme-static-v68';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/i18n-extra.js',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/logo.svg'

@@ -135,6 +135,8 @@
           <option value="he">HE</option>
           <option value="ru">RU</option>
           <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
         </select>
         <button type="button" onclick="toggleGuestTheme()" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
           <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
@@ -233,7 +235,7 @@
         toBuyPill: 'לקנות',
         boughtReadyPill: 'נקנה · ממתין לאריזה',
         confirmPackUnbought: (name) => `"${name}" עדיין מסומן לקנייה.\nלסמן כ״נקנה ונארז״?`,
-        cats: { clothing: 'ביגוד והנעלה', electronics: 'אלקטרוניקה וגאדג׳טים', toiletries: 'טואלטיקה, בריאות והיגיינה', flight: 'טיסה, אביזרים ושונות' },
+        cats: { clothing: 'ביגוד והנעלה', electronics: 'אלקטרוניקה וגאדג׳טים', toiletries: 'טואלטיקה, בריאות והיגיינה', flight: 'טיסה, אביזרים ושונות', ski_gear: 'ציוד סקי ושלג', beach_gear: 'ציוד חוף ובריכה', baby_gear: 'ציוד תינוקות וילדים' },
         bags: { carry_on: 'תיק יד', checked: 'מזוודה', car_stroller: 'רכב / עגלה', morning_of: 'בוקר היציאה' },
         stores: { 'Pharmacy': 'בית מרקחת / פארם', 'Electronics': 'אלקטרוניקה', 'Outdoor & Gear': 'ציוד טיולים', 'Supermarket': 'סופרמרקט', 'Clothing': 'ביגוד והנעלה', 'Baby & Kids': 'תינוקות וילדים', 'General': 'כללי' },
       },
@@ -262,7 +264,7 @@
         toBuyPill: 'Купить',
         boughtReadyPill: 'Куплено · ещё не в сумке',
         confirmPackUnbought: (name) => `«${name}» ещё в списке покупок.\nОтметить как «Куплено и собрано»?`,
-        cats: { clothing: 'Одежда и обувь', electronics: 'Электроника', toiletries: 'Гигиена и здоровье', flight: 'Перелёт и аксессуары' },
+        cats: { clothing: 'Одежда и обувь', electronics: 'Электроника', toiletries: 'Гигиена и здоровье', flight: 'Перелёт и аксессуары', ski_gear: 'Лыжное снаряжение', beach_gear: 'Пляжное снаряжение', baby_gear: 'Детские вещи и уход' },
         bags: { carry_on: 'Ручная кладь', checked: 'Чемодан', car_stroller: 'Машина / коляска', morning_of: 'Утром' },
         stores: { 'Pharmacy': 'Аптека', 'Electronics': 'Электроника', 'Outdoor & Gear': 'Туризм и спорт', 'Supermarket': 'Супермаркет', 'Clothing': 'Одежда', 'Baby & Kids': 'Дети и малыши', 'General': 'Общее' },
       },
@@ -291,9 +293,67 @@
         toBuyPill: 'To Buy',
         boughtReadyPill: 'Bought · ready to pack',
         confirmPackUnbought: (name) => `"${name}" is still on the To Buy list.\nMark it as Bought & Packed?`,
-        cats: { clothing: 'Clothing & Footwear', electronics: 'Electronics & Gadgets', toiletries: 'Toiletries & Health', flight: 'Flight & Accessories' },
+        cats: { clothing: 'Clothing & Footwear', electronics: 'Electronics & Gadgets', toiletries: 'Toiletries & Health', flight: 'Flight & Accessories', ski_gear: 'Ski & Snow Gear', beach_gear: 'Beach & Pool Gear', baby_gear: 'Baby & Kids Gear' },
         bags: { carry_on: 'Carry-on', checked: 'Checked', car_stroller: 'Car / Stroller', morning_of: 'Morning Of' },
         stores: { 'Pharmacy': 'Pharmacy', 'Electronics': 'Electronics', 'Outdoor & Gear': 'Outdoor & Gear', 'Supermarket': 'Supermarket', 'Clothing': 'Clothing', 'Baby & Kids': 'Baby & Kids', 'General': 'General' },
+      },
+      fr: {
+        dir: 'ltr',
+        loading: 'Chargement de la liste partagée...',
+        sharedBadge: 'Liste partagée',
+        tobuyBadge: 'Liste d’achats partagée',
+        errTitle: 'Ce lien de partage a expiré ou été révoqué',
+        errDesc: 'Demandez au propriétaire du voyage d’envoyer un nouveau lien depuis packMe.',
+        errTempTitle: 'Impossible de charger cette liste',
+        errTempDesc: 'Erreur temporaire. Touchez le bouton d’actualisation ci-dessus pour réessayer.',
+        liveEditHint: 'Sans inscription — chaque coche est synchronisée en direct',
+        viewOnlyHint: 'Lecture seule',
+        hideDone: 'Masquer les faits',
+        packedOf: (a, b) => `${a} / ${b} prêts`,
+        boughtOf: (a, b) => `${a} / ${b} achetés`,
+        allDone: 'Tout est prêt ! 🎉',
+        emptyList: 'Aucun article à afficher.',
+        qtyLabel: 'Quantité',
+        noteLabel: 'Note',
+        saveBtn: 'Enregistrer',
+        cancelBtn: 'Annuler',
+        savedToast: 'Enregistré ✓',
+        refreshedToast: 'Liste actualisée ✓',
+        toBuyPill: 'À acheter',
+        boughtReadyPill: 'Acheté · prêt à ranger',
+        confirmPackUnbought: (name) => `« ${name} » est encore sur la liste d’achats.\nLe marquer comme Acheté et Prêt ?`,
+        cats: { clothing: 'Vêtements & chaussures', electronics: 'Électronique & chargeurs', toiletries: 'Toilette & santé', flight: 'Vol & accessoires', ski_gear: 'Matériel de ski & neige', beach_gear: 'Équipement plage & piscine', baby_gear: 'Affaires bébé & enfants' },
+        bags: { carry_on: 'Cabine', checked: 'Valise', car_stroller: 'Voiture / poussette', morning_of: 'Matin du départ' },
+        stores: { 'Pharmacy': 'Pharmacie', 'Electronics': 'Électronique', 'Outdoor & Gear': 'Sport & plein air', 'Supermarket': 'Supermarché', 'Clothing': 'Vêtements', 'Baby & Kids': 'Bébé & enfants', 'General': 'Général' },
+      },
+      es: {
+        dir: 'ltr',
+        loading: 'Cargando lista compartida...',
+        sharedBadge: 'Lista compartida',
+        tobuyBadge: 'Lista de compras compartida',
+        errTitle: 'Este enlace ha caducado o fue revocado',
+        errDesc: 'Pide al propietario del viaje que envíe un nuevo enlace desde packMe.',
+        errTempTitle: 'No se pudo cargar la lista',
+        errTempDesc: 'Ocurrió un error temporal. Pulsa el botón de actualizar arriba para reintentar.',
+        liveEditHint: 'Sin registro — los cambios se sincronizan al instante',
+        viewOnlyHint: 'Solo lectura',
+        hideDone: 'Ocultar completados',
+        packedOf: (a, b) => `${a} / ${b} empacados`,
+        boughtOf: (a, b) => `${a} / ${b} comprados`,
+        allDone: '¡Todo listo! 🎉',
+        emptyList: 'No hay artículos para mostrar.',
+        qtyLabel: 'Cantidad',
+        noteLabel: 'Nota',
+        saveBtn: 'Guardar',
+        cancelBtn: 'Cancelar',
+        savedToast: 'Guardado ✓',
+        refreshedToast: 'Lista actualizada ✓',
+        toBuyPill: 'Comprar',
+        boughtReadyPill: 'Comprado · listo para empacar',
+        confirmPackUnbought: (name) => `«${name}» sigue en la lista de compras.\n¿Marcarlo como Comprado y Empacado?`,
+        cats: { clothing: 'Ropa y calzado', electronics: 'Electrónica y cargadores', toiletries: 'Aseo y salud', flight: 'Vuelo y accesorios', ski_gear: 'Equipo de esquí y nieve', beach_gear: 'Equipo de playa y piscina', baby_gear: 'Bebé y niños' },
+        bags: { carry_on: 'Mano', checked: 'Maleta', car_stroller: 'Coche / carrito', morning_of: 'Mañana de salida' },
+        stores: { 'Pharmacy': 'Farmacia', 'Electronics': 'Electrónica', 'Outdoor & Gear': 'Deporte y aire libre', 'Supermarket': 'Supermercado', 'Clothing': 'Ropa', 'Baby & Kids': 'Bebé y niños', 'General': 'General' },
       }
     };
 
@@ -356,6 +416,18 @@
       const tr = sharedData && sharedData.preset_translations && pk ? sharedData.preset_translations[pk] : null;
       if (tr && tr.text && tr.text[guestLang]) return tr.text[guestLang];
       return item.text || item.title || '';
+    }
+
+    function getLocalizedNote(item) {
+      const rawNote = (item && item.note) ? String(item.note).trim() : '';
+      if (!rawNote) return '';
+      const pk = item.preset_key || item.trip_item_preset_key;
+      const tr = sharedData && sharedData.preset_translations && pk ? sharedData.preset_translations[pk] : null;
+      if (tr && tr.note) {
+        const builtIn = Object.values(tr.note).map(v => String(v || '').trim()).filter(Boolean);
+        if (builtIn.includes(rawNote)) return tr.note[guestLang] || tr.note.en || rawNote;
+      }
+      return item.note;
     }
 
     async function loadSharedList(manual = false) {
@@ -608,7 +680,7 @@
 
       const customCats = Array.isArray(sharedData.custom_categories) ? sharedData.custom_categories : [];
       const customCatNames = Object.fromEntries(customCats.map(c => [c.id, c.name]));
-      const catOrder = ['clothing', 'electronics', 'toiletries', 'flight'];
+      const catOrder = ['clothing', 'electronics', 'toiletries', 'flight', 'ski_gear', 'beach_gear', 'baby_gear'];
       customCats.forEach(c => { if (c && c.id && !catOrder.includes(c.id)) catOrder.push(c.id); });
       const groups = {};
       visible.forEach(it => {
@@ -665,7 +737,7 @@
                             ${bagLbl ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-[#0369A1] dark:text-[#38BDF8] border border-sky-500/25">${esc(bagLbl)}</span>` : ''}
                             ${shopBadgeHtml}
                           </span>
-                          ${(travelerHtml || item.note) ? `<span class="flex flex-wrap items-center gap-2 mt-1">${travelerHtml}${item.note ? `<span dir="auto" class="note-sticker"><i class="fa-regular fa-note-sticky text-[10px]"></i><span>${esc(item.note)}</span></span>` : ''}</span>` : ''}
+                          ${(travelerHtml || getLocalizedNote(item)) ? `<span class="flex flex-wrap items-center gap-2 mt-1">${travelerHtml}${getLocalizedNote(item) ? `<span dir="auto" class="note-sticker"><i class="fa-regular fa-note-sticky text-[10px]"></i><span>${esc(getLocalizedNote(item))}</span></span>` : ''}</span>` : ''}
                         </span>
                       </button>
                       <div class="flex items-center gap-1.5 shrink-0">

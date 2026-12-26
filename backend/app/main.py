@@ -312,6 +312,9 @@ def _default_store_for_category(category: str | None) -> str:
         "electronics": "Electronics",
         "clothing": "Clothing",
         "flight": "General",
+        "ski_gear": "Outdoor & Gear",
+        "beach_gear": "Outdoor & Gear",
+        "baby_gear": "Baby & Kids",
     }
     return mapping.get((category or "").lower(), "General")
 
@@ -2889,6 +2892,10 @@ if _frontend_dir.exists():
     @app.get("/sw.js", include_in_schema=False)
     def serve_sw():
         return FileResponse(_frontend_dir / "sw.js", media_type="application/javascript")
+
+    @app.get("/i18n-extra.js", include_in_schema=False)
+    def serve_i18n_extra():
+        return FileResponse(_frontend_dir / "i18n-extra.js", media_type="application/javascript")
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

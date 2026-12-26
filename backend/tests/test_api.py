@@ -563,8 +563,19 @@ def test_preset_library_and_bulk_add_items():
         for g in groups:
             assert all(not it["preset_key"].startswith("classic_") for it in g["items"])
 
-        # Bulk-add 2 ski items into a custom category, then re-send 1 duplicate -> duplicate auto-skipped
+        # Verify functional gear categories on specialized preset items (while keeping clothes/tech/docs in core buckets)
         ski_group = next(g for g in groups if g["id"] == "ski")
+        beach_group = next(g for g in groups if g["id"] == "beach")
+        kids_group = next(g for g in groups if g["id"] == "kids")
+        ski_by_key = {it["preset_key"]: it["category"] for it in ski_group["items"]}
+        beach_by_key = {it["preset_key"]: it["category"] for it in beach_group["items"]}
+        kids_by_key = {it["preset_key"]: it["category"] for it in kids_group["items"]}
+        assert ski_by_key["ski_goggles"] == "ski_gear" and ski_by_key["ski_helmet"] == "ski_gear"
+        assert ski_by_key["ski_jacket"] == "clothing" and ski_by_key["ski_action_cam"] == "electronics"
+        assert beach_by_key["beach_snorkel"] == "beach_gear" and beach_by_key["beach_swimwear"] == "clothing"
+        assert kids_by_key["demo_kids_wipes"] == "baby_gear" and kids_by_key["demo_kids_docs"] == "flight"
+
+        # Bulk-add 2 ski items into a custom category, then re-send 1 duplicate -> duplicate auto-skipped
         pick = ski_group["items"][:2]
         trip = client.post("/api/trips", json={"title": "Winter Trip", "seed_defaults": False}).json()
         bulk1 = client.post(
@@ -580,12 +591,36 @@ def test_preset_library_and_bulk_add_items():
         assert len(bulk1.json()) == 2
         assert all(i["category"] == "cat_ski" and i["preset_key"] for i in bulk1.json())
 
+        # Default store routing for new functional gear categories
+        shop_ski = client.post(
+            f"/api/trips/{trip['id']}/shopping-items",
+            json={"title": "Ski Goggles", "category": "ski_gear"},
+        )
+        assert shop_ski.status_code == 201 and shop_ski.json()["store"] == "Outdoor & Gear"
+        shop_baby = client.post(
+            f"/api/trips/{trip['id']}/shopping-items",
+            json={"title": "Wet Wipes", "category": "baby_gear"},
+        )
+        assert shop_baby.status_code == 201 and shop_baby.json()["store"] == "Baby & Kids"
+
         bulk_dup = client.post(
             f"/api/trips/{trip['id']}/items/bulk",
             json={"items": [{"text": pick[0]["text"], "preset_key": pick[0]["preset_key"], "category": "cat_ski"}]},
         )
         assert bulk_dup.status_code == 201
         assert len(bulk_dup.json()) == 0
+
+        # Verify French & Spanish preset catalog, library, and user language preferences
+        for lang_code, expected_core_name in [("fr", "Essentiels de base"), ("es", "Básicos imprescindibles")]:
+            cat_res = client.get(f"/api/presets/catalog?lang={lang_code}")
+            assert cat_res.status_code == 200
+            lib_res = client.get(f"/api/presets/library?lang={lang_code}")
+            assert lib_res.status_code == 200
+            core_grp = next(g for g in lib_res.json()["groups"] if g["id"] == "core")
+            assert core_grp["name"] == expected_core_name
+            assert all(it["text"] for it in core_grp["items"])
+            pref_res = client.patch("/api/users/me/preferences", json={"language": lang_code})
+            assert pref_res.status_code == 200 and pref_res.json()["preferences"]["language"] == lang_code
 
 
 

@@ -22,6 +22,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Extended Language Packs (French & Spanish) -->
+  <script src="/i18n-extra.js"></script>
 
   <script>
     tailwind.config = {
@@ -286,11 +288,13 @@
     /* Text-expansion resilience for longer locales (ES / FR / DE / PT) */
     #rail-sweep-cta,
     #share-menu-popover button,
+    #tobuy-share-popover button,
     #account-menu-popover button {
       min-width: 0;
     }
     #rail-sweep-cta span,
     #share-menu-popover button span,
+    #tobuy-share-popover button span,
     #account-menu-popover button span {
       min-width: 0;
       overflow-wrap: anywhere;
@@ -352,6 +356,31 @@
     }
     html.dark .mc-row--bought:hover {
       background-color: rgba(34, 197, 94, 0.10);
+    }
+
+    /* Brief ~2.5s highlight glow when items are added from presets or custom add */
+    @keyframes mcJustAddedLight {
+      0% { background-color: rgba(47, 93, 70, 0.22); box-shadow: inset 3px 0 0 #2F5D46; }
+      70% { background-color: rgba(47, 93, 70, 0.10); box-shadow: inset 3px 0 0 #2F5D46; }
+      100% { background-color: transparent; box-shadow: inset 0 0 0 transparent; }
+    }
+    @keyframes mcJustAddedDark {
+      0% { background-color: rgba(34, 197, 94, 0.24); box-shadow: inset 3px 0 0 #22C55E; }
+      70% { background-color: rgba(34, 197, 94, 0.11); box-shadow: inset 3px 0 0 #22C55E; }
+      100% { background-color: transparent; box-shadow: inset 0 0 0 transparent; }
+    }
+    .mc-row--just-added {
+      animation: mcJustAddedLight 2.5s ease-out forwards;
+    }
+    html.dark .mc-row--just-added {
+      animation: mcJustAddedDark 2.5s ease-out forwards;
+    }
+    [dir="rtl"] .mc-row--just-added {
+      box-shadow: inset -3px 0 0 #2F5D46;
+    }
+    [dir="rtl"] html.dark .mc-row--just-added,
+    html.dark[dir="rtl"] .mc-row--just-added {
+      box-shadow: inset -3px 0 0 #22C55E;
     }
 
     /* Active filter pill: warm Terracotta in Light, refined elevated slate in Dark (avoids white-block overload) */
@@ -638,6 +667,125 @@
       padding-inline: 8px;
       font-variant-numeric: tabular-nums;
     }
+    /* Dedicated Ink-Saving Print / Save as PDF Layout (Light-only, RTL/LTR safe) */
+    @media print {
+      @page { margin: 14mm 12mm; }
+      html, body {
+        background: #FFFFFF !important;
+        color: #1F2421 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#packme-print-sheet) {
+        display: none !important;
+      }
+      #packme-print-sheet {
+        display: block !important;
+        width: 100% !important;
+        color: #1F2421 !important;
+        font-family: 'Inter', 'Heebo', 'Rubik', sans-serif !important;
+      }
+      .print-grid {
+        column-count: 2;
+        column-gap: 18px;
+      }
+      @media (max-width: 520px) {
+        .print-grid { column-count: 1; }
+      }
+      .print-cat-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1px solid #D8D3C8;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        background: #FFFFFF;
+      }
+      .print-cat-header {
+        background: #F4F1EA;
+        border-bottom: 1px solid #D8D3C8;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 12px;
+        color: #1F2421;
+      }
+      .print-row {
+        padding: 5px 10px;
+        border-bottom: 1px solid #ECE8DF;
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .print-row:last-child { border-bottom: none; }
+      .print-row--packed { color: #676C66; }
+      .print-box {
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid #4B524D;
+        border-radius: 3px;
+        margin-top: 1px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 800;
+      }
+      .print-box--packed {
+        background: #2F5D46;
+        border-color: #2F5D46;
+        color: #FFFFFF;
+      }
+      .print-tag {
+        display: inline-block;
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 1px solid #D8D3C8;
+        background: #FAF8F4;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #4B524D;
+      }
+      .print-tag--warn {
+        border-color: #D97706;
+        background: #FEF7E0;
+        color: #92400E;
+      }
+      .print-tag--bag {
+        border-color: #93C5FD;
+        background: #EFF6FF;
+        color: #1D4ED8;
+      }
+      .print-tag--traveler {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 700;
+        border-width: 1.25px;
+        border-style: solid;
+      }
+      .print-note-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 6px;
+        margin-top: 3px;
+        border-radius: 5px;
+        background: #FEF7E0;
+        border: 1px solid #E5C98B;
+        color: #7C5310;
+        font-size: 9.5px;
+        font-weight: 500;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col transition-colors duration-200">
@@ -650,195 +798,187 @@
     <p id="loading-text" class="text-sm font-medium text-slate-500 dark:text-slate-400">טוען את packMe...</p>
   </div>
 
-  <!-- AUTH / LOGIN SCREEN (50/50 Deep Sea Split-Screen) -->
-  <div id="auth-screen" class="hidden min-h-screen w-full grid-cols-1 lg:grid-cols-2">
+  <!-- AUTH / LOGIN SCREEN (Nordic Field Guide Light + Obsidian Graphite Dark) -->
+  <div id="auth-screen" class="hidden min-h-screen w-full grid-cols-1 lg:grid-cols-2 bg-[var(--bg-canvas)] text-[var(--text-body)]">
 
-    <!-- LEFT PANEL: Deep Sea Brand Hero + Interactive Product Preview -->
-    <section class="order-2 lg:order-1 relative overflow-hidden bg-gradient-to-br from-[#172820] via-[#264D3A] to-[#2F5D46] text-white flex flex-col justify-between p-6 sm:p-10 xl:p-14">
-      <!-- Subtle Decorative Aviation / Route SVG Backdrop -->
-      <svg class="pointer-events-none select-none absolute inset-0 w-full h-full opacity-25" viewBox="0 0 800 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <radialGradient id="heroGlow1" cx="0.78" cy="0.18" r="0.45">
-            <stop offset="0%" stop-color="#22C55E" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
-          </radialGradient>
-          <radialGradient id="heroGlow2" cx="0.12" cy="0.88" r="0.4">
-            <stop offset="0%" stop-color="#34D399" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="800" height="900" fill="url(#heroGlow1)" />
-        <rect width="800" height="900" fill="url(#heroGlow2)" />
-        <circle cx="670" cy="140" r="190" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2" />
-        <circle cx="670" cy="140" r="285" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1" />
-        <path d="M 465 185 Q 570 195 660 285" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round" />
-        <path d="M 480 340 Q 560 245 648 212" stroke="#22C55E" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" />
-        <circle cx="465" cy="185" r="7" fill="#FFFFFF" fill-opacity="0.35" />
-        <circle cx="660" cy="285" r="9" fill="#22C55E" fill-opacity="0.38" />
-        <g transform="translate(652 204) rotate(14)" fill="#FFFFFF" fill-opacity="0.52">
-          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-        </g>
-        <circle cx="60" cy="790" r="150" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1" />
+    <!-- SHOWCASE PANEL: Editorial Warm Linen (Light) / Matte Obsidian (Dark) + Real App-Accurate Preview -->
+    <section class="order-2 lg:order-1 relative overflow-hidden bg-[#F3EFE7] dark:bg-[#12151C] border-t lg:border-t-0 lg:border-e border-[var(--border-hairline)] flex flex-col justify-between p-6 sm:p-10 xl:p-14">
+      <!-- Subtle Monochrome Globe / Meridian Watermark (matches app clock card) -->
+      <svg class="pointer-events-none select-none absolute -end-20 -bottom-24 w-[440px] h-[440px] opacity-[0.06] dark:opacity-[0.08] text-[#1F2421] dark:text-[#F8FAFC]" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+        <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="1.2" />
+        <ellipse cx="120" cy="120" rx="52" ry="102" stroke="currentColor" stroke-width="1" />
+        <ellipse cx="120" cy="120" rx="84" ry="102" stroke="currentColor" stroke-width="0.9" />
+        <path d="M18 120H222M32 76H208M32 164H208M56 44H184M56 196H184" stroke="currentColor" stroke-width="0.9" />
       </svg>
 
-      <!-- Hero Content Wrapper -->
+      <!-- Showcase Content Wrapper -->
       <div class="relative z-10 max-w-xl w-full mx-auto flex-1 flex flex-col justify-between gap-8">
-        <!-- Brand Lockup -->
-        <div class="flex items-center gap-3">
-          <img src="/icons/icon.svg" alt="packMe" class="w-11 h-11 rounded-xl ring-1 ring-white/25 shadow-lg shrink-0" />
-          <div>
-            <div dir="ltr" class="nordic-serif text-2xl font-bold tracking-tight leading-none text-white">packMe<span class="text-[#6EE7B7]">.</span></div>
-            <p class="text-xs text-white/70 mt-1 font-medium" data-i18n="heroBrandTagline">Your Personal Packing Copilot</p>
+        <!-- Brand Lockup (matches app header) -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span dir="ltr" class="nordic-serif text-2xl font-bold tracking-tight leading-none text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+            <span class="h-4 w-px bg-[var(--border-strong)]"></span>
+            <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="heroBrandTagline">Calm family &amp; travel packing</p>
           </div>
         </div>
 
-        <!-- Headline + Glassmorphic Product Preview Card -->
+        <!-- Editorial Headline + App-Accurate Interactive Preview Card -->
         <div class="space-y-6 my-auto">
-          <div class="space-y-3">
-            <h1 class="nordic-serif text-3xl sm:text-4xl xl:text-[2.75rem] font-bold tracking-tight leading-[1.08] text-white">
-              <span class="block" data-i18n="heroHeadline1">Never forget.</span>
-              <span class="block" data-i18n="heroHeadline2">Never overpack.</span>
+          <div class="space-y-2.5">
+            <h1 class="nordic-serif text-3xl sm:text-4xl xl:text-[2.65rem] font-bold tracking-tight leading-[1.08] text-[var(--text-primary)]">
+              <span class="block" data-i18n="heroHeadline1">Pack calmer.</span>
+              <span class="block text-[var(--accent-done)]" data-i18n="heroHeadline2">Leave nothing behind.</span>
             </h1>
-            <p class="text-sm sm:text-[15px] text-white/80 leading-relaxed max-w-lg" data-i18n="heroSubheadline">
-              Turn chaotic packing into a 5-minute science with 3-state checklists, reusable master templates, and smart travel presets.
+            <p class="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed max-w-lg" data-i18n="heroSubheadline">
+              Organize every traveler, carry-on, pre-trip purchase, and hotel room check in one calm place — and share live check-off links with no login needed.
             </p>
           </div>
 
-          <!-- Frosted Glass Preview Card -->
-          <div class="rounded-2xl bg-white/[0.12] backdrop-blur-md border border-white/25 p-3 sm:p-3.5 shadow-[0_24px_48px_rgba(0,15,28,0.35)] space-y-2.5">
-            <!-- Trip Header & Progress -->
-            <div class="bg-white rounded-xl p-3 sm:p-3.5 text-[#1F2421] shadow-sm space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span id="login-preview-icon" class="w-6 h-6 rounded-lg bg-[#FBF3EF] text-[#B8522E] flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-person-skiing"></i></span>
-                  <span id="login-preview-title" dir="auto" class="text-xs sm:text-sm font-bold text-[#1F2421] truncate">Ski &amp; Snow Vacation — Chamonix Trip</span>
+          <!-- Real App-Accurate Preview Card (.mc-card) -->
+          <div class="mc-card overflow-hidden shadow-[0_14px_36px_rgba(31,36,33,0.06)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.4)]">
+            <!-- Trip Header + 12-Segment LED Bar -->
+            <div class="p-4 border-b border-[var(--border-hairline)] space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-faint)]">
+                    <span id="login-preview-icon" class="text-[#B8522E] dark:text-[#22C55E]"><i class="fa-solid fa-people-roof"></i></span>
+                    <span data-i18n="mcCurrentTripLabel">CURRENT TRIP</span>
+                  </div>
+                  <div id="login-preview-title" dir="auto" class="nordic-serif text-base sm:text-lg font-bold text-[var(--text-primary)] truncate mt-0.5">Family Getaway — Greece</div>
                 </div>
-                <span id="login-preview-pct" class="text-xs font-extrabold text-[#2F5D46] whitespace-nowrap shrink-0 tabular-nums">84% Ready to Fly</span>
+                <div class="text-end shrink-0">
+                  <div id="login-preview-pct" class="font-mono text-2xl font-bold tabular-nums leading-none text-[var(--text-primary)]">82%</div>
+                  <div id="login-preview-counters" class="text-[11px] font-medium text-[var(--text-muted)] tabular-nums mt-1">18 / 22 packed</div>
+                </div>
               </div>
-              <div class="w-full h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
-                <div id="login-preview-bar" class="h-full rounded-full bg-gradient-to-r from-[#2F5D46] to-[#34D399] transition-all duration-500" style="width: 84%"></div>
+              <div id="login-preview-led" class="led-bar" aria-hidden="true">
+                <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+                <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+                <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
               </div>
-              <div id="login-preview-counters" class="text-[11px] font-medium text-[#676C66] tabular-nums">Packed: 35/42 • Left: 7 • Not Needed: 4</div>
             </div>
 
-            <!-- 3-State Sample Rows -->
-            <div id="login-preview-rows" class="space-y-2"></div>
+            <!-- Real-Anatomy Sample Rows -->
+            <div id="login-preview-rows" class="divide-y divide-[var(--border-hairline)]"></div>
 
-            <!-- Interactive Preset Pills Bar -->
-            <div class="bg-white rounded-xl px-2.5 py-2 shadow-sm flex flex-wrap items-center gap-1.5" id="login-preview-presets"></div>
-
-            <!-- Analytics Bar -->
-            <div class="bg-white rounded-xl px-3 py-2 text-[11px] font-semibold text-[#2F3631] shadow-sm flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md bg-[#FBF3EF] text-[#B8522E] flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-chart-simple"></i></span>
-              <span id="login-preview-analytics" class="truncate">Packing Analytics: 4 Trips Completed • 92% Average Readiness • Top Skipped: Umbrella</span>
+            <!-- Interactive Preset Switcher + Quiet Capability Footnote -->
+            <div class="px-3.5 py-2.5 bg-[var(--bg-surface-elevated)] border-t border-[var(--border-hairline)] space-y-2">
+              <div id="login-preview-presets" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                <i class="fa-solid fa-link text-[10px] text-[var(--accent-done)] shrink-0"></i>
+                <span id="login-preview-analytics" class="truncate">Share a no-login check-off link via WhatsApp · Room Check before checkout</span>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Bottom Feature Highlights -->
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2 text-xs font-semibold text-white/85">
-          <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#64C5EC] text-xs"></i><span data-i18n="heroFeat1">Reusable Master Lists</span></span>
-          <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#64C5EC] text-xs"></i><span data-i18n="heroFeat2">3-State Packing</span></span>
-          <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#64C5EC] text-xs"></i><span data-i18n="heroFeat3">Multi-User Sync</span></span>
-          <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#64C5EC] text-xs"></i><span data-i18n="heroFeat4">Travel Presets</span></span>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 text-xs font-medium text-[var(--text-muted)]">
+          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat1">Family &amp; multi-person lists</span></span>
+          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat2">No-login shared links</span></span>
+          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat3">Pre-trip To Buy tracker</span></span>
+          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat4">Hotel Room Check</span></span>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT PANEL: Clean Elevated Auth Card -->
-    <section class="order-1 lg:order-2 bg-gradient-to-br from-[#F9FBFD] via-[#FAF8F4] to-[#EAF3F8] dark:from-[#0E1014] dark:via-[#0E1014] dark:to-[#13263A] flex flex-col justify-between p-5 sm:p-8 lg:p-10">
-      <!-- Top Utility Bar -->
-      <div class="w-full max-w-xl mx-auto flex flex-wrap items-center justify-end gap-2">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#15181F] border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm text-xs font-semibold text-[#2F3631] dark:text-[#F8FAFC]">
-          <i class="fa-solid fa-globe text-[#B8522E] dark:text-[#22C55E] text-xs"></i>
-          <label for="login-lang-select" class="text-[#676C66] dark:text-[#94A3B8] hidden sm:inline" data-i18n="selectLanguageShort">Language:</label>
-          <select id="login-lang-select" onchange="setLanguage(this.value, true)" class="bg-transparent text-xs font-bold text-[#1F2421] dark:text-[#F8FAFC] focus:outline-none cursor-pointer [&>option]:text-[#1F2421]">
-            <option value="he">HE · עברית</option>
-            <option value="ru">RU · Русский</option>
-            <option value="en">EN · English</option>
-          </select>
-        </div>
+    <!-- SIGN-IN PANEL: Pure Alabaster (Light) / Obsidian Graphite (Dark) -->
+    <section class="order-1 lg:order-2 bg-[var(--bg-canvas)] flex flex-col justify-between p-5 sm:p-8 lg:p-10">
+      <!-- Top Utility Bar: Language + Light/Dark Theme Toggle -->
+      <div class="w-full max-w-xl mx-auto flex items-center justify-between lg:justify-end gap-2">
+        <span dir="ltr" class="lg:hidden nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
 
-        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-[#15181F] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8]">
-          <i class="fa-solid fa-lock text-[10px] text-[#B8522E] dark:text-[#22C55E]"></i>
-          <span data-i18n="devModeBadge">Private Access • Development Mode</span>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)]">
+            <i class="fa-solid fa-globe text-[11px] text-[var(--text-faint)]"></i>
+            <label for="login-lang-select" class="sr-only" data-i18n="selectLanguageShort">Language:</label>
+            <select id="login-lang-select" onchange="setLanguage(this.value, true)" class="bg-transparent text-xs font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]">
+              <option value="he">HE · עברית</option>
+              <option value="ru">RU · Русский</option>
+              <option value="en">EN · English</option>
+              <option value="fr">FR · Français</option>
+              <option value="es">ES · Español</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" data-i18n-title="themeTooltip" aria-label="Toggle dark/light theme" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors">
+            <i id="login-theme-icon" class="fa-solid fa-moon text-xs"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Centered Elevated Login Card -->
-      <div class="w-full max-w-[430px] mx-auto my-8 lg:my-auto">
-        <div class="bg-white dark:bg-[#15181F] rounded-3xl p-7 sm:p-9 border border-[#E2DDD3]/80 dark:border-[#2A303C] shadow-[0_20px_50px_rgba(0,23,31,0.08)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-6">
+      <!-- Centered Hairline Auth Card -->
+      <div class="w-full max-w-[420px] mx-auto my-8 lg:my-auto">
+        <div class="mc-card rounded-2xl p-6 sm:p-8 shadow-[0_14px_36px_rgba(31,36,33,0.05)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.42)] space-y-6">
           <!-- Brand + Welcome Header -->
-          <div class="text-center space-y-3">
-            <div class="inline-flex items-center justify-center gap-2.5 mx-auto" dir="ltr">
-              <img src="/icons/icon.svg" alt="packMe logo" class="w-11 h-11 rounded-xl shadow-sm" />
-              <span class="text-2xl font-extrabold tracking-tight text-[#1F2421] dark:text-[#F8FAFC]">pack<span class="text-[#B8522E] dark:text-[#22C55E]">Me.</span></span>
-            </div>
+          <div class="space-y-2">
+            <div dir="ltr" class="nordic-serif text-2xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></div>
             <div class="space-y-1">
-              <h2 class="nordic-serif text-2xl font-bold text-[#1F2421] dark:text-[#F8FAFC] tracking-tight" data-i18n="loginWelcomeTitle">Welcome back</h2>
-              <p class="text-xs sm:text-sm text-[#676C66] dark:text-[#94A3B8]" data-i18n="loginWelcomeSub">Sign in to access your personal packing lists</p>
+              <h2 class="nordic-serif text-2xl font-bold text-[var(--text-primary)] tracking-tight leading-snug" data-i18n="loginWelcomeTitle">Welcome back</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-muted)]" data-i18n="loginWelcomeSub">Sign in to open your packing lists and trips.</p>
             </div>
           </div>
 
-          <div id="auth-mode-tabs" class="hidden grid-cols-2 gap-1 bg-[#FAF8F4] dark:bg-[#1A1E27] p-1 rounded-xl border border-[#E2DDD3]/60 dark:border-[#2A303C]/60">
-            <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-[#15181F] text-[#B8522E] dark:text-[#22C55E] shadow-sm" data-i18n="tabLogin">התחברות</button>
-            <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-sm font-semibold text-[#676C66] dark:text-[#94A3B8]" data-i18n="tabRegister">הרשמה</button>
+          <div id="auth-mode-tabs" class="hidden grid-cols-2 gap-1 bg-[var(--bg-surface-elevated)] p-1 rounded-xl border border-[var(--border-hairline)]">
+            <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs" data-i18n="tabLogin">התחברות</button>
+            <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]" data-i18n="tabRegister">הרשמה</button>
           </div>
 
           <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
             <div id="register-name-field" class="hidden">
-              <label for="auth-display-name" class="block text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mb-1.5" data-i18n="displayNameLabel">שם תצוגה</label>
+              <label for="auth-display-name" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="displayNameLabel">שם תצוגה</label>
               <div class="relative">
-                <i class="fa-regular fa-user absolute start-3.5 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-sm pointer-events-none"></i>
-                <input id="auth-display-name" type="text" autocomplete="name" data-i18n-placeholder="displayNamePlaceholder" class="w-full ps-10 pe-3.5 py-2.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-[#1F2421] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-[#B8522E]" />
+                <i class="fa-regular fa-user absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
+                <input id="auth-display-name" type="text" autocomplete="name" data-i18n-placeholder="displayNamePlaceholder" class="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
               </div>
             </div>
 
             <div>
-              <label for="auth-email" class="block text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mb-1.5" data-i18n="emailLabel">Email Address</label>
+              <label for="auth-email" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="emailLabel">Email Address</label>
               <div class="relative">
-                <i class="fa-regular fa-envelope absolute start-3.5 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-sm pointer-events-none"></i>
-                <input id="auth-email" type="email" required dir="ltr" autocomplete="email" placeholder="you@example.com" class="w-full ps-10 pe-3.5 py-2.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left text-[#1F2421] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-[#B8522E]" />
+                <i class="fa-regular fa-envelope absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
+                <input id="auth-email" type="email" required dir="ltr" autocomplete="email" placeholder="you@example.com" class="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
               </div>
             </div>
 
             <div>
-              <label for="auth-password" class="block text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mb-1.5" data-i18n="passwordLabel">Password</label>
+              <label for="auth-password" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="passwordLabel">Password</label>
               <div class="relative">
-                <i class="fa-solid fa-key absolute start-3.5 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-sm pointer-events-none"></i>
-                <input id="auth-password" type="password" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full ps-10 pe-10 py-2.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left text-[#1F2421] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-[#B8522E]" />
-                <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Show password" class="absolute end-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-[#676C66] dark:text-[#94A3B8] hover:text-[#B8522E] dark:hover:text-[#22C55E] flex items-center justify-center transition-colors">
-                  <i id="auth-password-eye" class="fa-regular fa-eye-slash text-sm"></i>
+                <i class="fa-solid fa-lock absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
+                <input id="auth-password" type="password" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full ps-9 pe-10 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
+                <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Show password" class="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors">
+                  <i id="auth-password-eye" class="fa-regular fa-eye-slash text-xs"></i>
                 </button>
               </div>
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-0.5 text-xs">
-              <label class="inline-flex items-center gap-2 text-[#2F3631] dark:text-[#F8FAFC] font-medium cursor-pointer select-none">
-                <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-[#B8522E]" />
+              <label class="inline-flex items-center gap-2 text-[var(--text-body)] font-medium cursor-pointer select-none">
+                <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-[#2F5D46] dark:accent-[#22C55E]" />
                 <span data-i18n="rememberDeviceLabel">Remember this device</span>
               </label>
-              <button type="button" onclick="showForgotPasswordHint()" class="font-semibold text-[#B8522E] dark:text-[#22C55E] hover:underline" data-i18n="forgotPasswordLink">Forgot password?</button>
+              <button type="button" onclick="showForgotPasswordHint()" class="font-semibold text-[#B8522E] dark:text-[#4ADE80] hover:underline" data-i18n="forgotPasswordLink">Forgot password?</button>
             </div>
 
-            <div id="auth-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5"></div>
+            <div id="auth-error" class="hidden text-xs font-medium text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5"></div>
 
-            <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-[#B8522E]/20 transition-all flex items-center justify-center gap-2">
-              <i class="fa-solid fa-right-to-bracket"></i>
+            <button id="auth-submit-btn" type="submit" class="mc-cta w-full py-2.5 rounded-xl font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50">
               <span id="auth-submit-label">Sign In</span>
+              <i class="fa-solid fa-arrow-right text-xs rtl:rotate-180"></i>
             </button>
           </form>
 
-          <div id="signup-disabled-note" class="pt-4 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 text-[11px] text-center text-[#676C66] dark:text-[#94A3B8] leading-relaxed">
-            <i class="fa-solid fa-lock text-[10px] me-1 text-[#676C66] dark:text-[#94A3B8]"></i>
+          <div id="signup-disabled-note" class="pt-4 border-t border-[var(--border-hairline)] text-[11px] text-center text-[var(--text-muted)] leading-relaxed">
+            <i class="fa-solid fa-lock text-[10px] me-1 opacity-70"></i>
             <span data-i18n="signupDisabledNote">Public registration is currently disabled. New users are created by an administrator.</span>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Live System Footer -->
-      <div class="w-full max-w-xl mx-auto text-center text-[11px] text-[#676C66] dark:text-[#94A3B8] font-medium">
-        <span id="login-footer-status" data-i18n="loginFooterChecking">Checking server status • HttpOnly JWT Session • v2.2.0</span>
+      <!-- Quiet Privacy & Sync Footer (no dev version / DB / JWT jargon) -->
+      <div class="w-full max-w-xl mx-auto flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)] font-medium">
+        <span id="login-footer-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span>
+        <span id="login-footer-status" data-i18n="loginFooterChecking">Synced privately across your devices</span>
       </div>
     </section>
 
@@ -863,7 +1003,7 @@
               <span data-i18n="navChecklist">טיול פעיל</span>
             </button>
             <button id="nav-tobuy" onclick="switchSection('tobuy')" class="mc-nav-item px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
-              <span data-i18n="navToBuy">לקניות</span>
+              <span data-i18n="navToBuy">קניות</span>
               <span id="nav-tobuy-badge" class="hidden inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#F59E0B]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span><span id="nav-tobuy-badge-num">0</span></span>
             </button>
             <button id="nav-masters" onclick="switchSection('masters')" class="mc-nav-item px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
@@ -892,6 +1032,8 @@
             <option value="he">HE</option>
             <option value="ru">RU</option>
             <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="es">ES</option>
           </select>
           <a id="ops-console-link" href="#" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-hairline)] transition-colors items-center gap-1.5" title="Operations & Site Stats">
             <i class="fa-solid fa-terminal text-[11px]"></i>
@@ -1140,8 +1282,19 @@
                     </button>
                     <button type="button" onclick="closeShareMenu(); copyChecklistToClipboard()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors">
                       <i class="fa-regular fa-copy text-[var(--text-muted)] text-xs w-4"></i>
-                      <span data-i18n="shareCopyBtn">העתק כרשימת ☐</span>
+                      <span data-i18n="shareCopyBtn">העתק רשימה</span>
                     </button>
+                    <div class="mt-1 pt-1 border-t border-[var(--border-hairline)]">
+                      <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-faint)]" data-i18n="exportSectionLabel">ייצוא והדפסה</div>
+                      <button type="button" onclick="closeShareMenu(); printChecklistSheet()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 font-medium transition-colors">
+                        <i class="fa-solid fa-print text-[var(--text-muted)] text-xs w-4"></i>
+                        <span data-i18n="exportPrintPdfBtn">הדפסה / שמור כ-PDF</span>
+                      </button>
+                      <button type="button" onclick="closeShareMenu(); exportChecklistCsv()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors">
+                        <i class="fa-solid fa-file-csv text-[var(--text-muted)] text-xs w-4"></i>
+                        <span data-i18n="exportCsvExcelBtn">הורד CSV (אקסל)</span>
+                      </button>
+                    </div>
                     <div id="share-active-links-footer" class="hidden mt-1 pt-1.5 px-2.5 pb-1 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-[11px]">
                       <span id="share-active-links-count" class="text-[var(--text-muted)]"></span>
                       <button type="button" onclick="revokeAllTripShareLinksUI()" class="font-semibold text-rose-600 dark:text-rose-400 hover:underline shrink-0" data-i18n="shareRevokeAllBtn">בטל קישורים</button>
@@ -1243,8 +1396,9 @@
                   <div id="preset-picker-list" class="max-h-60 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-0.5"></div>
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
                     <span id="preset-picker-selected-summary" class="text-xs text-[var(--text-muted)]"></span>
-                    <div class="flex items-center gap-2">
-                      <button type="button" onclick="clearPresetPickerSelection()" class="mc-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold" data-i18n="clearSelectionBtn">נקה בחירה</button>
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <button id="preset-picker-select-all-btn" type="button" onclick="selectAllPresetPickerVisible()" class="mc-btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-40 transition-opacity"></button>
+                      <button type="button" onclick="clearPresetPickerSelection()" class="mc-btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold" data-i18n="clearSelectionBtn">נקה בחירה</button>
                       <button id="preset-picker-add-btn" type="button" onclick="submitPresetPickerBulkAdd()" disabled class="mc-cta px-4 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 transition-opacity"></button>
                     </div>
                   </div>
@@ -1299,22 +1453,46 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="tobuy-est-total-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#F8FAFC] border border-[#E2DDD3]/80 dark:border-[#2A303C] text-xs font-semibold tabular-nums"></span>
-              <button type="button" onclick="copyShareLinkForToBuy()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#F3EFE7] dark:hover:bg-[#222733] text-[#2F3631] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                <i class="fa-solid fa-link text-[var(--brand-action)] text-[11px]"></i>
-                <span data-i18n="shareCopyLinkShort">העתק קישור</span>
-              </button>
-              <button id="btn-native-share-tobuy" type="button" onclick="shareToBuyNative()" class="hidden px-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#F3EFE7] dark:hover:bg-[#222733] text-[#2F3631] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold items-center gap-1.5 transition-colors">
-                <i class="fa-solid fa-arrow-up-from-bracket text-[11px]"></i>
-                <span data-i18n="shareShortBtn">שיתוף</span>
-              </button>
-              <button type="button" onclick="shareToBuyToWhatsApp()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#F3EFE7] dark:hover:bg-[#222733] text-[#2F3631] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                <i class="fa-brands fa-whatsapp text-[#25D366] text-sm"></i>
-                <span data-i18n="shareWhatsAppShort">וואטסאפ</span>
-              </button>
-              <button type="button" onclick="copyToBuyListByStore()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#F3EFE7] dark:hover:bg-[#222733] text-[#2F3631] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                <i class="fa-regular fa-copy text-[11px]"></i>
-                <span data-i18n="tobuyCopyListBtn">העתק רשימה</span>
-              </button>
+              <div class="relative shrink-0">
+                <button id="tobuy-share-btn" type="button" onclick="toggleToBuyShareMenu(event)" data-i18n-title="shareHandoffTitle" class="mc-btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-medium">
+                  <i class="fa-brands fa-whatsapp text-[#25D366] text-sm"></i>
+                  <span data-i18n="shareShortBtn">שיתוף</span>
+                </button>
+                <div id="tobuy-share-popover" class="hidden absolute top-full end-0 mt-1.5 w-64 mc-card shadow-xl p-1.5 z-40 text-xs">
+                  <div id="tobuy-share-scope" class="px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-muted)] border-b border-[var(--border-hairline)] mb-1 truncate"></div>
+                  <button type="button" onclick="closeToBuyShareMenu(); copyShareLinkForToBuy()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 font-semibold transition-colors">
+                    <i class="fa-solid fa-link text-[var(--brand-action)] text-xs w-4"></i>
+                    <span data-i18n="shareCopyLinkBtn">העתק קישור חי (ללא התחברות)</span>
+                  </button>
+                  <button id="btn-native-share-tobuy" type="button" onclick="closeToBuyShareMenu(); shareToBuyNative()" class="hidden w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] items-center gap-2 font-medium transition-colors">
+                    <i class="fa-solid fa-arrow-up-from-bracket text-[var(--text-muted)] text-xs w-4"></i>
+                    <span data-i18n="shareNativeBtn">שיתוף מהיר (הודעות / SMS)</span>
+                  </button>
+                  <button type="button" onclick="closeToBuyShareMenu(); shareToBuyToWhatsApp()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 font-medium transition-colors">
+                    <i class="fa-brands fa-whatsapp text-[#25D366] text-sm w-4"></i>
+                    <span data-i18n="shareWhatsAppBtn">שלח בוואטסאפ</span>
+                  </button>
+                  <button type="button" onclick="closeToBuyShareMenu(); copyToBuyListByStore()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors">
+                    <i class="fa-regular fa-copy text-[var(--text-muted)] text-xs w-4"></i>
+                    <span data-i18n="shareCopyBtn">העתק רשימה</span>
+                  </button>
+                  <div class="mt-1 pt-1 border-t border-[var(--border-hairline)]">
+                    <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-faint)]" data-i18n="exportSectionLabel">ייצוא והדפסה</div>
+                    <button type="button" onclick="closeToBuyShareMenu(); printToBuySheet()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 font-medium transition-colors">
+                      <i class="fa-solid fa-print text-[var(--text-muted)] text-xs w-4"></i>
+                      <span data-i18n="exportPrintPdfBtn">הדפסה / שמור כ-PDF</span>
+                    </button>
+                    <button type="button" onclick="closeToBuyShareMenu(); exportToBuyCsv()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors">
+                      <i class="fa-solid fa-file-csv text-[var(--text-muted)] text-xs w-4"></i>
+                      <span data-i18n="exportCsvExcelBtn">הורד CSV (אקסל)</span>
+                    </button>
+                  </div>
+                  <div id="tobuy-share-active-links-footer" class="hidden mt-1 pt-1.5 px-2.5 pb-1 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-[11px]">
+                    <span id="tobuy-share-active-links-count" class="text-[var(--text-muted)]"></span>
+                    <button type="button" onclick="revokeAllTripShareLinksUI()" class="font-semibold text-rose-600 dark:text-rose-400 hover:underline shrink-0" data-i18n="shareRevokeAllBtn">בטל קישורים</button>
+                  </div>
+                </div>
+              </div>
               <button type="button" onclick="switchSection('checklist')" class="px-3 py-1.5 rounded-xl bg-[#FBF3EF] dark:bg-[#22C55E]/15 hover:bg-[#F5E3DA] dark:hover:bg-[#22C55E]/25 text-[#264D3A] dark:text-[#22C55E] border border-[#B8522E]/35 dark:border-[#22C55E]/45 text-xs font-bold flex items-center gap-1.5 transition-colors">
                 <i class="fa-solid fa-arrow-left rtl:rotate-180 text-[11px]"></i>
                 <span data-i18n="tobuyBackShortBtn">לרשימת האריזה</span>
@@ -2507,7 +2685,7 @@
       <div class="flex items-center justify-between px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C]">
         <h3 id="shop-modal-title" class="font-bold text-base text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
           <i class="fa-solid fa-cart-plus text-[#B8522E] dark:text-[#22C55E]"></i>
-          <span data-i18n="tobuyModalAddTitle">הוסף פריט לקניות</span>
+          <span data-i18n="tobuyModalAddTitle">הוסף פריט לקנייה</span>
         </h3>
         <button type="button" onclick="closeShoppingItemModal()" class="w-8 h-8 rounded-lg text-[#676C66] dark:text-[#94A3B8] hover:bg-[#F3EFE7] dark:hover:bg-[#1A1E27] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -2651,27 +2829,27 @@
         devModeBadge: 'גישה פרטית • סביבת פיתוח',
         selectLanguageLabel: 'שפת ממשק',
         selectLanguageShort: 'שפה:',
-        heroBrandTagline: 'העוזר האישי שלך לאריזה חכמה',
-        heroHeadline1: 'לא שוכחים כלום.',
-        heroHeadline2: 'לא אורזים מיותר.',
-        heroSubheadline: 'הפכו את האריזה למדע של 5 דקות עם רשימות תלת-מצביות, תבניות מאסטר רב-פעמיות וערכות טיול חכמות.',
-        heroFeat1: 'תבניות מאסטר אישיות',
-        heroFeat2: 'אריזה ב-3 מצבים',
-        heroFeat3: 'סנכרון רב-משתמשים',
-        heroFeat4: 'תבניות טיול מוכנות',
-        loginWelcomeTitle: 'ברוך שובך',
-        loginWelcomeSub: 'התחבר כדי לגשת לרשימות האריזה האישיות שלך',
+        heroBrandTagline: 'אריזה רגועה למשפחות ולטיולים',
+        heroHeadline1: 'אורזים ברוגע.',
+        heroHeadline2: 'לא שוכחים כלום.',
+        heroSubheadline: 'סדרו כל בן משפחה, תיק יד, קניות לפני הטיסה ובדיקת חדר במלון במקום אחד רגוע — ושתפו קישור סימון חי בלי צורך בהתחברות.',
+        heroFeat1: 'תיוג לפי בני משפחה',
+        heroFeat2: 'קישור שיתוף ללא הרשמה',
+        heroFeat3: 'רשימת קניות לפני הטיול',
+        heroFeat4: 'בדיקת חדר לפני צ׳ק-אאוט',
+        loginWelcomeTitle: 'טוב שחזרתם',
+        loginWelcomeSub: 'התחברו כדי לפתוח את רשימות האריזה והטיולים שלכם.',
         rememberDeviceLabel: 'זכור מכשיר זה',
-        forgotPasswordLink: 'שכחת סיסמה?',
-        forgotPasswordToast: 'במצב פרטי, מנהל המערכת יכול לאפס את הסיסמה שלך ממרכז הבקרה.',
-        loginFooterLive: (db) => `מחובר ל-${db} • אימות JWT מאובטח • v2.2.0`,
-        loginFooterChecking: 'בודק חיבור לשרת • אימות JWT מאובטח • v2.2.0',
-        heroPreviewReady: (p) => `${p}% מוכנים לטיסה`,
-        heroPreviewCounters: (p, req, left, skip) => `נארזו: ${p}/${req} • נותרו: ${left} • לא נדרש: ${skip}`,
-        heroPreviewPackedBadge: 'נארז',
-        heroPreviewSkippedBadge: 'לא נדרש לטיול זה',
-        heroPreviewPendingBadge: 'לארוז',
-        heroPreviewAnalytics: 'סטטיסטיקות אריזה: 4 טיולים הושלמו • 92% מוכנות ממוצעת • הכי פחות נדרש: מטריה',
+        forgotPasswordLink: 'שכחתם סיסמה?',
+        forgotPasswordToast: 'במצב פרטי, מנהל המערכת יכול לאפס את הסיסמה שלכם ממרכז הבקרה.',
+        loginFooterLive: () => 'מסונכרן בפרטיות בין כל המכשירים שלך',
+        loginFooterChecking: 'מסונכרן בפרטיות בין כל המכשירים שלך',
+        heroPreviewReady: (p) => `${p}%`,
+        heroPreviewCounters: (p, req) => `${p} / ${req} פריטים נארזו`,
+        heroPreviewPackedBadge: 'תיק יד',
+        heroPreviewSkippedBadge: 'נקנה · ממתין לאריזה',
+        heroPreviewPendingBadge: 'לקנות',
+        heroPreviewAnalytics: 'שיתוף קישור חי לוואטסאפ ללא הרשמה · בדיקת חדר לפני צ׳ק-אאוט',
         tabLogin: 'התחברות',
         tabRegister: 'הרשמה',
         loginSubmit: 'כניסה למערכת',
@@ -2707,7 +2885,7 @@
         logoutLabel: 'התנתקות',
         logoutShort: 'יציאה',
         navChecklist: 'טיול פעיל',
-        navToBuy: 'לקניות',
+        navToBuy: 'קניות',
         tobuyCounterBought: 'נקנו:',
         tobuyCounterLeft: 'נותרו:',
         tobuyEstTotal: (val) => `סה״כ משוער: ${val}`,
@@ -2724,8 +2902,8 @@
         tobuyOnlineRiskText: (depLabel, n, sample) => `${depLabel} — ${n === 1 ? 'פריט אונליין אחד עדיין לא נקנה' : `${n} פריטי אונליין עדיין לא נקנו`}${sample ? ` (${sample})` : ''}. שקול לקנות בחנות.`,
         tobuyTightDeadline: 'אונליין · דדליין צפוף',
         tobuyBoughtBadge: 'נקנה ✓',
-        tobuyPackInTripBtn: 'ארוז בטיול ←',
-        tobuyPackedInTripBadge: 'נארז בטיול ✓',
+        tobuyPackInTripBtn: 'סמן כנארז',
+        tobuyPackedInTripBadge: 'נארז ✓',
         tobuyStandaloneTag: 'עצמאי',
         tobuyFooterBridgeText: (n) => n === 1 ? 'מוכן לאריזה: פריט 1 שנקנה עדיין לא נארז בטיול הפעיל' : `מוכן לאריזה: ${n} פריטים שנקנו עדיין לא נארזו בטיול הפעיל`,
         tobuyPackAllBoughtBtn: 'סמן קניות שנרכשו כנארזו',
@@ -2783,7 +2961,16 @@
         toastCurrencyPref: (c) => `מטבע ברירת מחדל: ${c}`,
         prefAutoLabel: 'אוטומטי',
         shareWhatsAppShort: 'וואטסאפ',
-        shareCopyBtn: 'העתק כרשימת ☐',
+        shareCopyBtn: 'העתק רשימה',
+        exportSectionLabel: 'ייצוא והדפסה',
+        exportShortBtn: 'ייצוא',
+        exportPrintPdfBtn: 'הדפסה / שמור כ-PDF',
+        exportCsvExcelBtn: 'הורד CSV (אקסל)',
+        toastCsvDownloaded: 'קובץ CSV הורד בהצלחה ✓',
+        exportNothingToExport: 'אין פריטים לייצוא בתצוגה הנוכחית',
+        printGeneratedLabel: 'נוצר באמצעות packMe',
+        csvHeadersChecklist: ['קטגוריה', 'פריט', 'סטטוס', 'נארז', 'כמות נדרשת', 'למי', 'תיק / תזמון', 'חובה', 'לקנייה', 'הערה'],
+        csvHeadersToBuy: ['חנות', 'פריט', 'סטטוס', 'כמות', 'מחיר ליחידה', 'סה״כ', 'מטבע', 'ערוץ קנייה', 'הערה'],
         shareScopeAll: (n) => `כל הרשימה (${n} פריטים)`,
         shareScopeFiltered: (label, n) => `${label} (${n} פריטים)`,
         toastSkippedUndo: (name) => `דולג: "${name}"`,
@@ -2813,8 +3000,8 @@
         tobuyCelSubUnpacked: (n, unp) => unp === 1 ? `${n} פריטים נקנו · פריט 1 עדיין ממתין לאריזה ברשימת הטיול` : `${n} פריטים נקנו · ${unp} פריטים עדיין ממתינים לאריזה ברשימת הטיול`,
         tobuyEmptyTitle: 'אין פריטים ברשימת הקניות לטיול זה',
         tobuyEmptyDesc: 'סמן את אייקון העגלה על פריט ב״טיול פעיל״ או הוסף קנייה עצמאית (משחת שיניים לטיסה, מתאם שקע, חטיפים).',
-        tobuyModalAddTitle: 'הוסף פריט לקניות',
-        tobuyModalEditTitle: 'ערוך פריט לקניות',
+        tobuyModalAddTitle: 'הוסף פריט לקנייה',
+        tobuyModalEditTitle: 'ערוך פריט לקנייה',
         shopTitleLabel: 'שם הפריט *',
         shopTitlePlaceholder: 'לדוגמה: מתאם שקע אוניברסלי, קרם הגנה...',
         shopStoreLabel: 'חנות',
@@ -2949,7 +3136,7 @@
         noteEditPlaceholder: 'לדוגמה: לכבס לפני אריזה, בתיק יד, מידה 4...',
         editNeedToBuyLabel: 'צריך לקנות לפני הטיול',
         editToBuySyncedHint: 'מסונכרן לרשימת הקניות',
-        editToBuyOpenLink: 'פתח ב״לקניות״ ←',
+        editToBuyOpenLink: 'פתח ב״קניות״ ←',
         tobuyCartAddTooltip: 'הוסף לרשימת הקניות',
         tobuyCartRemoveTooltip: 'ברשימת הקניות — לחץ להסרה',
         tobuyCartBoughtTooltip: 'נקנה — לחץ לסימון מחדש לקנייה',
@@ -2974,9 +3161,14 @@
         presetPickerAlreadyInTrip: 'כבר בטיול ✓',
         presetPickerAddIntoCat: (cat) => `הוסף לתוך "${cat}"`,
         presetPickerSelectedCount: (n) => n === 0 ? 'סמנו פריטים להוספה מהירה' : n === 1 ? 'נבחר פריט 1' : `נבחרו ${n} פריטים`,
-        presetPickerAddBtn: (n) => n > 0 ? `הוסף ${n} נבחרים` : 'הוסף נבחרים',
+        presetPickerAddBtn: (n) => n === 1 ? 'הוסף פריט 1' : (n > 1 ? `הוסף ${n} פריטים` : 'הוסף פריטים'),
+        presetPickerSelectAllBtn: (n) => n > 0 ? `בחר הכל (${n})` : 'הכל כבר בטיול',
         clearSelectionBtn: 'נקה בחירה',
-        toastBulkAdded: (n) => n === 1 ? 'נוסף פריט 1 לטיול ✓' : `נוספו ${n} פריטים לטיול ✓`,
+        toastBreakdownPart: (count, catName) => `${count} ל${catName}`,
+        toastBulkAdded: (n, breakdown) => {
+          const base = n === 1 ? 'נוסף פריט 1' : `נוספו ${n} פריטים`;
+          return breakdown ? `${base} · ${breakdown}` : `${base} לטיול ✓`;
+        },
         presetPickerNoMatch: 'לא נמצאו פריטים תואמים ברשימה זו.',
         presetPickerMastersPrefix: 'הרשימה שלי:',
         customCatModalTitle: 'קטגוריות מותאמות אישית',
@@ -3377,7 +3569,10 @@
           clothing: { name: 'ביגוד והנעלה', sub: 'Clothing & Footwear' },
           electronics: { name: 'אלקטרוניקה וגאדג׳טים', sub: 'Electronics & Gadgets' },
           toiletries: { name: 'טואלטיקה, בריאות והיגיינה', sub: 'Toiletries & Health' },
-          flight: { name: 'טיסה, אביזרים ושונות', sub: 'Flight & Accessories' }
+          flight: { name: 'טיסה, אביזרים ושונות', sub: 'Flight & Accessories' },
+          ski_gear: { name: 'ציוד סקי ושלג', sub: 'Ski & Snow Gear' },
+          beach_gear: { name: 'ציוד חוף ובריכה', sub: 'Beach & Pool Gear' },
+          baby_gear: { name: 'ציוד תינוקות וילדים', sub: 'Baby & Kids Gear' }
         }
       },
 
@@ -3390,27 +3585,27 @@
         devModeBadge: 'Приватный доступ • Режим разработки',
         selectLanguageLabel: 'Язык интерфейса',
         selectLanguageShort: 'Язык:',
-        heroBrandTagline: 'Ваш умный помощник в сборах',
-        heroHeadline1: 'Ничего не забыть.',
-        heroHeadline2: 'Ничего лишнего.',
-        heroSubheadline: 'Превратите сборы в 5-минутную систему с 3-статусными списками, личными шаблонами и готовыми наборами.',
-        heroFeat1: 'Личные шаблоны',
-        heroFeat2: '3 статуса вещей',
-        heroFeat3: 'Синхронизация',
-        heroFeat4: 'Готовые наборы',
+        heroBrandTagline: 'Спокойные сборы для семьи и поездок',
+        heroHeadline1: 'Сборы без суеты.',
+        heroHeadline2: 'Ничего не забыто.',
+        heroSubheadline: 'Распределяйте вещи по членам семьи, ручной клади, покупкам и проверке номера перед выездом — и делитесь живой ссылкой без регистрации.',
+        heroFeat1: 'Списки по членам семьи',
+        heroFeat2: 'Общая ссылка без входа',
+        heroFeat3: 'Список покупок до поездки',
+        heroFeat4: 'Проверка номера при выезде',
         loginWelcomeTitle: 'С возвращением',
-        loginWelcomeSub: 'Войдите, чтобы открыть ваши личные списки вещей',
+        loginWelcomeSub: 'Войдите, чтобы открыть ваши поездки и списки вещей.',
         rememberDeviceLabel: 'Запомнить устройство',
         forgotPasswordLink: 'Забыли пароль?',
         forgotPasswordToast: 'В приватном режиме администратор может сбросить ваш пароль через панель управления.',
-        loginFooterLive: (db) => `Подключено к ${db} • Защищённая JWT-сессия • v2.2.0`,
-        loginFooterChecking: 'Проверка сервера • Защищённая JWT-сессия • v2.2.0',
-        heroPreviewReady: (p) => `${p}% к вылету готов`,
-        heroPreviewCounters: (p, req, left, skip) => `Собрано: ${p}/${req} • Осталось: ${left} • Не нужно: ${skip}`,
-        heroPreviewPackedBadge: 'Собрано',
-        heroPreviewSkippedBadge: 'Не нужно в этой поездке',
-        heroPreviewPendingBadge: 'Собрать',
-        heroPreviewAnalytics: 'Аналитика сборов: 4 поездки завершены • 92% средняя готовность • Часто пропускается: Зонт',
+        loginFooterLive: () => 'Приватная синхронизация на всех ваших устройствах',
+        loginFooterChecking: 'Приватная синхронизация на всех ваших устройствах',
+        heroPreviewReady: (p) => `${p}%`,
+        heroPreviewCounters: (p, req) => `Собрано ${p} / ${req}`,
+        heroPreviewPackedBadge: 'Ручная кладь',
+        heroPreviewSkippedBadge: 'Куплено · не в сумке',
+        heroPreviewPendingBadge: 'Купить',
+        heroPreviewAnalytics: 'Общая ссылка в WhatsApp без входа · Проверка номера перед выездом',
         tabLogin: 'Вход',
         tabRegister: 'Регистрация',
         loginSubmit: 'Войти',
@@ -3463,8 +3658,8 @@
         tobuyOnlineRiskText: (depLabel, n, sample) => `${depLabel} — ${n} онлайн-покупк${n === 1 ? 'а ещё не куплена' : 'и ещё не куплены'}${sample ? ` (${sample})` : ''}. Лучше купить офлайн.`,
         tobuyTightDeadline: 'Онлайн · Срочно',
         tobuyBoughtBadge: 'Куплено ✓',
-        tobuyPackInTripBtn: 'Уложить в чемодан →',
-        tobuyPackedInTripBadge: 'В чемодане ✓',
+        tobuyPackInTripBtn: 'Отметить собранным',
+        tobuyPackedInTripBadge: 'Собрано ✓',
         tobuyStandaloneTag: 'Отдельно',
         tobuyFooterBridgeText: (n) => `Готово к укладке: ${n} купл. поз. ещё не отмечены в поездке`,
         tobuyPackAllBoughtBtn: 'Отметить купленное как собранное',
@@ -3522,7 +3717,16 @@
         toastCurrencyPref: (c) => `Валюта по умолчанию: ${c}`,
         prefAutoLabel: 'Авто',
         shareWhatsAppShort: 'WhatsApp',
-        shareCopyBtn: 'Скопировать список ☐',
+        shareCopyBtn: 'Скопировать список',
+        exportSectionLabel: 'Экспорт и печать',
+        exportShortBtn: 'Экспорт',
+        exportPrintPdfBtn: 'Печать / Сохранить в PDF',
+        exportCsvExcelBtn: 'Скачать CSV (Excel)',
+        toastCsvDownloaded: 'Файл CSV скачан ✓',
+        exportNothingToExport: 'Нет позиций для экспорта в текущем виде',
+        printGeneratedLabel: 'Создано в packMe',
+        csvHeadersChecklist: ['Категория', 'Вещь', 'Статус', 'Собрано', 'Нужно', 'Для кого', 'Сумка / время', 'Обязательно', 'Купить', 'Заметка'],
+        csvHeadersToBuy: ['Магазин', 'Товар', 'Статус', 'Кол-во', 'Цена за шт.', 'Итого', 'Валюта', 'Способ покупки', 'Заметка'],
         shareScopeAll: (n) => `Весь список (${n} шт.)`,
         shareScopeFiltered: (label, n) => `${label} (${n} шт.)`,
         toastSkippedUndo: (name) => `Пропущено: «${name}»`,
@@ -3713,9 +3917,11 @@
         presetPickerAlreadyInTrip: 'Уже в списке ✓',
         presetPickerAddIntoCat: (cat) => `Добавить в «${cat}»`,
         presetPickerSelectedCount: (n) => n === 0 ? 'Выберите вещи для быстрого добавления' : `Выбрано: ${n}`,
-        presetPickerAddBtn: (n) => n > 0 ? `Добавить (${n})` : 'Добавить выбранное',
+        presetPickerAddBtn: (n) => n > 0 ? `Добавить ${n}` : 'Добавить выбранное',
+        presetPickerSelectAllBtn: (n) => n > 0 ? `Выбрать все (${n})` : 'Всё уже в списке',
         clearSelectionBtn: 'Сбросить',
-        toastBulkAdded: (n) => `Добавлено позиций: ${n} ✓`,
+        toastBreakdownPart: (count, catName) => `${count} в «${catName}»`,
+        toastBulkAdded: (n, breakdown) => breakdown ? `Добавлено ${n} · ${breakdown}` : `Добавлено позиций: ${n} ✓`,
         presetPickerNoMatch: 'Ничего не найдено в этом списке.',
         presetPickerMastersPrefix: 'Мой список:',
         customCatModalTitle: 'Свои категории',
@@ -4116,7 +4322,10 @@
           clothing: { name: 'Одежда и обувь', sub: 'Clothing & Footwear' },
           electronics: { name: 'Электроника и гаджеты', sub: 'Electronics & Gadgets' },
           toiletries: { name: 'Гигиена и здоровье', sub: 'Toiletries & Health' },
-          flight: { name: 'Перелёт и аксессуары', sub: 'Flight & Accessories' }
+          flight: { name: 'Перелёт и аксессуары', sub: 'Flight & Accessories' },
+          ski_gear: { name: 'Лыжное снаряжение', sub: 'Ski & Snow Gear' },
+          beach_gear: { name: 'Пляжное снаряжение', sub: 'Beach & Pool Gear' },
+          baby_gear: { name: 'Детские вещи и уход', sub: 'Baby & Kids Gear' }
         }
       },
 
@@ -4129,27 +4338,27 @@
         devModeBadge: 'Private Access • Development Mode',
         selectLanguageLabel: 'Language',
         selectLanguageShort: 'Language:',
-        heroBrandTagline: 'Your Personal Packing Copilot',
-        heroHeadline1: 'Never forget.',
-        heroHeadline2: 'Never overpack.',
-        heroSubheadline: 'Turn chaotic packing into a 5-minute science with 3-state checklists, reusable master templates, and smart travel presets.',
-        heroFeat1: 'Reusable Master Lists',
-        heroFeat2: '3-State Packing',
-        heroFeat3: 'Multi-User Sync',
-        heroFeat4: 'Travel Presets',
+        heroBrandTagline: 'Calm family & travel packing',
+        heroHeadline1: 'Pack calmer.',
+        heroHeadline2: 'Leave nothing behind.',
+        heroSubheadline: 'Organize every traveler, carry-on, pre-trip purchase, and hotel room check in one calm place — and share live check-off links with no login needed.',
+        heroFeat1: 'Family & multi-person lists',
+        heroFeat2: 'No-login shared links',
+        heroFeat3: 'Pre-trip To Buy tracker',
+        heroFeat4: 'Hotel Room Check',
         loginWelcomeTitle: 'Welcome back',
-        loginWelcomeSub: 'Sign in to access your personal packing lists',
+        loginWelcomeSub: 'Sign in to open your packing lists and trips.',
         rememberDeviceLabel: 'Remember this device',
         forgotPasswordLink: 'Forgot password?',
         forgotPasswordToast: 'In private mode, an administrator can reset your password from the Ops Console.',
-        loginFooterLive: (db) => `Connected to ${db} • HttpOnly JWT Session • v2.2.0`,
-        loginFooterChecking: 'Checking server status • HttpOnly JWT Session • v2.2.0',
-        heroPreviewReady: (p) => `${p}% Ready to Fly`,
-        heroPreviewCounters: (p, req, left, skip) => `Packed: ${p}/${req} • Left: ${left} • Not Needed: ${skip}`,
-        heroPreviewPackedBadge: 'Packed',
-        heroPreviewSkippedBadge: 'Not Needed for this trip',
-        heroPreviewPendingBadge: 'To Pack',
-        heroPreviewAnalytics: 'Packing Analytics: 4 Trips Completed • 92% Average Readiness • Top Skipped: Umbrella',
+        loginFooterLive: () => 'Synced privately across your devices',
+        loginFooterChecking: 'Synced privately across your devices',
+        heroPreviewReady: (p) => `${p}%`,
+        heroPreviewCounters: (p, req) => `${p} / ${req} items packed`,
+        heroPreviewPackedBadge: 'Carry-on',
+        heroPreviewSkippedBadge: 'Bought · ready to pack',
+        heroPreviewPendingBadge: 'To Buy',
+        heroPreviewAnalytics: 'Share a no-login check-off link via WhatsApp · Room Check before checkout',
         tabLogin: 'Sign In',
         tabRegister: 'Sign Up',
         loginSubmit: 'Sign In',
@@ -4202,8 +4411,8 @@
         tobuyOnlineRiskText: (depLabel, n, sample) => `${depLabel} — ${n} Online item${n === 1 ? '' : 's'} still unbought${sample ? ` (${sample})` : ''}. Consider buying in-store.`,
         tobuyTightDeadline: 'Online · Tight deadline',
         tobuyBoughtBadge: 'Bought ✓',
-        tobuyPackInTripBtn: 'Pack in Trip →',
-        tobuyPackedInTripBadge: 'Packed in Trip ✓',
+        tobuyPackInTripBtn: 'Mark as packed',
+        tobuyPackedInTripBadge: 'Packed ✓',
         tobuyStandaloneTag: 'Standalone',
         tobuyFooterBridgeText: (n) => `Ready to pack: ${n} bought item${n === 1 ? ' is' : 's are'} still unpacked in Active Trip`,
         tobuyPackAllBoughtBtn: 'Mark Bought as Packed',
@@ -4261,7 +4470,16 @@
         toastCurrencyPref: (c) => `Default currency: ${c}`,
         prefAutoLabel: 'Auto',
         shareWhatsAppShort: 'WhatsApp',
-        shareCopyBtn: 'Copy ☐ checklist',
+        shareCopyBtn: 'Copy checklist',
+        exportSectionLabel: 'Export & Print',
+        exportShortBtn: 'Export',
+        exportPrintPdfBtn: 'Print / Save as PDF',
+        exportCsvExcelBtn: 'Download CSV (Excel)',
+        toastCsvDownloaded: 'CSV downloaded ✓',
+        exportNothingToExport: 'No items to export in the current view',
+        printGeneratedLabel: 'Generated with packMe',
+        csvHeadersChecklist: ['Category', 'Item', 'Status', 'Packed Qty', 'Required Qty', 'Traveler', 'Bag / Timing', 'Essential', 'To Buy', 'Note'],
+        csvHeadersToBuy: ['Store', 'Item', 'Status', 'Qty', 'Unit Price', 'Total', 'Currency', 'Channel', 'Note'],
         shareScopeAll: (n) => `Full list (${n} items)`,
         shareScopeFiltered: (label, n) => `${label} (${n} items)`,
         toastSkippedUndo: (name) => `Skipped "${name}"`,
@@ -4452,9 +4670,14 @@
         presetPickerAlreadyInTrip: 'Already on trip ✓',
         presetPickerAddIntoCat: (cat) => `Add into "${cat}"`,
         presetPickerSelectedCount: (n) => n === 0 ? 'Check items to add them in one tap' : n === 1 ? '1 item selected' : `${n} items selected`,
-        presetPickerAddBtn: (n) => n > 0 ? `Add ${n} selected` : 'Add selected',
+        presetPickerAddBtn: (n) => n === 1 ? 'Add 1 item' : (n > 1 ? `Add ${n} items` : 'Add items'),
+        presetPickerSelectAllBtn: (n) => n > 0 ? `Select all (${n})` : 'All added',
         clearSelectionBtn: 'Clear',
-        toastBulkAdded: (n) => n === 1 ? 'Added 1 item to trip ✓' : `Added ${n} items to trip ✓`,
+        toastBreakdownPart: (count, catName) => `${count} to ${catName}`,
+        toastBulkAdded: (n, breakdown) => {
+          const base = n === 1 ? 'Added 1 item' : `Added ${n} items`;
+          return breakdown ? `${base} · ${breakdown}` : `${base} to trip ✓`;
+        },
         presetPickerNoMatch: 'No matching items in this list.',
         presetPickerMastersPrefix: 'My list:',
         customCatModalTitle: 'Custom Categories',
@@ -4855,7 +5078,10 @@
           clothing: { name: 'Clothing & Footwear', sub: 'Apparel & Shoes' },
           electronics: { name: 'Electronics & Gadgets', sub: 'Chargers & Devices' },
           toiletries: { name: 'Toiletries & Health', sub: 'Hygiene & Meds' },
-          flight: { name: 'Flight & Accessories', sub: 'Carry-on & Misc' }
+          flight: { name: 'Flight & Accessories', sub: 'Carry-on & Misc' },
+          ski_gear: { name: 'Ski & Snow Gear', sub: 'Helmets, Goggles & Slope' },
+          beach_gear: { name: 'Beach & Pool Gear', sub: 'Towels, Snorkel & Tote' },
+          baby_gear: { name: 'Baby & Kids Gear', sub: 'Wipes, Snacks & Kid Meds' }
         }
       }
     };
@@ -4864,8 +5090,15 @@
       clothing: { id: 'clothing', icon: 'fa-shirt', emoji: '👕', badgeClass: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200/60 dark:border-teal-800/60', iconBg: 'bg-teal-100 text-teal-600 dark:bg-teal-900/50 dark:text-teal-300' },
       electronics: { id: 'electronics', icon: 'fa-plug-circle-bolt', emoji: '🔌', badgeClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/60', iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300' },
       toiletries: { id: 'toiletries', icon: 'fa-pump-medical', emoji: '🧴', badgeClass: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/60', iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-900/50 dark:text-rose-300' },
-      flight: { id: 'flight', icon: 'fa-plane-up', emoji: '✈️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' }
+      flight: { id: 'flight', icon: 'fa-plane-up', emoji: '✈️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' },
+      ski_gear: { id: 'ski_gear', lazy: true, icon: 'fa-person-skiing', emoji: '🎿', badgeClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/60 dark:border-sky-800/60', iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-900/50 dark:text-sky-300' },
+      beach_gear: { id: 'beach_gear', lazy: true, icon: 'fa-umbrella-beach', emoji: '🏖️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' },
+      baby_gear: { id: 'baby_gear', lazy: true, icon: 'fa-baby-carriage', emoji: '🍼', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300' }
     };
+
+    if (typeof window !== 'undefined' && window.PACKME_I18N_EXTRA) {
+      Object.assign(I18N, window.PACKME_I18N_EXTRA);
+    }
 
     const LANG_STORAGE_KEY = 'packme_lang';
     let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'he';
@@ -4876,8 +5109,8 @@
     let presetTranslations = {};
 
     function t(key, ...args) {
-      const pack = I18N[currentLang] || I18N.he;
-      const val = pack[key] !== undefined ? pack[key] : I18N.he[key];
+      const pack = I18N[currentLang] || I18N.en || I18N.he;
+      const val = pack[key] !== undefined ? pack[key] : (I18N.en[key] !== undefined ? I18N.en[key] : I18N.he[key]);
       return typeof val === 'function' ? val(...args) : val;
     }
 
@@ -4931,12 +5164,16 @@
     }
 
     function getLocalizedItemNote(item) {
-      if (item.note) return item.note;
-      if (item.preset_key && presetTranslations[item.preset_key]) {
+      const rawNote = (item && item.note) ? String(item.note).trim() : '';
+      if (!rawNote) return '';
+      if (item.preset_key && presetTranslations[item.preset_key] && presetTranslations[item.preset_key].note) {
         const noteEntry = presetTranslations[item.preset_key].note;
-        return noteEntry[currentLang] || '';
+        const builtInNotes = Object.values(noteEntry).map(v => String(v || '').trim()).filter(Boolean);
+        if (builtInNotes.includes(rawNote)) {
+          return noteEntry[currentLang] || noteEntry.en || rawNote;
+        }
       }
-      return '';
+      return item.note;
     }
 
     function getLocalizedTextByRaw(rawText) {
@@ -5161,6 +5398,47 @@
       return m ? t(m.i18nKey) : t('bagUnassigned');
     }
     let collapsedCategories = {};
+    let justAddedItemIds = new Set();
+    let justAddedClearTimer = null;
+
+    function buildCategoryBreakdownText(addedItems) {
+      if (!Array.isArray(addedItems) || !addedItems.length) return '';
+      const counts = new Map();
+      addedItems.forEach(it => {
+        const cid = it.category || 'flight';
+        counts.set(cid, (counts.get(cid) || 0) + 1);
+      });
+      return Array.from(counts.entries())
+        .map(([cid, cnt]) => t('toastBreakdownPart', cnt, getCategoryMeta(cid).name))
+        .join(', ');
+    }
+
+    function highlightNewlyAddedItems(addedItems) {
+      if (!Array.isArray(addedItems) || !addedItems.length) return;
+      addedItems.forEach(it => {
+        if (it.category && collapsedCategories[it.category]) {
+          collapsedCategories[it.category] = false;
+        }
+        if (it.id) justAddedItemIds.add(it.id);
+      });
+      if (justAddedClearTimer) clearTimeout(justAddedClearTimer);
+      justAddedClearTimer = setTimeout(() => {
+        justAddedItemIds.forEach(id => {
+          const rowEl = document.getElementById(`row-${id}`);
+          if (rowEl) rowEl.classList.remove('mc-row--just-added');
+        });
+        justAddedItemIds.clear();
+        justAddedClearTimer = null;
+      }, 2600);
+    }
+
+    function scrollFirstAddedRowIntoView(addedItems) {
+      if (!Array.isArray(addedItems) || !addedItems.length) return;
+      requestAnimationFrame(() => {
+        const firstEl = document.getElementById(`row-${addedItems[0].id}`);
+        if (firstEl) firstEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
     let soundEnabled = true;
     let clockFormat = 'auto';      // 'auto' | '24h' | '12h'
     let defaultCurrency = 'auto';  // 'auto' | 'USD' | 'ILS' | 'EUR' | 'GBP'
@@ -5205,78 +5483,111 @@
       const dotEl = document.getElementById('header-health-dot');
       const footerEl = document.getElementById('footer-db-status');
       const loginFooterEl = document.getElementById('login-footer-status');
+      const loginDotEl = document.getElementById('login-footer-dot');
       if (!healthStatus) return;
       if (healthStatus.status === 'ok' && healthStatus.db_connected) {
         const dbName = healthStatus.db_engine || 'Database';
         if (headerEl) headerEl.textContent = t('cloudSyncConnected', dbName);
         if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-[#34D399] inline-block shrink-0';
         if (footerEl) footerEl.textContent = t('footerSyncLive', dbName);
-        if (loginFooterEl) loginFooterEl.textContent = t('loginFooterLive', dbName);
+        if (loginFooterEl) loginFooterEl.textContent = t('loginFooterLive');
+        if (loginDotEl) loginDotEl.className = 'w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0';
       } else {
         if (headerEl) headerEl.textContent = t('cloudSyncDisconnected');
         if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block shrink-0';
         if (loginFooterEl) loginFooterEl.textContent = t('cloudSyncDisconnected');
+        if (loginDotEl) loginDotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
       }
     }
 
     const LOGIN_HERO_PRESETS = {
+      family: {
+        icon: 'fa-people-roof',
+        pct: 82, packed: 18, req: 22,
+        label: { he: 'משפחה וילדים', ru: 'Семья и дети', en: 'Family & Kids', fr: 'Famille & enfants', es: 'Familia y niños' },
+        title: { he: 'חופשה משפחתית — יוון', ru: 'Семейный отпуск — Греция', en: 'Family Getaway — Greece', fr: 'Vacances en famille — Grèce', es: 'Escapada familiar — Grecia' },
+        rows: [
+          {
+            state: 'packed', essential: true, bag: true,
+            text: { he: 'דרכונים + ביטוח נסיעות', ru: 'Паспорта и страховка', en: 'Passports + travel insurance', fr: 'Passeports + assurance voyage', es: 'Pasaportes + seguro de viaje' },
+            note: { he: 'בתיק יד בלבד', ru: 'Только в ручной клади', en: 'Carry-on pocket', fr: 'Poche cabine uniquement', es: 'Solo equipaje de mano' }
+          },
+          {
+            state: 'partial', qty: '3/5', traveler: { he: 'מאיה', ru: 'Майя', en: 'Maya', fr: 'Maya', es: 'Maya' }, travelerColor: '#B8522E',
+            text: { he: 'חולצות ובגדי החלפה', ru: 'Футболки и сменная одежда', en: 'Kids outfits & spare tees', fr: 'Tenues et t-shirts de rechange', es: 'Camisetas y mudas de repuesto' }
+          },
+          {
+            state: 'tobuy',
+            text: { he: 'קרם הגנה לילדים SPF 50', ru: 'Детский крем SPF 50', en: 'Kids sunscreen SPF 50', fr: 'Crème solaire enfants SPF 50', es: 'Protector solar infantil SPF 50' },
+            traveler: { he: 'משותף', ru: 'Общее', en: 'Shared', fr: 'Partagé', es: 'Compartido' }, travelerColor: '#676C66'
+          }
+        ]
+      },
       ski: {
         icon: 'fa-person-skiing',
-        pct: 84, packed: 35, req: 42, left: 7, skip: 4,
-        label: { he: 'סקי ושלג', ru: 'Лыжи и снег', en: 'Ski & Snow' },
-        title: { he: 'חופשת סקי ושלג — שאמוני', ru: 'Горные лыжи — Шамони', en: 'Ski & Snow Vacation — Chamonix Trip' },
-        rows: {
-          packed: { he: 'חולצות פולו', ru: 'Рубашки поло', en: 'Polo shirts' },
-          skipped: { he: 'ביגוד תרמי (שכבת בסיס)', ru: 'Термобельё', en: 'Thermal base layers' },
-          pending: { he: 'משקפי סקי וכפפות', ru: 'Горнолыжная маска и перчатки', en: 'Ski goggles & gloves' }
-        }
+        pct: 75, packed: 15, req: 20,
+        label: { he: 'סקי ושלג', ru: 'Лыжи и снег', en: 'Ski & Snow', fr: 'Ski & neige', es: 'Esquí y nieve' },
+        title: { he: 'חופשת סקי — שאמוני', ru: 'Горные лыжи — Шамони', en: 'Ski & Snow — Chamonix', fr: 'Ski & neige — Chamonix', es: 'Esquí y nieve — Chamonix' },
+        rows: [
+          {
+            state: 'packed', essential: true, bag: true,
+            text: { he: 'ביגוד תרמי (3 סטים)', ru: 'Термобельё (3 комплекта)', en: 'Thermal base layers (3 sets)', fr: 'Sous-couches thermiques (3 sets)', es: 'Ropa térmica (3 conjuntos)' },
+            note: { he: 'צמר מרינו — לא כותנה', ru: 'Меринос — без хлопка', en: 'Merino — avoid cotton', fr: 'Mérinos — éviter le coton', es: 'Merino — evitar algodón' }
+          },
+          {
+            state: 'bought',
+            text: { he: 'שקיות חימום לידיים ורגליים', ru: 'Грелки для рук и ног', en: 'Hand & toe warmers', fr: 'Chaufferettes mains & pieds', es: 'Calentadores de manos y pies' }
+          },
+          {
+            state: 'tobuy',
+            text: { he: 'משקפי סקי (Goggles)', ru: 'Горнолыжная маска', en: 'Ski goggles', fr: 'Masque de ski', es: 'Gafas de ventisca' }
+          }
+        ]
       },
       beach: {
         icon: 'fa-umbrella-beach',
-        pct: 78, packed: 22, req: 28, left: 6, skip: 3,
-        label: { he: 'חוף וים', ru: 'Пляж и море', en: 'Beach & Resort' },
-        title: { he: 'חופשת בטן-גב — רודוס', ru: 'Пляжный отдых — Родос', en: 'Beach & Resort — Rhodes Getaway' },
-        rows: {
-          packed: { he: 'בגדי ים וכפכפים', ru: 'Плавки и шлёпанцы', en: 'Swimwear & flip-flops' },
-          skipped: { he: 'מעיל גשם מתקפל', ru: 'Дождевик', en: 'Packable rain jacket' },
-          pending: { he: 'קרם הגנה SPF 50 ומשקפי שמש', ru: 'Крем SPF 50 и очки', en: 'SPF 50 sunscreen & sunglasses' }
-        }
+        pct: 88, packed: 14, req: 16,
+        label: { he: 'חוף ובריכה', ru: 'Пляж и море', en: 'Beach & Pool', fr: 'Plage & piscine', es: 'Playa y piscina' },
+        title: { he: 'חופשת קיץ — רודוס', ru: 'Пляжный отдых — Родос', en: 'Beach & Pool — Rhodes', fr: 'Plage & soleil — Rhodes', es: 'Playa y sol — Rodas' },
+        rows: [
+          {
+            state: 'packed', essential: true, bag: true,
+            text: { he: 'בגדי ים וכובעי שמש', ru: 'Купальники и панамы', en: 'Swimwear & sun hats', fr: 'Maillots de bain & chapeaux', es: 'Trajes de baño y sombreros' },
+            note: { he: 'זוג יבש לכל אחד', ru: 'По 2 комплекта', en: '2 dry sets each', fr: '2 ensembles secs chacun', es: '2 conjuntos secos cada uno' }
+          },
+          {
+            state: 'bought',
+            text: { he: 'מגבות מיקרופייבר לחוף', ru: 'Пляжные полотенца', en: 'Quick-dry beach towels', fr: 'Serviettes microfibre plage', es: 'Toallas microfibra de playa' }
+          },
+          {
+            state: 'tobuy',
+            text: { he: 'דוחה יתושים לערב', ru: 'Средство от комаров', en: 'Evening mosquito repellent', fr: 'Répulsif anti-moustiques', es: 'Repelente de mosquitos' }
+          }
+        ]
       },
       city: {
         icon: 'fa-city',
-        pct: 91, packed: 21, req: 23, left: 2, skip: 5,
-        label: { he: 'עיר', ru: 'Город', en: 'City Break' },
-        title: { he: 'סופ״ש עירוני — רומא', ru: 'Городской уикенд — Рим', en: 'City Break — Rome Weekend' },
-        rows: {
-          packed: { he: 'נעלי הליכה נוחות', ru: 'Удобные кроссовки', en: 'Broken-in walking shoes' },
-          skipped: { he: 'מטריה מתקפלת', ru: 'Складной зонт', en: 'Compact travel umbrella' },
-          pending: { he: 'חבילת eSIM ומטען נייד', ru: 'eSIM и пауэрбанк', en: 'eSIM plan & power bank' }
-        }
-      },
-      trek: {
-        icon: 'fa-mountain-sun',
-        pct: 69, packed: 18, req: 26, left: 8, skip: 2,
-        label: { he: 'טרקים', ru: 'Поход', en: 'Outdoor Trek' },
-        title: { he: 'טרק הרים — הדולומיטים', ru: 'Треккинг — Доломиты', en: 'Outdoor Trek — Dolomites Trail' },
-        rows: {
-          packed: { he: 'נעלי טרקים וגרבי מרינו', ru: 'Треккинговые ботинки', en: 'Hiking boots & merino socks' },
-          skipped: { he: 'מקלות הליכה מתקפלים', ru: 'Треккинговые палки', en: 'Foldable trekking poles' },
-          pending: { he: 'פנס ראש וערכת עזרה ראשונה', ru: 'Налобный фонарик и аптечка', en: 'Headlamp & blister first-aid kit' }
-        }
-      },
-      business: {
-        icon: 'fa-briefcase',
-        pct: 95, packed: 19, req: 20, left: 1, skip: 4,
-        label: { he: 'עסקים', ru: 'Бизнес', en: 'Business' },
-        title: { he: 'נסיעת עסקים — לונדון', ru: 'Командировка — Лондон', en: 'Business Travel — London Summit' },
-        rows: {
-          packed: { he: 'מחשב נייד + מתאם USB-C', ru: 'Ноутбук и адаптер USB-C', en: 'Laptop + USB-C HDMI dongle' },
-          skipped: { he: 'בגדי כושר למלון', ru: 'Форма для зала', en: 'Hotel gym workout kit' },
-          pending: { he: 'תג עובד וכרטיסי עלייה למטוס', ru: 'Бейдж и посадочные', en: 'Work badge & boarding passes' }
-        }
+        pct: 92, packed: 11, req: 12,
+        label: { he: 'חופשה עירונית', ru: 'Город', en: 'City Break', fr: 'City Break', es: 'Escapada urbana' },
+        title: { he: 'סופ״ש עירוני — רומא', ru: 'Уикенд — Рим', en: 'City Break — Rome', fr: 'Week-end — Rome', es: 'Escapada — Roma' },
+        rows: [
+          {
+            state: 'packed', essential: true, bag: true,
+            text: { he: 'מטען נייד (Power Bank)', ru: 'Пауэрбанк + кабель', en: 'Portable power bank', fr: 'Batterie externe (Power Bank)', es: 'Batería externa (Power Bank)' },
+            note: { he: 'רק בתיק יד בטיסה', ru: 'Только в ручной клади', en: 'Cabin bag only', fr: 'Bagage cabine uniquement', es: 'Solo equipaje de mano' }
+          },
+          {
+            state: 'bought',
+            text: { he: 'מתאם שקע בינלאומי', ru: 'Универсальный адаптер', en: 'Universal travel adapter', fr: 'Adaptateur de prise universel', es: 'Adaptador universal de corriente' }
+          },
+          {
+            state: 'tobuy',
+            text: { he: 'חבילת גלישה / eSIM', ru: 'eSIM + офлайн-карты', en: 'eSIM data plan', fr: 'Forfait eSIM + cartes hors ligne', es: 'Plan eSIM + mapas offline' }
+          }
+        ]
       }
     };
-    let activeLoginHeroPreset = 'ski';
+    let activeLoginHeroPreset = 'family';
 
     function selectLoginHeroPreset(key) {
       if (!LOGIN_HERO_PRESETS[key]) return;
@@ -5285,11 +5596,11 @@
     }
 
     function renderLoginHeroPreview() {
-      const p = LOGIN_HERO_PRESETS[activeLoginHeroPreset] || LOGIN_HERO_PRESETS.ski;
+      const p = LOGIN_HERO_PRESETS[activeLoginHeroPreset] || LOGIN_HERO_PRESETS.family;
       const iconEl = document.getElementById('login-preview-icon');
       const titleEl = document.getElementById('login-preview-title');
       const pctEl = document.getElementById('login-preview-pct');
-      const barEl = document.getElementById('login-preview-bar');
+      const ledEl = document.getElementById('login-preview-led');
       const cntEl = document.getElementById('login-preview-counters');
       const rowsEl = document.getElementById('login-preview-rows');
       const presetsEl = document.getElementById('login-preview-presets');
@@ -5299,39 +5610,82 @@
       if (iconEl) iconEl.innerHTML = `<i class="fa-solid ${p.icon}"></i>`;
       if (titleEl) titleEl.textContent = p.title[currentLang] || p.title.en;
       if (pctEl) pctEl.textContent = t('heroPreviewReady', p.pct);
-      if (barEl) barEl.style.width = `${p.pct}%`;
-      if (cntEl) cntEl.textContent = t('heroPreviewCounters', p.packed, p.req, p.left, p.skip);
+      if (cntEl) cntEl.textContent = t('heroPreviewCounters', p.packed, p.req);
       if (analyticsEl) analyticsEl.textContent = t('heroPreviewAnalytics');
+      if (ledEl) {
+        const lit = Math.max(0, Math.min(12, Math.round((p.pct / 100) * 12)));
+        ledEl.querySelectorAll('.led-seg').forEach((seg, idx) => {
+          seg.classList.toggle('led-seg--on', idx < lit);
+        });
+      }
 
-      rowsEl.innerHTML = `
-        <div class="bg-[#E9F7EF] border border-[#B7D9C4] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-5 h-5 rounded-md bg-[#2F5D46] text-white flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-check"></i></span>
-            <span dir="auto" class="text-xs sm:text-sm font-semibold text-[#0F2A1D] truncate">${escapeHtml(p.rows.packed[currentLang] || p.rows.packed.en)}</span>
+      rowsEl.innerHTML = p.rows.map(row => {
+        const title = row.text[currentLang] || row.text.en;
+        const note = row.note ? (row.note[currentLang] || row.note.en) : '';
+        const travelerName = row.traveler ? (row.traveler[currentLang] || row.traveler.en) : '';
+        const isPacked = row.state === 'packed';
+        const isPartial = row.state === 'partial';
+        const isToBuy = row.state === 'tobuy';
+        const isBought = row.state === 'bought';
+
+        const rowTone = [
+          'mc-row px-4 py-2.5 flex items-center justify-between gap-2.5',
+          row.essential ? 'mc-row--essential' : '',
+          isToBuy ? 'mc-row--tobuy' : (isBought ? 'mc-row--bought' : '')
+        ].filter(Boolean).join(' ');
+
+        let boxHtml = `<span class="w-[18px] h-[18px] rounded-[5px] border border-[var(--border-strong)] dark:border-white/30 shrink-0"></span>`;
+        if (isPacked) {
+          boxHtml = `<span class="w-[18px] h-[18px] rounded-full bg-[var(--accent-done)] border border-[var(--accent-done)] text-white dark:text-[#0E1014] flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[9px]"></i></span>`;
+        } else if (isPartial) {
+          boxHtml = `<span class="w-[18px] h-[18px] rounded-full border border-amber-500 bg-amber-500/15 flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-amber-500"></span></span>`;
+        }
+
+        const bagPill = row.bag
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25"><i class="fa-solid fa-suitcase-rolling text-[8px]"></i>${escapeHtml(t('heroPreviewPackedBadge'))}</span>`
+          : '';
+        const shopPill = isToBuy
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-warn-bg)] text-[#B45309] dark:text-[#F59E0B] border border-[var(--accent-warn-border)]"><i class="fa-solid fa-cart-shopping text-[8px]"></i>${escapeHtml(t('heroPreviewPendingBadge'))}</span>`
+          : isBought
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)]"><i class="fa-solid fa-bag-shopping text-[8px]"></i>${escapeHtml(t('heroPreviewSkippedBadge'))}</span>`
+            : '';
+
+        const metaParts = [];
+        if (travelerName) {
+          metaParts.push(`<span class="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-body)]"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${row.travelerColor || '#B8522E'}"></span><span>${escapeHtml(travelerName)}</span></span>`);
+        }
+        if (note) {
+          metaParts.push(`<span dir="auto" class="note-sticker"><i class="fa-regular fa-note-sticky text-[9px] opacity-80"></i><span>${escapeHtml(note)}</span></span>`);
+        }
+
+        const rightMeta = row.qty
+          ? `<span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md border border-amber-500/40 bg-amber-500/10 text-[#B45309] dark:text-[#FBBF24] tabular-nums shrink-0">${escapeHtml(row.qty)}</span>`
+          : row.essential
+            ? `<span class="w-6 h-6 rounded-md text-amber-500 bg-amber-500/12 border border-amber-500/35 flex items-center justify-center shrink-0"><i class="fa-solid fa-star text-[10px]"></i></span>`
+            : '';
+
+        return `
+          <div class="${rowTone}">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <div class="mt-0.5 sm:mt-0">${boxHtml}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span dir="auto" class="text-[13px] font-medium ${isPacked ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(title)}</span>
+                  ${bagPill}${shopPill}
+                </div>
+                ${metaParts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1">${metaParts.join('')}</div>` : ''}
+              </div>
+            </div>
+            ${rightMeta}
           </div>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#D3EFE0] text-[#264D3A] border border-[#B7D9C4] inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-circle-check text-[10px]"></i>${escapeHtml(t('heroPreviewPackedBadge'))}</span>
-        </div>
-        <div class="bg-[#F3EFE7] border border-[#E2DDD3] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-5 h-5 rounded-full border border-[#64748B] text-[#64748B] flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-ban"></i></span>
-            <span dir="auto" class="text-xs sm:text-sm font-medium text-[#475569] truncate">${escapeHtml(p.rows.skipped[currentLang] || p.rows.skipped.en)}</span>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 text-[#676C66] border border-[#E2DDD3] inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-ban text-[9px]"></i>${escapeHtml(t('heroPreviewSkippedBadge'))}</span>
-        </div>
-        <div class="bg-white border border-[#E2DDD3] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-5 h-5 rounded-md border-2 border-[#E2DDD3] bg-white shrink-0"></span>
-            <span dir="auto" class="text-xs sm:text-sm font-semibold text-[#1F2421] truncate">${escapeHtml(p.rows.pending[currentLang] || p.rows.pending.en)}</span>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF8F4] text-[#2F3631] border border-[#E2DDD3] inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-circle-plus text-[10px] text-[#B8522E]"></i>${escapeHtml(t('heroPreviewPendingBadge'))}</span>
-        </div>
-      `;
+        `;
+      }).join('');
 
       presetsEl.innerHTML = Object.entries(LOGIN_HERO_PRESETS).map(([k, item]) => {
         const isAct = k === activeLoginHeroPreset;
         return `
-          <button type="button" onclick="selectLoginHeroPreset('${k}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all inline-flex items-center gap-1.5 border ${isAct ? 'bg-[#FBF3EF] text-[#264D3A] border-[#22C55E] shadow-xs' : 'bg-[#F8FAFC] text-[#475569] border-[#E2DDD3] hover:border-[#B8522E]'}">
-            <i class="fa-solid ${item.icon} text-[10px] ${isAct ? 'text-[#B8522E]' : 'text-[#676C66]'}"></i>
+          <button type="button" onclick="selectLoginHeroPreset('${k}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 border ${isAct ? 'mc-pill-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}">
+            <i class="fa-solid ${item.icon} text-[10px]"></i>
             <span>${escapeHtml(item.label[currentLang] || item.label.en)}</span>
           </button>
         `;
@@ -5344,7 +5698,7 @@
       if (!inp || !eye) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      eye.className = show ? 'fa-regular fa-eye text-sm text-[#B8522E] dark:text-[#22C55E]' : 'fa-regular fa-eye-slash text-sm';
+      eye.className = show ? 'fa-regular fa-eye text-xs text-[var(--text-primary)]' : 'fa-regular fa-eye-slash text-xs';
     }
 
     function showForgotPasswordHint() {
@@ -5390,6 +5744,7 @@
       } else {
         tabs.classList.add('hidden'); note.classList.remove('hidden');
       }
+      updateThemeIcon();
       applyLanguageToDOM();
       renderLoginHeroPreview();
     }
@@ -5405,13 +5760,13 @@
       if (mode === 'register') {
         nameField.classList.remove('hidden'); nameInput.required = true;
         submitLabel.textContent = t('registerSubmit');
-        tabReg.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
-        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400';
+        tabReg.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs';
+        tabLogin.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]';
       } else {
         nameField.classList.add('hidden'); nameInput.required = false;
         submitLabel.textContent = t('loginSubmit');
-        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-sm';
-        tabReg.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400';
+        tabLogin.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs';
+        tabReg.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]';
       }
       document.getElementById('auth-error').classList.add('hidden');
     }
@@ -5598,7 +5953,7 @@
           getAllCategoryIds(activeMasterList.items).forEach(cid => {
             const meta = getCategoryMeta(cid);
             const cnt = activeMasterList.items.filter(x => x.category === cid).length;
-            if (meta.isCustom && cnt === 0) return;
+            if ((meta.isCustom || meta.lazy) && cnt === 0) return;
             const active = masterCategoryFilter === cid;
             fHtml += `<button type="button" onclick="setMasterCategoryFilter('${cid}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all flex items-center gap-1 ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}"><i class="fa-solid ${meta.icon} text-[10px]"></i><span>${escapeHtml(meta.name)}</span><span class="tabular-nums opacity-75">(${cnt})</span></button>`;
           });
@@ -6485,6 +6840,7 @@
       allCatIds.forEach(cid => {
         const cat = getCategoryMeta(cid);
         const catItems = outboundAll.filter(i => i.category === cat.id);
+        if (cat.lazy && catItems.length === 0 && activeCategoryChip !== cat.id) return;
         const catPacked = catItems.filter(i => i.status === 'packed').length;
         const catSkipped = catItems.filter(i => i.status === 'skipped').length;
         const catRequired = Math.max(0, catItems.length - catSkipped);
@@ -6552,14 +6908,15 @@
       const cartBtnCls = isFlaggedToBuy
         ? 'text-[#B45309] dark:text-[#F59E0B] bg-[var(--accent-warn-bg)] border border-[var(--accent-warn-border)]'
         : isBoughtUnpacked
-          ? 'text-[#2F5D46] dark:text-[#6EE7B7] bg-[#F2F7F4] dark:bg-[#22C55E]/10 border border-[#2F5D46]/35 dark:border-[#22C55E]/35'
+          ? 'text-[#2F5D46] dark:text-[#6EE7B7] bg-transparent border border-[#2F5D46]/50 dark:border-[#22C55E]/45 hover:bg-[#2F5D46]/10 dark:hover:bg-[#22C55E]/15'
           : 'text-[var(--text-faint)] hover:text-[#B45309] hover:bg-[var(--accent-warn-bg)] border border-transparent';
 
       const rowTone = [
         'mc-row',
         isFlaggedToBuy ? 'mc-row--tobuy' : (isBoughtUnpacked ? 'mc-row--bought' : ''),
         isSkipped ? 'opacity-75' : '',
-        (item.is_essential && !isSkipped) ? 'mc-row--essential' : ''
+        (item.is_essential && !isSkipped) ? 'mc-row--essential' : '',
+        justAddedItemIds.has(item.id) ? 'mc-row--just-added' : ''
       ].filter(Boolean).join(' ');
 
       const qtyReq = Math.max(1, item.qty_required || 1);
@@ -6617,8 +6974,8 @@
           <div onclick="handlePrimaryRowClick('${item.id}')" class="flex items-start sm:items-center gap-3 flex-1 min-w-0 cursor-pointer select-none">
             <button type="button" title="${escapeHtml(statusLabel)}" aria-label="${escapeHtml(statusLabel)}" class="check-pop mt-0.5 sm:mt-0 w-5 h-5 sm:w-[19px] sm:h-[19px] rounded-[6px] flex items-center justify-center shrink-0 border ${mainBoxClasses}">${mainBoxIcon}</button>
             <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span dir="auto" class="text-[14px] font-medium break-words ${isSkipped ? 'line-through text-[var(--text-muted)]' : isPacked ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(displayText)}</span>
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+                <span dir="auto" class="text-[14px] font-medium break-words max-w-full ${isSkipped ? 'line-through text-[var(--text-muted)]' : isPacked ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(displayText)}</span>
                 ${bagPillHtml}
                 ${outLaundryBadgeHtml}
                 ${errandBadgeHtml}
@@ -7965,8 +8322,10 @@
         if (qtyInput) qtyInput.value = '1';
         if (essCb) essCb.checked = false;
         if (toBuyCb) toBuyCb.checked = false;
+        highlightNewlyAddedItems([created]);
         renderChecklist();
         renderToBuySection();
+        scrollFirstAddedRowIntoView([created]);
         if (syncToMaster) {
           loadMasterLists().catch(() => {});
           showToast(t('toastItemAddedSynced', created.text));
@@ -8587,6 +8946,8 @@
     function getEffectiveLocale() {
       if (currentLang === 'he') return 'he-IL';
       if (currentLang === 'ru') return 'ru-RU';
+      if (currentLang === 'fr') return 'fr-FR';
+      if (currentLang === 'es') return 'es-ES';
       const navLang = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : 'en-GB';
       return navLang.toLowerCase().startsWith('en') ? navLang : 'en-GB';
     }
@@ -9590,11 +9951,11 @@
           opts.timeZone = tz;
           opts.timeZoneName = 'short';
         }
-        return new Date(norm).toLocaleString(currentLang === 'he' ? 'he-IL' : currentLang === 'ru' ? 'ru-RU' : 'en-GB', opts);
+        return new Date(norm).toLocaleString(getEffectiveLocale(), opts);
       } catch (_) {
         try {
           const norm = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
-          return new Date(norm).toLocaleString(currentLang === 'he' ? 'he-IL' : currentLang === 'ru' ? 'ru-RU' : 'en-GB', {
+          return new Date(norm).toLocaleString(getEffectiveLocale(), {
             month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
           });
         } catch (__) { return ''; }
@@ -9607,7 +9968,7 @@
         const norm = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
         const opts = { month: 'short', day: 'numeric' };
         if (tz) opts.timeZone = tz;
-        return new Date(norm).toLocaleDateString(currentLang === 'he' ? 'he-IL' : currentLang === 'ru' ? 'ru-RU' : 'en-GB', opts);
+        return new Date(norm).toLocaleDateString(getEffectiveLocale(), opts);
       } catch (_) { return ''; }
     }
 
@@ -9643,7 +10004,7 @@
             timeOpts.timeZone = batch.expected_timezone;
           } catch (_) {}
         }
-        const timeLabel = due.toLocaleTimeString(currentLang === 'he' ? 'he-IL' : currentLang === 'ru' ? 'ru-RU' : 'en-GB', timeOpts);
+        const timeLabel = due.toLocaleTimeString(getEffectiveLocale(), timeOpts);
         if (diffMs > 0) {
           return { state: 'overdue', isOverdue: true, diffMs, formatted: formatOverdueDuration(diffMs), timeLabel };
         }
@@ -11072,13 +11433,11 @@
       }).join('');
     }
 
-    function renderPresetPickerList() {
-      const listEl = document.getElementById('preset-picker-list');
-      if (!listEl) return;
+    function getPresetPickerCurrentPool() {
       const q = (document.getElementById('preset-picker-search')?.value || '').trim().toLowerCase();
-      let pool = [];
       if (q) {
         // Search across ALL pre-defined lists when typing a query!
+        const pool = [];
         const seen = new Set();
         presetLibraryGroups.forEach(g => {
           getPresetPickerSourceItems(g.id).forEach(it => {
@@ -11088,9 +11447,27 @@
             }
           });
         });
-      } else {
-        pool = getPresetPickerSourceItems(activePresetPickerSource);
+        return pool;
       }
+      return getPresetPickerSourceItems(activePresetPickerSource);
+    }
+
+    function selectAllPresetPickerVisible() {
+      const pool = getPresetPickerCurrentPool();
+      let added = 0;
+      pool.forEach(it => {
+        if (!isAlreadyInCurrentTrip(it.preset_key, it.text) && !presetPickerSelectedMap.has(it.uid)) {
+          presetPickerSelectedMap.set(it.uid, it);
+          added++;
+        }
+      });
+      if (added > 0) renderPresetPickerList();
+    }
+
+    function renderPresetPickerList() {
+      const listEl = document.getElementById('preset-picker-list');
+      if (!listEl) return;
+      const pool = getPresetPickerCurrentPool();
 
       if (!pool.length) {
         listEl.innerHTML = `<div class="sm:col-span-2 text-xs text-[var(--text-muted)] text-center py-5">${escapeHtml(t('presetPickerNoMatch'))}</div>`;
@@ -11140,11 +11517,19 @@
     function updatePresetPickerFooter() {
       const sumEl = document.getElementById('preset-picker-selected-summary');
       const btnEl = document.getElementById('preset-picker-add-btn');
+      const selAllEl = document.getElementById('preset-picker-select-all-btn');
       const count = presetPickerSelectedMap.size;
       if (sumEl) sumEl.textContent = t('presetPickerSelectedCount', count);
       if (btnEl) {
         btnEl.textContent = t('presetPickerAddBtn', count);
         btnEl.disabled = count === 0;
+      }
+      if (selAllEl) {
+        const remainingSelectable = getPresetPickerCurrentPool().filter(
+          it => !isAlreadyInCurrentTrip(it.preset_key, it.text) && !presetPickerSelectedMap.has(it.uid)
+        ).length;
+        selAllEl.textContent = t('presetPickerSelectAllBtn', remainingSelectable);
+        selAllEl.disabled = remainingSelectable === 0;
       }
     }
 
@@ -11176,10 +11561,12 @@
         if (Array.isArray(createdList) && createdList.length > 0) {
           items.push(...createdList);
           presetPickerSelectedMap.clear();
+          highlightNewlyAddedItems(createdList);
           renderChecklist();
           renderPresetPickerList();
+          scrollFirstAddedRowIntoView(createdList);
           if (syncToMaster) loadMasterLists().catch(() => {});
-          showToast(t('toastBulkAdded', createdList.length));
+          showToast(t('toastBulkAdded', createdList.length, buildCategoryBreakdownText(createdList)));
         } else {
           presetPickerSelectedMap.clear();
           renderPresetPickerList();
@@ -11623,19 +12010,25 @@
     }
 
     async function refreshShareLinksFooter() {
-      const footer = document.getElementById('share-active-links-footer');
-      const countEl = document.getElementById('share-active-links-count');
-      if (!footer || !countEl || !activeTrip) return;
+      if (!activeTrip) return;
+      const targets = [
+        [document.getElementById('share-active-links-footer'), document.getElementById('share-active-links-count')],
+        [document.getElementById('tobuy-share-active-links-footer'), document.getElementById('tobuy-share-active-links-count')]
+      ];
       try {
         const list = await apiRequest(`/api/trips/${activeTrip.id}/share-links`);
-        if (list && list.length > 0) {
-          countEl.textContent = t('shareActiveLinksCount', list.length);
-          footer.classList.remove('hidden');
-          footer.classList.add('flex');
-        } else {
-          footer.classList.add('hidden');
-          footer.classList.remove('flex');
-        }
+        const hasLinks = !!(list && list.length > 0);
+        targets.forEach(([footer, countEl]) => {
+          if (!footer || !countEl) return;
+          if (hasLinks) {
+            countEl.textContent = t('shareActiveLinksCount', list.length);
+            footer.classList.remove('hidden');
+            footer.classList.add('flex');
+          } else {
+            footer.classList.add('hidden');
+            footer.classList.remove('flex');
+          }
+        });
       } catch (_) {}
     }
 
@@ -11644,6 +12037,7 @@
       try {
         await apiRequest(`/api/trips/${activeTrip.id}/share-links`, { method: 'DELETE' });
         closeShareMenu();
+        closeToBuyShareMenu();
         showToast(t('toastShareLinksRevoked'));
       } catch (err) {
         showToast(t('toastSaveError', err.message));
@@ -11692,6 +12086,286 @@
     function closeShareMenu() {
       const pop = document.getElementById('share-menu-popover');
       if (pop) pop.classList.add('hidden');
+    }
+
+    function toggleToBuyShareMenu(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('tobuy-share-popover');
+      if (!pop) return;
+      const opening = pop.classList.contains('hidden');
+      if (opening) {
+        const scopeEl = document.getElementById('tobuy-share-scope');
+        const list = (shoppingItems || []).filter(si => {
+          if (toBuyStatusFilter !== 'all' && si.status !== toBuyStatusFilter) return false;
+          if (toBuyStoreFilter !== 'all' && (si.store || 'General') !== toBuyStoreFilter) return false;
+          if (toBuySearchQuery) {
+            const hay = `${getLocalizedShoppingTitle(si)} ${si.spec_note || ''} ${si.store || ''}`.toLowerCase();
+            if (!hay.includes(toBuySearchQuery.toLowerCase())) return false;
+          }
+          return true;
+        });
+        if (scopeEl) {
+          scopeEl.textContent = (toBuyStoreFilter && toBuyStoreFilter !== 'all')
+            ? t('shareScopeFiltered', getStoreLabel(toBuyStoreFilter), list.length)
+            : t('shareScopeAll', list.length);
+        }
+        refreshShareLinksFooter();
+      }
+      pop.classList.toggle('hidden', !opening);
+    }
+
+    function closeToBuyShareMenu() {
+      const pop = document.getElementById('tobuy-share-popover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function csvEscapeCell(val) {
+      let s = String(val ?? '');
+      // Prevent spreadsheet formula injection if a cell starts with =, +, -, @
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function triggerCsvDownload(filename, headers, rows) {
+      const lines = [headers.map(csvEscapeCell).join(',')];
+      rows.forEach(r => lines.push(r.map(csvEscapeCell).join(',')));
+      // Prepend UTF-8 BOM so Microsoft Excel on Windows opens Hebrew & Russian cleanly
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(t('toastCsvDownloaded'));
+    }
+
+    function safeExportSlug(raw) {
+      const cleaned = String(raw || 'packme').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 48);
+      return cleaned || 'packme';
+    }
+
+    function exportChecklistCsv() {
+      const filtered = getFilteredItems();
+      if (!filtered.length) { showToast(t('exportNothingToExport')); return; }
+      const headers = t('csvHeadersChecklist');
+      const rows = filtered.map(it => {
+        const catName = getCategoryMeta(it.category).name;
+        const statusLbl = it.status === 'packed' ? t('mcStatusPacked') : (it.status === 'skipped' ? t('mcStatusSkipped') : t('mcStatusToPack'));
+        const qtyReq = Math.max(1, it.qty_required || 1);
+        const qtyPk = it.status === 'packed' ? qtyReq : Math.max(0, Math.min(qtyReq, it.qty_packed || 0));
+        const bagLbl = (it.bag_type && BAG_META[it.bag_type]) ? t(BAG_META[it.bag_type].i18nKey) : '';
+        const shop = getShoppingItemForTripItem(it.id);
+        const shopLbl = (shop && shop.status === 'to_buy') ? t('errandToBuy') : ((shop && shop.status === 'bought') ? t('boughtReadyToPackBadge') : '');
+        return [
+          catName,
+          getLocalizedItemText(it),
+          statusLbl,
+          qtyPk,
+          qtyReq,
+          it.traveler || t('travelerShared'),
+          bagLbl,
+          it.is_essential ? '★' : '',
+          shopLbl,
+          getLocalizedItemNote(it)
+        ];
+      });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const slug = safeExportSlug(activeTrip ? activeTrip.title : 'checklist');
+      triggerCsvDownload(`packMe_${slug}_${dateStr}.csv`, headers, rows);
+    }
+
+    function exportToBuyCsv() {
+      const list = (shoppingItems || []).filter(si => {
+        if (toBuyStatusFilter !== 'all' && si.status !== toBuyStatusFilter) return false;
+        if (toBuyStoreFilter !== 'all' && (si.store || 'General') !== toBuyStoreFilter) return false;
+        if (toBuySearchQuery) {
+          const hay = `${getLocalizedShoppingTitle(si)} ${si.spec_note || ''} ${si.store || ''}`.toLowerCase();
+          if (!hay.includes(toBuySearchQuery.toLowerCase())) return false;
+        }
+        return true;
+      });
+      if (!list.length) { showToast(t('exportNothingToExport')); return; }
+      const headers = t('csvHeadersToBuy');
+      const rows = list.map(si => {
+        const qty = Math.max(1, si.quantity || 1);
+        const unit = (si.est_price !== null && si.est_price !== undefined) ? Number(si.est_price) : '';
+        const total = unit !== '' ? +(unit * qty).toFixed(2) : '';
+        const statusLbl = si.status === 'bought' ? t('tobuyTabBought') : t('tobuyTabStill');
+        const chLbl = si.buy_channel === 'online' ? t('shopOnline') : t('shopInStore');
+        return [
+          getStoreLabel(si.store || 'General'),
+          getLocalizedShoppingTitle(si),
+          statusLbl,
+          qty,
+          unit,
+          total,
+          si.currency || getPreferredCurrency(),
+          chLbl,
+          si.spec_note || ''
+        ];
+      });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const slug = safeExportSlug(activeTrip ? activeTrip.title : 'tobuy');
+      triggerCsvDownload(`packMe_${slug}_to-buy_${dateStr}.csv`, headers, rows);
+    }
+
+    function printChecklistSheet() {
+      const sheet = document.getElementById('packme-print-sheet');
+      if (!sheet) return;
+      const filtered = getFilteredItems().filter(i => currentFilter === 'skipped' || i.status !== 'skipped');
+      if (!filtered.length) { showToast(t('exportNothingToExport')); return; }
+
+      const tripTitle = activeTrip ? activeTrip.title : t('defaultStarterTripTitle');
+      const scopeLabel = getActiveShareScopeLabel();
+      const packedCnt = filtered.filter(i => i.status === 'packed').length;
+      const pct = filtered.length > 0 ? Math.round((packedCnt / filtered.length) * 100) : 100;
+      const depMeta = [activeTrip?.destination, activeTrip?.departure_date].filter(Boolean).join(' · ');
+
+      const catIds = getAllCategoryIds(filtered);
+      const cardsHtml = catIds.map(cid => {
+        const cat = getCategoryMeta(cid);
+        const catList = filtered.filter(i => i.category === cid);
+        if (!catList.length) return '';
+        const catDone = catList.filter(i => i.status === 'packed').length;
+        const rowsHtml = catList.map(it => {
+          const isPacked = it.status === 'packed';
+          const qtyReq = Math.max(1, it.qty_required || 1);
+          const qtyPk = isPacked ? qtyReq : Math.max(0, Math.min(qtyReq, it.qty_packed || 0));
+          const qtyTag = qtyReq > 1 ? `<span class="print-tag">${qtyPk > 0 && !isPacked ? `${qtyPk}/${qtyReq}` : `×${qtyReq}`}</span>` : '';
+          const bagTag = (it.bag_type && BAG_META[it.bag_type]) ? `<span class="print-tag print-tag--bag">${escapeHtml(t(BAG_META[it.bag_type].i18nKey))}</span>` : '';
+          const shop = getShoppingItemForTripItem(it.id);
+          const shopTag = (!isPacked && shop && shop.status === 'to_buy') ? `<span class="print-tag print-tag--warn">${escapeHtml(t('errandToBuy'))}</span>` : '';
+          const tColor = it.traveler ? getTravelerColor(it.traveler) : '';
+          const travTag = it.traveler
+            ? `<span class="print-tag--traveler" style="color:${tColor};border-color:${tColor};background:color-mix(in srgb, ${tColor} 12%, #FFFFFF);"><svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true" style="flex-shrink:0;"><circle cx="3" cy="3" r="3" fill="${tColor}"/></svg><span dir="auto">${escapeHtml(it.traveler)}</span></span>`
+            : '';
+          const noteTxt = getLocalizedItemNote(it);
+          const printNoteSvg = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg>';
+          return `
+            <div class="print-row ${isPacked ? 'print-row--packed' : ''}">
+              <span class="print-box ${isPacked ? 'print-box--packed' : ''}">${isPacked ? '✓' : ''}</span>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+                  ${it.is_essential ? '<span style="color:#B45309;font-weight:800;">★</span>' : ''}
+                  <span dir="auto" style="font-weight:${it.is_essential ? '700' : '500'};${isPacked ? 'text-decoration:line-through;' : ''}">${escapeHtml(getLocalizedItemText(it))}</span>
+                  ${qtyTag}${travTag}${bagTag}${shopTag}
+                </div>
+                ${noteTxt ? `<div><span dir="auto" class="print-note-pill">${printNoteSvg}<span>${escapeHtml(noteTxt)}</span></span></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="print-cat-card">
+            <div class="print-cat-header">
+              <span dir="auto">${escapeHtml(cat.name)}</span>
+              <span dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#4B524D;">${catDone}/${catList.length}</span>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      sheet.innerHTML = `
+        <div style="border-bottom:2px solid #2F5D46;padding-bottom:10px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+          <div>
+            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">packMe<span style="color:#2F5D46;">.</span></div>
+            <h1 dir="auto" style="font-family:'Fraunces','Heebo',serif;font-size:20px;font-weight:700;margin:2px 0 0;color:#1F2421;">${escapeHtml(tripTitle)}${scopeLabel ? ` · ${escapeHtml(scopeLabel)}` : ''}</h1>
+            ${depMeta ? `<div style="font-size:11px;color:#676C66;margin-top:2px;">${escapeHtml(depMeta)}</div>` : ''}
+          </div>
+          <div style="text-align:end;">
+            <div dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#2F5D46;">${pct}%</div>
+            <div dir="ltr" style="font-size:11px;color:#676C66;">${packedCnt} / ${filtered.length}</div>
+          </div>
+        </div>
+        <div class="print-grid">${cardsHtml}</div>
+        <div style="margin-top:14px;padding-top:8px;border-top:1px solid #ECE8DF;font-size:9.5px;color:#676C66;display:flex;justify-content:space-between;">
+          <span>${escapeHtml(t('printGeneratedLabel'))}</span>
+          <span>${new Date().toLocaleDateString()}</span>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printToBuySheet() {
+      const sheet = document.getElementById('packme-print-sheet');
+      if (!sheet) return;
+      const list = (shoppingItems || []).filter(si => {
+        if (toBuyStatusFilter !== 'all' && si.status !== toBuyStatusFilter) return false;
+        if (toBuyStoreFilter !== 'all' && (si.store || 'General') !== toBuyStoreFilter) return false;
+        if (toBuySearchQuery) {
+          const hay = `${getLocalizedShoppingTitle(si)} ${si.spec_note || ''} ${si.store || ''}`.toLowerCase();
+          if (!hay.includes(toBuySearchQuery.toLowerCase())) return false;
+        }
+        return true;
+      });
+      if (!list.length) { showToast(t('exportNothingToExport')); return; }
+
+      const tripTitle = activeTrip ? activeTrip.title : t('defaultStarterTripTitle');
+      const boughtCnt = list.filter(i => i.status === 'bought').length;
+      const pct = Math.round((boughtCnt / list.length) * 100);
+      const byStore = {};
+      list.forEach(si => {
+        const st = si.store || 'General';
+        if (!byStore[st]) byStore[st] = [];
+        byStore[st].push(si);
+      });
+
+      const cardsHtml = Object.entries(byStore).map(([st, arr]) => {
+        const stDone = arr.filter(x => x.status === 'bought').length;
+        const rowsHtml = arr.map(si => {
+          const isBought = si.status === 'bought';
+          const qtyTag = (si.quantity || 1) > 1 ? `<span class="print-tag">×${si.quantity}</span>` : '';
+          const priceTag = (si.est_price !== null && si.est_price !== undefined)
+            ? `<span class="print-tag">${escapeHtml(formatCurrencyValue(Number(si.est_price) * Math.max(1, si.quantity || 1), si.currency || getPreferredCurrency()))}</span>`
+            : '';
+          const chTag = si.buy_channel === 'online' ? `<span class="print-tag print-tag--warn">${escapeHtml(t('shopOnline'))}</span>` : '';
+          return `
+            <div class="print-row ${isBought ? 'print-row--packed' : ''}">
+              <span class="print-box ${isBought ? 'print-box--packed' : ''}">${isBought ? '✓' : ''}</span>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+                  <span dir="auto" style="font-weight:500;${isBought ? 'text-decoration:line-through;' : ''}">${escapeHtml(getLocalizedShoppingTitle(si))}</span>
+                  ${qtyTag}${priceTag}${chTag}
+                </div>
+                ${si.spec_note ? `<div><span dir="auto" class="print-note-pill"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg><span>${escapeHtml(si.spec_note)}</span></span></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="print-cat-card">
+            <div class="print-cat-header">
+              <span dir="auto">${escapeHtml(getStoreLabel(st))}</span>
+              <span dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#4B524D;">${stDone}/${arr.length}</span>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      sheet.innerHTML = `
+        <div style="border-bottom:2px solid #2F5D46;padding-bottom:10px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+          <div>
+            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">packMe<span style="color:#2F5D46;">.</span></div>
+            <h1 dir="auto" style="font-family:'Fraunces','Heebo',serif;font-size:20px;font-weight:700;margin:2px 0 0;color:#1F2421;">${escapeHtml(t('navToBuy'))} · ${escapeHtml(tripTitle)}</h1>
+          </div>
+          <div style="text-align:end;">
+            <div dir="ltr" style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#2F5D46;">${pct}%</div>
+            <div dir="ltr" style="font-size:11px;color:#676C66;">${boughtCnt} / ${list.length}</div>
+          </div>
+        </div>
+        <div class="print-grid">${cardsHtml}</div>
+        <div style="margin-top:14px;padding-top:8px;border-top:1px solid #ECE8DF;font-size:9.5px;color:#676C66;display:flex;justify-content:space-between;">
+          <span>${escapeHtml(t('printGeneratedLabel'))}</span>
+          <span>${new Date().toLocaleDateString()}</span>
+        </div>
+      `;
+      window.print();
     }
 
     function buildFilteredChecklistText() {
@@ -11777,7 +12451,7 @@
       const tz = getHomeTz();
       if (currentLang === 'he' || tz === 'Asia/Jerusalem') return 'ILS';
       if (tz === 'Europe/London') return 'GBP';
-      if (tz && tz.startsWith('Europe/')) return 'EUR';
+      if (currentLang === 'fr' || currentLang === 'es' || (tz && tz.startsWith('Europe/'))) return 'EUR';
       return 'USD';
     }
 
@@ -11892,6 +12566,11 @@
       if (sp && !sp.classList.contains('hidden') && !sp.contains(e.target) && (!sb || !sb.contains(e.target))) {
         closeShareMenu();
       }
+      const tsp = document.getElementById('tobuy-share-popover');
+      const tsb = document.getElementById('tobuy-share-btn');
+      if (tsp && !tsp.classList.contains('hidden') && !tsp.contains(e.target) && (!tsb || !tsb.contains(e.target))) {
+        closeToBuyShareMenu();
+      }
       const pop = document.getElementById('account-menu-popover');
       const btn = document.getElementById('btn-account-menu');
       if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
@@ -11912,6 +12591,8 @@
       if (meta) meta.setAttribute('content', isDark ? '#0E1014' : '#FAF8F4');
       const icon = document.getElementById('icon-theme');
       if (icon) icon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+      const loginIcon = document.getElementById('login-theme-icon');
+      if (loginIcon) loginIcon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
     }
 
     function toggleSound() { soundEnabled = !soundEnabled; updateSoundIcon(); persistPreferences({ sound_enabled: soundEnabled }); showToast(soundEnabled ? t('toastSoundOn') : t('toastSoundOff')); }
@@ -12262,5 +12943,6 @@
       initApp();
     };
   </script>
+  <div id="packme-print-sheet" class="hidden" aria-hidden="true"></div>
 </body>
 </html>

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-LanguageCode = Literal["he", "ru", "en"]
+LanguageCode = Literal["he", "ru", "en", "fr", "es"]
 ActivityId = Literal["general_vacation", "ski", "beach", "city_break", "business", "hiking"]
 GenderId = Literal["any", "male", "female"]
 AgeGroupId = Literal["adult", "young", "senior"]
@@ -121,11 +121,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "חופשה כללית (רב-שימושית)",
             "ru": "Универсальный отпуск",
             "en": "All-Around Vacation",
+            "fr": "Vacances polyvalentes",
+            "es": "Vacaciones generales",
         },
         "description": {
             "he": "רשימת בסיס מסודרת ומאוזנת לחופשות, טיסות וטיולים מכל סוג.",
             "ru": "Сбалансированный базовый список для перелётов и любого отдыха.",
             "en": "A balanced all-purpose starter checklist for flights and leisure trips.",
+            "fr": "Une liste de départ équilibrée pour les vols et tous types de séjours.",
+            "es": "Una lista base equilibrada para vuelos y viajes de descanso.",
         },
         "items": [
             _item("gen_tshirts", "clothing", "חולצות קצרות / יום-יום", "Футболки и повседневные топы", "Casual t-shirts / tops"),
@@ -152,11 +156,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "חופשת סקי ושלג",
             "ru": "Горнолыжный отдых",
             "en": "Ski & Snow Vacation",
+            "fr": "Ski & sports d'hiver",
+            "es": "Esquí y nieve",
         },
         "description": {
             "he": "מותאם גם לפעם ראשונה בסקי: שכבות תרמיות, אביזרי גלישה, Après-Ski והגנה מקרינת הרים.",
             "ru": "Идеально даже для первой поездки в горы: термобельё, экипировка, Après-Ski и защита от горного солнца.",
             "en": "First-timer friendly: thermal base layers, slope gear, Après-Ski, and high-altitude UV care.",
+            "fr": "Idéal même pour un premier séjour : sous-couches thermiques, matériel de piste, après-ski et protection UV.",
+            "es": "Ideal incluso para principiantes: ropa térmica, equipo de pista, après-ski y protección solar de montaña.",
         },
         "items": [
             _item("ski_thermal_base", "clothing", "ביגוד תרמי (2–3 סטים של חולצה + מכנס)", "Термобельё (2–3 комплекта верх + низ)", "Thermal base layers (2–3 tops & bottoms)", "צמר מרינו או סינתטי — לא כותנה", "Меринос или синтетика — без хлопка", "Merino or synthetic — avoid cotton"),
@@ -170,10 +178,10 @@ ACTIVITY_MODULES: dict[str, dict] = {
             _item("ski_apres_boots", "clothing", "נעלי חורף נגד החלקה (Après-Ski)", "Зимняя нескользящая обувь для прогулок", "Grip winter boots (Après-Ski)"),
             _item("ski_apres_clothes", "clothing", "בגדי ערב נוחים וחמים למלון/מסעדה", "Тёплая одежда для вечера (Après-Ski)", "Warm casual evening outfits"),
             _item("ski_swimwear", "clothing", "בגד ים לספא / ג׳קוזי במלון", "Плавки / купальник для спа и сауны", "Swimwear for hotel spa / hot tub"),
-            _item("ski_goggles", "flight", "משקפי סקי (Goggles) + משקפי שמש", "Горнолыжная маска + солнечные очки", "Ski goggles + polarized sunglasses"),
-            _item("ski_helmet", "flight", "קסדת סקי (לסמן ״לא נדרש״ אם שוכרים)", "Шлем (отметьте «Не нужно», если берёте в прокат)", "Ski helmet (skip if renting at resort)", "ניתן לשכור באתר", "Можно взять в прокате", "Easy to rent on-site"),
-            _item("ski_hand_warmers", "flight", "שקיות חימום לידיים ורגליים", "Химические грелки для рук и ног", "Disposable hand & toe warmers"),
-            _item("ski_backpack", "flight", "תיק גב צמוד לגלישה + בקבוק מים", "Компактный рюкзак на склон + фляга", "Compact slope backpack + water bottle"),
+            _item("ski_goggles", "ski_gear", "משקפי סקי (Goggles) + משקפי שמש", "Горнолыжная маска + солнечные очки", "Ski goggles + polarized sunglasses"),
+            _item("ski_helmet", "ski_gear", "קסדת סקי (לסמן ״לא נדרש״ אם שוכרים)", "Шлем (отметьте «Не нужно», если берёте в прокат)", "Ski helmet (skip if renting at resort)", "ניתן לשכור באתר", "Можно взять в прокате", "Easy to rent on-site"),
+            _item("ski_hand_warmers", "ski_gear", "שקיות חימום לידיים ורגליים", "Химические грелки для рук и ног", "Disposable hand & toe warmers"),
+            _item("ski_backpack", "ski_gear", "תיק גב צמוד לגלישה + בקבוק מים", "Компактный рюкзак на склон + фляга", "Compact slope backpack + water bottle"),
             _item("ski_spf", "toiletries", "קרם הגנה SPF 50 + שפתון SPF", "Солнцезащитный крем SPF 50 + бальзам для губ SPF", "SPF 50 sunscreen + SPF lip balm", "קרינת UV גבוהה במיוחד בשלג ובגובה", "В горах сильное УФ-отражение от снега", "High-altitude snow UV reflection"),
             _item("ski_muscle_gel", "toiletries", "משחת שרירים / מגנזיום (לכאבי רגליים)", "Гель для мышц / магний после катания", "Muscle recovery rub / magnesium", "מציל אחרי יום גלישה ראשון", "Спасает после первого дня катания", "Lifesaver after Day 1"),
             _item("ski_action_cam", "electronics", "מצלמת אקשן (GoPro) + סוללות ספייר", "Экшн-камера + запасные батареи", "Action camera + spare batteries", "קור מרוקן סוללות מהר", "На морозе батареи быстро садятся", "Cold drains batteries quickly"),
@@ -188,11 +196,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "חופשת בטן-גב וחוף",
             "ru": "Пляжный отдых / море",
             "en": "Beach & Resort Vacation",
+            "fr": "Plage & soleil",
+            "es": "Playa y resort",
         },
         "description": {
             "he": "ים, בריכה, הגנה מהשמש ובגדי ערב קלילים לחופשת קיץ.",
             "ru": "Море, бассейн, защита от солнца и лёгкая летняя одежда.",
             "en": "Sun, pool, reef-safe UV protection, and breezy resort outfits.",
+            "fr": "Mer, piscine, protection solaire et tenues légères d'été.",
+            "es": "Mar, piscina, protección solar y ropa ligera de verano.",
         },
         "items": [
             _item("beach_swimwear", "clothing", "בגדי ים (2–3 זוגות)", "Купальники / плавки (2–3 шт.)", "Swimwear (2–3 sets)", "שיהיה תמיד זוג יבש", "Чтобы один всегда успевал высохнуть", "Always have a dry pair"),
@@ -202,9 +214,9 @@ ACTIVITY_MODULES: dict[str, dict] = {
             _item("beach_flipflops", "clothing", "כפכפים לים + סנדלים נוחים", "Шлёпанцы для пляжа + удобные сандалии", "Flip-flops & comfortable sandals"),
             _item("beach_hat", "clothing", "כובע שמש רחב / מצחייה", "Панама / кепка от солнца", "Sun hat / cap"),
             _item("beach_sunglasses", "flight", "משקפי שמש", "Солнцезащитные очки", "Sunglasses"),
-            _item("beach_towel", "flight", "מגבת חוף מיקרופייבר", "Пляжное полотенце из микрофибры", "Quick-dry microfiber beach towel"),
-            _item("beach_bag", "flight", "תיק חוף + נרתיק אטום למים לטלפון", "Пляжная сумка + водонепроницаемый чехол", "Beach tote + waterproof phone pouch"),
-            _item("beach_snorkel", "flight", "משקפת שחייה / שנורקל", "Очки для плавания / маска с трубкой", "Swim goggles / snorkel set"),
+            _item("beach_towel", "beach_gear", "מגבת חוף מיקרופייבר", "Пляжное полотенце из микрофибры", "Quick-dry microfiber beach towel"),
+            _item("beach_bag", "beach_gear", "תיק חוף + נרתיק אטום למים לטלפון", "Пляжная сумка + водонепроницаемый чехол", "Beach tote + waterproof phone pouch"),
+            _item("beach_snorkel", "beach_gear", "משקפת שחייה / שנורקל", "Очки для плавания / маска с трубкой", "Swim goggles / snorkel set"),
             _item("beach_spf", "toiletries", "קרם הגנה SPF 50 + אלוורה לאחר שיזוף", "Крем от солнца SPF 50 + гель после загара", "SPF 50 sunscreen + after-sun aloe"),
             _item("beach_mosquito", "toiletries", "דוחה יתושים לערב", "Средство от комаров", "Mosquito repellent"),
             _item("beach_speaker", "electronics", "רמקול בלוטות׳ עמיד למים", "Водонепроницаемая Bluetooth-колонка", "Waterproof Bluetooth speaker"),
@@ -219,11 +231,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "חופשה עירונית (City Break)",
             "ru": "Городской уикенд (City Break)",
             "en": "City Break & Weekend",
+            "fr": "Escapade urbaine (City Break)",
+            "es": "Escapada urbana (City Break)",
         },
         "description": {
             "he": "אריזה חכמה וקלילה להליכות ארוכות, מוזיאונים, קניות ומסעדות.",
             "ru": "Компактный список для прогулок по городу, музеев, кафе и шопинга.",
             "en": "Light carry-on packing for long walks, cafes, museums & evenings out.",
+            "fr": "Bagage cabine léger pour de longues balades, musées, cafés et sorties.",
+            "es": "Equipaje ligero de mano para caminatas largas, museos, cafés y cenas.",
         },
         "items": [
             _item("city_shoes", "clothing", "נעלי הליכה נוחות במיוחד (15,000+ צעדים)", "Суперудобные кроссовки для долгих прогулок", "Broken-in walking shoes (15k+ steps/day)"),
@@ -246,11 +262,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "נסיעת עסקים",
             "ru": "Командировка / бизнес-поездка",
             "en": "Business Travel",
+            "fr": "Voyage d'affaires",
+            "es": "Viaje de negocios",
         },
         "description": {
             "he": "ציוד עבודה, לבוש ייצוגי וכבלי חיבור להצגות ופגישות.",
             "ru": "Техника для работы, деловой гардероб и аксессуары для встреч.",
             "en": "Work tech, sharp wrinkle-free attire, and meeting essentials.",
+            "fr": "Matériel pro, tenues soignées et essentiels pour vos réunions.",
+            "es": "Tecnología de trabajo, ropa formal sin arrugas y básicos de reunión.",
         },
         "items": [
             _item("biz_laptop", "electronics", "מחשב נייד + מטען", "Ноутбук + зарядное устройство", "Laptop + charger"),
@@ -273,11 +293,15 @@ ACTIVITY_MODULES: dict[str, dict] = {
             "he": "טיול שטח וטרקים",
             "ru": "Поход и треккинг",
             "en": "Hiking & Outdoor Trek",
+            "fr": "Randonnée & plein air",
+            "es": "Senderismo y trekking",
         },
         "description": {
             "he": "נעלי שטח, שכבות נגד גשם, עזרה ראשונה ליבלות וציוד שביל.",
             "ru": "Треккинговые ботинки, мембрана, аптечка от мозолей и снаряжение.",
             "en": "Trail footwear, rain shell, blister care, hydration & navigation.",
+            "fr": "Chaussures de rando, veste imperméable, soins ampoules et hydratation.",
+            "es": "Botas de montaña, impermeable, botiquín para ampollas e hidratación.",
         },
         "items": [
             _item("hike_boots", "clothing", "נעלי טיולים / טרקים + גרבי מרינו", "Треккинговые ботинки + носки из мериноса", "Hiking boots + merino wool socks"),
@@ -324,19 +348,189 @@ DEMOGRAPHIC_MODULES: dict[str, list[dict]] = {
     ],
     "kids:true": [
         _item("demo_kids_docs", "flight", "דרכוני ילדים + אישור הורים אם נדרש", "Детские паспорта + документы", "Kids' passports & travel documents"),
-        _item("demo_kids_snacks", "flight", "חטיפים לטיסה + בקבוקי שתייה לילדים", "Перекусы и поильники для детей в дорогу", "Travel snacks & kids' water bottles"),
+        _item("demo_kids_snacks", "baby_gear", "חטיפים לטיסה + בקבוקי שתייה לילדים", "Перекусы и поильники для детей в дорогу", "Travel snacks & kids' water bottles"),
         _item("demo_kids_tablet", "electronics", "טאבלט עם סרטים אופליין + אוזניות ילדים", "Планшет с мультиками офлайн + детские наушники", "Tablet with offline shows + kids' headphones"),
-        _item("demo_kids_wipes", "toiletries", "מגבונים לחים + חיתולים / שקיות לבגדים מלוכלכים", "Влажные салфетки + пакеты для грязных вещей", "Wet wipes + zip bags for wet/dirty clothes"),
-        _item("demo_kids_meds", "toiletries", "מדחום + תרופות להורדת חום לילדים", "Градусник + детское жаропонижающее", "Thermometer + kids' fever/pain medicine"),
+        _item("demo_kids_wipes", "baby_gear", "מגבונים לחים + חיתולים / שקיות לבגדים מלוכלכים", "Влажные салфетки + пакеты для грязных вещей", "Wet wipes + zip bags for wet/dirty clothes"),
+        _item("demo_kids_meds", "baby_gear", "מדחום + תרופות להורדת חום לילדים", "Градусник + детское жаропонижающее", "Thermometer + kids' fever/pain medicine"),
         _item("demo_kids_spare", "clothing", "סט בגדים להחלפה לילדים בתיק היד", "Запасной комплект детской одежды в ручную кладь", "Spare change of clothes for kids in carry-on"),
     ],
 }
 
 
+# --- 5. French & Spanish Translations for All Preset Items ---
+
+PRESET_EXTRA_TRANSLATIONS: dict[str, tuple[str, str, str, str]] = {
+    # (fr_text, es_text, fr_note, es_note)
+    "classic_1": ("Lingettes désinfectantes / masques", "Toallitas desinfectantes / mascarillas", "", ""),
+    "classic_2": ("Polos", "Camisetas polo", "", ""),
+    "classic_3": ("T-shirts", "Camisetas", "", ""),
+    "classic_4": ("Brosse à dents, dentifrice, déodorant, parfum, rasoir", "Cepillo y pasta de dientes, desodorante, perfume, afeitadora", "", ""),
+    "classic_5": ("Médicaments", "Medicamentos", "", ""),
+    "classic_6": ("Mini trousse d'hygiène d'urgence", "Mini kit de higiene de emergencia", "", ""),
+    "classic_7": ("Shorts", "Pantalones cortos", "", ""),
+    "classic_8": ("Parapluie", "Paraguas", "", ""),
+    "classic_9": ("Petit sac à dos / sac réutilisable", "Mochila pequeña / bolsa reutilizable", "", ""),
+    "classic_10": ("Pantalons habillés", "Pantalones de vestir", "", ""),
+    "classic_11": ("Manteau / veste", "Abrigo / chaqueta", "", ""),
+    "classic_12": ("Jeans", "Vaqueros / jeans", "", ""),
+    "classic_13": ("Chaussures / tongs / chaussons d'hôtel", "Zapatos / chanclas / pantuflas de hotel", "", ""),
+    "classic_14": ("Chemises habillées", "Camisas de vestir", "", ""),
+    "classic_15": ("T-shirts blancs et débardeurs", "Camisetas blancas y de tirantes", "", ""),
+    "classic_16": ("Sous-vêtements", "Ropa interior", "", ""),
+    "classic_17": ("Maillot de bain", "Traje de baño", "", ""),
+    "classic_18": ("Serviette de plage", "Toalla de playa", "", ""),
+    "classic_19": ("Cadeaux", "Regalos", "", ""),
+    "classic_20": ("Tondeuse à cheveux / barbe", "Cortapelos / recortadora", "", ""),
+    "classic_21": ("Perche à selfie", "Palo selfie", "", ""),
+    "classic_22": ("2 adaptateurs de prise", "2 adaptadores de corriente", "", ""),
+    "classic_23": ("2 chargeurs téléphone + chargeur voiture", "2 cargadores de móvil + cargador de coche", "", ""),
+    "classic_24": ("Appareil photo + chargeur", "Cámara + cargador", "", ""),
+    "classic_25": ("Enceinte portable", "Altavoz portátil", "", ""),
+    "classic_26": ("Batterie externe (Power Bank)", "Batería externa (Power Bank)", "", ""),
+    "classic_27": ("Petit outil multifonction (Leatherman)", "Multiherramienta pequeña (Leatherman)", "", ""),
+    "classic_28": ("Pochette adhésive téléphone pour carte d'hôtel", "Tarjetero adhesivo para tarjeta del hotel", "", ""),
+    "classic_29": ("Clé USB", "Memoria USB", "", ""),
+    "classic_30": ("Durex", "Durex", "", ""),
+    "classic_31": ("Coussin de voyage pour la nuque", "Almohada de cuello para viaje", "", ""),
+    "classic_32": ("Tablette", "Tablet", "", ""),
+    "classic_33": ("Pour le vol : eau, Pringles et une fleur pour l'équipage", "Para el vuelo: agua, Pringles y una flor para la tripulación", "", ""),
+    "classic_34": ("Casque audio + écouteurs téléphone", "Auriculares grandes + auriculares de móvil", "", ""),
+    "classic_35": ("Lunettes de soleil", "Gafas de sol", "", ""),
+    "classic_36": ("Ceinture", "Cinturón", "", ""),
+    "classic_37": ("Chargeur de montre", "Cargador de reloj", "", ""),
+    "classic_38": ("Support téléphone voiture", "Soporte de móvil para coche", "", ""),
+    "classic_39": ("Crème solaire", "Protector solar", "", ""),
+    "classic_40": ("Chapeau de soleil / bonnet d'hiver", "Gorra de sol / gorro de invierno", "", ""),
+    "classic_41": ("Chaussettes", "Calcetines", "", ""),
+    "classic_42": ("Sous-vêtements thermiques", "Ropa térmica", "", ""),
+    "classic_43": ("Baume à lèvres", "Bálsamo labial", "", ""),
+    # Core base
+    "core_passport": ("Passeport + assurance voyage + cartes d'embarquement", "Pasaporte + seguro de viaje + tarjetas de embarque", "Bagage cabine", "Equipaje de mano"),
+    "core_wallet": ("Portefeuille, cartes bancaires et espèces locales", "Cartera, tarjetas y efectivo local", "", ""),
+    "core_phone_charger": ("Chargeur de téléphone + câble de secours", "Cargador de móvil + cable de repuesto", "", ""),
+    "core_powerbank": ("Batterie externe (Power Bank)", "Batería externa (Power Bank)", "Bagage cabine uniquement", "Solo en equipaje de mano"),
+    "core_adapter": ("Adaptateur de prise universel", "Adaptador universal de corriente", "", ""),
+    "core_headphones": ("Casque / écouteurs", "Auriculares", "", ""),
+    "core_underwear": ("Sous-vêtements", "Ropa interior", "Nombre de jours + 2 de rechange", "Días + 2 de repuesto"),
+    "core_socks": ("Chaussettes", "Calcetines", "", ""),
+    "core_sleepwear": ("Pyjama / tenue de nuit", "Pijama / ropa para dormir", "", ""),
+    "core_toothbrush": ("Brosse à dents + dentifrice", "Cepillo y pasta de dientes", "", ""),
+    "core_deodorant": ("Déodorant", "Desodorante", "", ""),
+    "core_basic_meds": ("Médicaments de base (antidouleurs, pansements)", "Botiquín básico (analgésicos, tiritas)", "", ""),
+    "core_daypack": ("Petit sac à dos de journée", "Mochila compacta de día", "", ""),
+    # General vacation
+    "gen_tshirts": ("T-shirts / hauts décontractés", "Camisetas / tops informales", "", ""),
+    "gen_pants": ("Jeans / pantalons longs", "Vaqueros / pantalones largos", "", ""),
+    "gen_shorts": ("Shorts", "Pantalones cortos", "", ""),
+    "gen_jacket": ("Veste légère / pull pour le soir", "Chaqueta ligera / capa para la noche", "", ""),
+    "gen_evening": ("Tenue habillée pour le soir / restaurant", "Ropa arreglada para cenar", "", ""),
+    "gen_shoes": ("Chaussures de marche confortables + tongs", "Zapatillas cómodas + chanclas", "", ""),
+    "gen_swimwear": ("Maillot de bain", "Traje de baño", "", ""),
+    "gen_sunglasses": ("Lunettes de soleil", "Gafas de sol", "", ""),
+    "gen_umbrella": ("Parapluie pliable compact", "Paraguas plegable compacto", "", ""),
+    "gen_neck_pillow": ("Coussin de nuque pour l'avion", "Almohada de cuello para el vuelo", "", ""),
+    "gen_sunscreen": ("Crème solaire + baume à lèvres", "Protector solar + bálsamo labial", "", ""),
+    "gen_wipes": ("Lingettes humides / gel hydroalcoolique", "Toallitas húmedas / gel desinfectante", "", ""),
+    "gen_perfume": ("Parfum / eau de toilette", "Perfume / colonia", "", ""),
+    # Ski
+    "ski_thermal_base": ("Sous-couches thermiques (2–3 hauts + bas)", "Ropa interior térmica (2–3 conjuntos)", "Laine mérinos ou synthétique — éviter le coton", "Merino o sintético — evitar algodón"),
+    "ski_fleece": ("Couche intermédiaire (polaire chaude)", "Capa intermedia (forro polar)", "", ""),
+    "ski_jacket": ("Veste de ski imperméable et coupe-vent", "Chaqueta de esquí impermeable", "Vérifier la poche forfait sur la manche", "Con bolsillo para forfait en la manga"),
+    "ski_pants": ("Pantalon de ski imperméable", "Pantalón de esquí impermeable", "", ""),
+    "ski_socks": ("Chaussettes hautes de ski (3–4 paires)", "Calcetines altos de esquí (3–4 pares)", "Une seule paire à la fois pour éviter les ampoules", "Solo un par a la vez para evitar ampollas"),
+    "ski_gloves": ("Gants de ski imperméables + sous-gants fins", "Guantes de esquí impermeables + guantes finos", "", ""),
+    "ski_neck_gaiter": ("Tour de cou / cagoule", "Braga de cuello / pasamontañas", "", ""),
+    "ski_beanie": ("Bonnet chaud pour l'après-ski", "Gorro de invierno para après-ski", "", ""),
+    "ski_apres_boots": ("Bottes d'hiver antidérapantes (Après-Ski)", "Botas de nieve antideslizantes (Après-Ski)", "", ""),
+    "ski_apres_clothes": ("Tenues chaudes et confortables pour le soir", "Ropa cálida y cómoda para la tarde/noche", "", ""),
+    "ski_swimwear": ("Maillot de bain pour le spa / jacuzzi de l'hôtel", "Traje de baño para el spa / jacuzzi del hotel", "", ""),
+    "ski_goggles": ("Masque de ski + lunettes de soleil polarisées", "Gafas de ventisca + gafas de sol polarizadas", "", ""),
+    "ski_helmet": ("Casque de ski (ignorer si loué en station)", "Casco de esquí (omitir si se alquila)", "Facile à louer sur place", "Fácil de alquilar en la estación"),
+    "ski_hand_warmers": ("Chaufferettes jetables mains & pieds", "Calentadores desechables de manos y pies", "", ""),
+    "ski_backpack": ("Sac à dos compact pour les pistes + gourde", "Mochila compacta para pistas + botella de agua", "", ""),
+    "ski_spf": ("Crème solaire SPF 50 + stick lèvres SPF", "Protector solar SPF 50 + bálsamo labial SPF", "Forte réverbération UV sur la neige en altitude", "Alta radiación UV por reflejo en la nieve"),
+    "ski_muscle_gel": ("Gel musculaire / magnésium après-ski", "Gel muscular / magnesio para recuperación", "Indispensable après le premier jour", "Salvavidas tras el primer día de esquí"),
+    "ski_action_cam": ("Caméra d'action (GoPro) + batteries de secours", "Cámara de acción (GoPro) + baterías extra", "Le froid décharge vite les batteries", "El frío descarga rápido las baterías"),
+    # Beach
+    "beach_swimwear": ("Maillots de bain (2–3 ensembles)", "Trajes de baño (2–3 conjuntos)", "Pour toujours en avoir un sec", "Para tener siempre uno seco"),
+    "beach_shorts": ("Shorts / tenues d'été légères", "Pantalones cortos / ropa fresca de verano", "", ""),
+    "beach_tshirts": ("T-shirts et débardeurs", "Camisetas y tops", "", ""),
+    "beach_evening": ("Tenues légères de soirée pour le restaurant", "Ropa fresca arreglada para cenar", "", ""),
+    "beach_flipflops": ("Tongs de plage + sandales confortables", "Chanclas de playa + sandalias cómodas", "", ""),
+    "beach_hat": ("Chapeau de soleil / casquette", "Sombrero de sol / gorra", "", ""),
+    "beach_sunglasses": ("Lunettes de soleil", "Gafas de sol", "", ""),
+    "beach_towel": ("Serviette de plage microfibre séchage rapide", "Toalla de playa de microfibra", "", ""),
+    "beach_bag": ("Sac de plage + pochette étanche téléphone", "Bolso de playa + funda impermeable para móvil", "", ""),
+    "beach_snorkel": ("Lunettes de natation / masque et tuba", "Gafas de natación / kit de snorkel", "", ""),
+    "beach_spf": ("Crème solaire SPF 50 + gel après-soleil aloé", "Protector solar SPF 50 + after-sun de aloe", "", ""),
+    "beach_mosquito": ("Répulsif anti-moustiques pour le soir", "Repelente de mosquitos", "", ""),
+    "beach_speaker": ("Enceinte Bluetooth étanche", "Altavoz Bluetooth resistente al agua", "", ""),
+    # City break
+    "city_shoes": ("Chaussures de marche très confortables (15k+ pas)", "Zapatillas muy cómodas (15.000+ pasos/día)", "", ""),
+    "city_layers": ("Hauts + pull ou veste légère pour superposer", "Camisetas + chaqueta ligera o cárdigan", "", ""),
+    "city_jeans": ("Jeans / pantalons polyvalents", "Vaqueros / pantalones cómodos", "", ""),
+    "city_evening": ("Tenue élégante pour le soir / restaurant", "Conjunto elegante para cena o teatro", "", ""),
+    "city_umbrella": ("Parapluie de voyage compact", "Paraguas compacto de viaje", "", ""),
+    "city_crossbody": ("Sac bandoulière sécurisé antivol", "Bandolera segura antirrobo", "", ""),
+    "city_foldable_bag": ("Tote bag pliable pour les courses/shopping", "Bolsa plegable de tela para compras", "", ""),
+    "city_water": ("Gourde réutilisable", "Botella de agua reutilizable", "", ""),
+    "city_esim": ("Forfait eSIM + cartes hors ligne téléchargées", "Plan eSIM + mapas sin conexión descargados", "", ""),
+    # Business
+    "biz_laptop": ("Ordinateur portable + chargeur", "Portátil + cargador", "", ""),
+    "biz_hub": ("Adaptateur USB-C / HDMI pour présentations", "Adaptador USB-C / HDMI para presentaciones", "", ""),
+    "biz_mouse": ("Souris sans fil + micro-casque pour visios", "Ratón de viaje + auriculares con micrófono", "", ""),
+    "biz_shirts": ("Chemises infroissables", "Camisas sin arrugas", "", ""),
+    "biz_blazer": ("Blazer / veste + pantalon habillé", "Americana / blazer + pantalón de vestir", "", ""),
+    "biz_shoes": ("Chaussures habillées + ceinture", "Zapatos formales + cinturón", "", ""),
+    "biz_gym": ("Tenue de sport pour la salle de l'hôtel", "Ropa deportiva para el gimnasio del hotel", "", ""),
+    "biz_lint": ("Mini brosse anti-peluches / stylo détachant", "Mini rodillo quitapelusas / quitamanchas", "", ""),
+    "biz_badge": ("Badge pro / carnet / stylo", "Credencial laboral / cuaderno / bolígrafo", "", ""),
+    # Hiking
+    "hike_boots": ("Chaussures de randonnée + chaussettes mérinos", "Botas de senderismo + calcetines de merino", "", ""),
+    "hike_shell": ("Veste imperméable/coupe-vent pliable", "Chubasquero / cortavientos plegable", "", ""),
+    "hike_quickdry": ("T-shirts et pantalons de rando respirants", "Camisetas y pantalones transpirables de trekking", "", ""),
+    "hike_hat": ("Chapeau de rando + lunettes de soleil", "Sombrero de montaña + gafas de sol", "", ""),
+    "hike_water": ("Poche à eau / gourdes (2–3 L)", "Bolsa de hidratación / botellas (2–3 L)", "", ""),
+    "hike_headlamp": ("Lampe frontale + piles de rechange", "Linterna frontal + pilas de repuesto", "", ""),
+    "hike_poles": ("Bâtons de randonnée pliables", "Bastones de trekking plegables", "", ""),
+    "hike_blister": ("Trousse de secours + pansements ampoules (Compeed)", "Botiquín + apósitos para ampollas (Compeed)", "", ""),
+    "hike_repellent": ("Crème solaire + spray anti-moustiques/tiques", "Protector solar + repelente de insectos", "", ""),
+    # Demographics
+    "demo_male_shave": ("Rasoir / tondeuse barbe + gel à raser", "Maquinilla / recortadora + gel de afeitar", "", ""),
+    "demo_male_cologne": ("Parfum / après-rasage", "Colonia / aftershave", "", ""),
+    "demo_male_belt": ("Ceinture", "Cinturón", "", ""),
+    "demo_female_skincare": ("Routine soin visage (nettoyant, crème, sérum)", "Rutina facial (limpiador, crema, sérum)", "", ""),
+    "demo_female_makeup": ("Trousse maquillage + démaquillant", "Neceser de maquillaje + desmaquillante", "", ""),
+    "demo_female_hair": ("Brosse à cheveux, élastiques/pinces et après-shampoing", "Cepillo, gomas/horquillas y acondicionador", "", ""),
+    "demo_female_hygiene": ("Produits d'hygiène féminine", "Productos de higiene femenina", "", ""),
+    "demo_female_jewelry": ("Petite trousse à bijoux de voyage", "Estuche pequeño de viaje para joyas", "", ""),
+    "demo_young_lock": ("Petit cadenas TSA / auberge", "Candado compacto TSA / taquilla", "", ""),
+    "demo_young_splitter": ("Chargeur USB multi-ports (GaN)", "Cargador USB multipuerto (GaN)", "", ""),
+    "demo_young_nightout": ("Tenue de soirée / sortie", "Conjunto para salir de noche", "", ""),
+    "demo_young_earplugs": ("Bouchons d'oreilles + masque de sommeil", "Tapones para oídos + antifaz para dormir", "", ""),
+    "demo_senior_pillbox": ("Pilulier quotidien + ordonnances imprimées (+3 jours)", "Pastillero diario + recetas impresas (+3 días extra)", "À garder impérativement en bagage cabine !", "¡Guardar siempre en equipaje de mano!"),
+    "demo_senior_compression": ("Chaussettes de contention pour l'avion", "Calcetines de compresión para el vuelo", "Améliore la circulation sur longs vols", "Mejora la circulación en vuelos largos"),
+    "demo_senior_glasses": ("Lunettes de lecture + paire de rechange", "Gafas de lectura + par de repuesto", "", ""),
+    "demo_senior_neck_pillow": ("Coussin de nuque ergonomique", "Almohada cervical ergonómica", "", ""),
+    "demo_senior_emergency_card": ("Carte d'urgence imprimée (contacts + assurance)", "Tarjeta de emergencia impresa (contactos + seguro)", "", ""),
+    "demo_kids_docs": ("Passeports des enfants + documents de voyage", "Pasaportes de los niños + documentos", "", ""),
+    "demo_kids_snacks": ("Goûters de voyage + gourdes enfants", "Snacks de viaje + botellas de agua para niños", "", ""),
+    "demo_kids_tablet": ("Tablette avec dessins animés hors ligne + casque enfant", "Tablet con pelis sin conexión + auriculares infantiles", "", ""),
+    "demo_kids_wipes": ("Lingettes + couches / sacs pour linge sale", "Toallitas húmedas + pañales / bolsas para ropa sucia", "", ""),
+    "demo_kids_meds": ("Thermomètre + antipyrétique / médicaments enfants", "Termómetro + antitérmico / medicinas infantiles", "", ""),
+    "demo_kids_spare": ("Tenue de rechange enfants en bagage cabine", "Muda completa de repuesto para niños en mano", "", ""),
+}
+
 # Build reverse lookup for translating any preset_key in any language
 ALL_PRESET_ITEMS_BY_KEY: dict[str, dict] = {}
 for _bucket in [CLASSIC_43_ITEMS, CORE_BASE_ITEMS, *[m["items"] for m in ACTIVITY_MODULES.values()], *DEMOGRAPHIC_MODULES.values()]:
     for _entry in _bucket:
+        _extra = PRESET_EXTRA_TRANSLATIONS.get(_entry["preset_key"])
+        if _extra:
+            _entry["text"]["fr"] = _extra[0]
+            _entry["text"]["es"] = _extra[1]
+            _entry["note"]["fr"] = _extra[2]
+            _entry["note"]["es"] = _extra[3]
         ALL_PRESET_ITEMS_BY_KEY.setdefault(_entry["preset_key"], _entry)
 
 
@@ -376,7 +570,13 @@ def list_preset_library(lang: LanguageCode = "he") -> list[dict]:
     groups: list[dict] = []
 
     # 1. Core Essentials
-    core_titles = {"he": "פריטי חובה בסיסיים", "ru": "Базовые вещи", "en": "Core Essentials"}
+    core_titles = {
+        "he": "פריטי חובה בסיסיים",
+        "ru": "Базовые вещи",
+        "en": "Core Essentials",
+        "fr": "Essentiels de base",
+        "es": "Básicos imprescindibles",
+    }
     groups.append({
         "id": "core",
         "icon": "fa-star",
@@ -385,7 +585,13 @@ def list_preset_library(lang: LanguageCode = "he") -> list[dict]:
     })
 
     # 2. Kids & Family
-    kids_titles = {"he": "ילדים ומשפחה", "ru": "Дети и семья", "en": "Kids & Family"}
+    kids_titles = {
+        "he": "ילדים ומשפחה",
+        "ru": "Дети и семья",
+        "en": "Kids & Family",
+        "fr": "Enfants & famille",
+        "es": "Niños y familia",
+    }
     groups.append({
         "id": "kids",
         "icon": "fa-children",
