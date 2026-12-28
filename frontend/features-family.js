@@ -1009,4 +1009,393 @@
       }
     };
   }
+
+  /* ==========================================================================
+     4. ISR / EU DEFAULT DATE INPUTS (dd/mm/yyyy + Native Calendar Popup)
+     Overrides browser OS-locale mm/dd/yyyy masks on <input type="date"> and
+     <input type="datetime-local"> while preserving ISO .value API compatibility.
+     ========================================================================== */
+  const _inputValDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+  function isoToEuDate(iso) {
+    if (!iso || typeof iso !== 'string') return '';
+    const m = iso.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  }
+
+  function euDateToIso(str) {
+    if (!str || typeof str !== 'string') return null;
+    const s = str.trim();
+    if (!s) return '';
+    let dd, mm, yyyy;
+    const eu = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (eu) {
+      dd = parseInt(eu[1], 10);
+      mm = parseInt(eu[2], 10);
+      yyyy = parseInt(eu[3], 10);
+    } else if (iso) {
+      yyyy = parseInt(iso[1], 10);
+      mm = parseInt(iso[2], 10);
+      dd = parseInt(iso[3], 10);
+    } else {
+      return null;
+    }
+    if (yyyy < 1900 || yyyy > 2100 || mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+    const dt = new Date(yyyy, mm - 1, dd);
+    if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+    return `${String(yyyy).padStart(4, '0')}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+  }
+
+  function formatTypingEuDate(raw, isDeleting) {
+    const digits = raw.replace(/\D/g, '').slice(0, 8);
+    if (digits.length <= 2) {
+      return (!isDeleting && digits.length === 2) ? `${digits}/` : digits;
+    }
+    if (digits.length <= 4) {
+      const base = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      return (!isDeleting && digits.length === 4) ? `${base}/` : base;
+    }
+    return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  }
+
+  function formatTyping24hTime(raw, isDeleting) {
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    if (digits.length <= 2) {
+      return (!isDeleting && digits.length === 2) ? `${digits}:` : digits;
+    }
+    return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+  }
+
+  function parse24hTime(str) {
+    if (!str || typeof str !== 'string') return null;
+    const s = str.trim();
+    if (!s) return '';
+    const m = s.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const hh = parseInt(m[1], 10);
+    const mi = parseInt(m[2], 10);
+    if (hh < 0 || hh > 23 || mi < 0 || mi > 59) return null;
+    return `${String(hh).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+  }
+
+  function openNativeDatePicker(pickerEl) {
+    if (!pickerEl) return;
+    if (typeof pickerEl.showPicker === 'function') {
+      try { pickerEl.showPicker(); return; } catch (_) {}
+    }
+    pickerEl.focus();
+    pickerEl.click();
+  }
+
+  function enhanceSingleDateInput(nativeInput) {
+    if (!nativeInput || nativeInput.dataset.euDateEnhanced === '1') return;
+    nativeInput.dataset.euDateEnhanced = '1';
+
+    const origClasses = nativeInput.className;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'relative flex items-center w-full';
+    wrapper.dir = 'ltr';
+
+    const textInput = document.createElement('input');
+    textInput.type = 'text';
+    textInput.dir = 'ltr';
+    textInput.inputMode = 'numeric';
+    textInput.autocomplete = 'off';
+    textInput.maxLength = 10;
+    textInput.placeholder = 'dd/mm/yyyy';
+    textInput.className = `${origClasses} tabular-nums`;
+    textInput.style.paddingRight = '2.25rem';
+    textInput.setAttribute('aria-label', nativeInput.getAttribute('aria-label') || 'dd/mm/yyyy');
+
+    const pickerBtn = document.createElement('div');
+    pickerBtn.className = 'absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer';
+    pickerBtn.title = 'dd/mm/yyyy';
+    pickerBtn.innerHTML = '<i class="fa-regular fa-calendar text-xs pointer-events-none"></i>';
+
+    // Insert wrapper before nativeInput and move nativeInput cleanly into pickerBtn
+    nativeInput.parentNode.insertBefore(wrapper, nativeInput);
+    wrapper.appendChild(textInput);
+    wrapper.appendChild(pickerBtn);
+
+    nativeInput.className = '';
+    nativeInput.tabIndex = -1;
+    nativeInput.setAttribute('aria-hidden', 'true');
+    nativeInput.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;';
+    pickerBtn.appendChild(nativeInput);
+
+    const setRaw = (v) => _inputValDesc.set.call(nativeInput, v || '');
+    const getRaw = () => _inputValDesc.get.call(nativeInput) || '';
+
+    const syncDisplayFromNative = () => {
+      textInput.value = isoToEuDate(getRaw());
+      textInput.classList.remove('border-rose-400', 'dark:border-rose-500');
+    };
+
+    Object.defineProperty(nativeInput, 'value', {
+      configurable: true,
+      get() { return getRaw(); },
+      set(v) {
+        setRaw(v);
+        syncDisplayFromNative();
+      }
+    });
+
+    // Clicking the calendar icon opens native picker immediately on desktop & mobile
+    nativeInput.addEventListener('click', (e) => {
+      if (typeof nativeInput.showPicker === 'function') {
+        try { e.preventDefault(); nativeInput.showPicker(); } catch (_) {}
+      }
+    });
+    nativeInput.addEventListener('change', () => {
+      syncDisplayFromNative();
+    });
+    nativeInput.addEventListener('input', () => {
+      syncDisplayFromNative();
+    });
+
+    // Forward label clicks to the visible dd/mm/yyyy text input
+    const label = nativeInput.id ? document.querySelector(`label[for="${nativeInput.id}"]`) : null;
+    if (label) {
+      label.addEventListener('click', (e) => {
+        e.preventDefault();
+        textInput.focus();
+      });
+    }
+
+    textInput.addEventListener('input', (e) => {
+      const isDel = e.inputType && e.inputType.startsWith('delete');
+      const cur = textInput.value;
+      const formatted = formatTypingEuDate(cur, isDel);
+      if (formatted !== cur) textInput.value = formatted;
+
+      const parsed = euDateToIso(textInput.value);
+      if (parsed === '') {
+        setRaw('');
+        textInput.classList.remove('border-rose-400', 'dark:border-rose-500');
+        nativeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        nativeInput.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (parsed) {
+        setRaw(parsed);
+        textInput.classList.remove('border-rose-400', 'dark:border-rose-500');
+        nativeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        nativeInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    textInput.addEventListener('blur', () => {
+      const val = textInput.value.trim();
+      if (!val) {
+        setRaw('');
+        textInput.classList.remove('border-rose-400', 'dark:border-rose-500');
+        return;
+      }
+      const parsed = euDateToIso(val);
+      if (parsed) {
+        setRaw(parsed);
+        textInput.value = isoToEuDate(parsed);
+        textInput.classList.remove('border-rose-400', 'dark:border-rose-500');
+        nativeInput.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        // Invalid or incomplete date: restore previous valid value cleanly
+        textInput.value = isoToEuDate(getRaw());
+        textInput.classList.add('border-rose-400', 'dark:border-rose-500');
+        setTimeout(() => textInput.classList.remove('border-rose-400', 'dark:border-rose-500'), 1400);
+      }
+    });
+
+    // Initialize display with any pre-filled value
+    syncDisplayFromNative();
+  }
+
+  function enhanceDateTimeInput(nativeDtInput) {
+    if (!nativeDtInput || nativeDtInput.dataset.euDateEnhanced === '1') return;
+    nativeDtInput.dataset.euDateEnhanced = '1';
+
+    const origClasses = nativeDtInput.className;
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-1.5 w-full';
+    row.dir = 'ltr';
+
+    const dateWrap = document.createElement('div');
+    dateWrap.className = 'relative flex items-center flex-1 min-w-0';
+
+    const dateText = document.createElement('input');
+    dateText.type = 'text';
+    dateText.dir = 'ltr';
+    dateText.inputMode = 'numeric';
+    dateText.autocomplete = 'off';
+    dateText.maxLength = 10;
+    dateText.placeholder = 'dd/mm/yyyy';
+    dateText.className = `${origClasses} tabular-nums`;
+    dateText.style.paddingRight = '1.95rem';
+
+    const pickerBtn = document.createElement('div');
+    pickerBtn.className = 'absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer';
+    pickerBtn.title = 'dd/mm/yyyy';
+    pickerBtn.innerHTML = '<i class="fa-regular fa-calendar text-[11px] pointer-events-none"></i>';
+
+    const auxPicker = document.createElement('input');
+    auxPicker.type = 'date';
+    auxPicker.tabIndex = -1;
+    auxPicker.setAttribute('aria-hidden', 'true');
+    auxPicker.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;';
+    pickerBtn.appendChild(auxPicker);
+
+    dateWrap.appendChild(dateText);
+    dateWrap.appendChild(pickerBtn);
+
+    const timeText = document.createElement('input');
+    timeText.type = 'text';
+    timeText.dir = 'ltr';
+    timeText.inputMode = 'numeric';
+    timeText.autocomplete = 'off';
+    timeText.maxLength = 5;
+    timeText.placeholder = '18:00';
+    timeText.className = `${origClasses.replace(/\bw-full\b/g, '')} w-[66px] shrink-0 text-center tabular-nums`;
+    timeText.setAttribute('aria-label', 'HH:MM (24h)');
+
+    nativeDtInput.parentNode.insertBefore(row, nativeDtInput);
+    row.appendChild(dateWrap);
+    row.appendChild(timeText);
+    nativeDtInput.className = 'hidden';
+    nativeDtInput.tabIndex = -1;
+    nativeDtInput.setAttribute('aria-hidden', 'true');
+    row.appendChild(nativeDtInput);
+
+    const setRaw = (v) => _inputValDesc.set.call(nativeDtInput, v || '');
+    const getRaw = () => _inputValDesc.get.call(nativeDtInput) || '';
+
+    const syncPartsFromNative = () => {
+      const raw = getRaw();
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+      if (m) {
+        auxPicker.value = m[1];
+        dateText.value = isoToEuDate(m[1]);
+        timeText.value = m[2];
+      } else {
+        auxPicker.value = '';
+        dateText.value = '';
+        timeText.value = '';
+      }
+    };
+
+    const syncNativeFromParts = () => {
+      const iso = euDateToIso(dateText.value);
+      if (!iso) {
+        setRaw('');
+        return;
+      }
+      const tm = parse24hTime(timeText.value) || '18:00';
+      if (!timeText.value.trim()) timeText.value = tm;
+      auxPicker.value = iso;
+      setRaw(`${iso}T${tm}`);
+    };
+
+    Object.defineProperty(nativeDtInput, 'value', {
+      configurable: true,
+      get() { return getRaw(); },
+      set(v) {
+        setRaw(v);
+        syncPartsFromNative();
+      }
+    });
+
+    const label = nativeDtInput.id ? document.querySelector(`label[for="${nativeDtInput.id}"]`) : null;
+    if (label) {
+      label.addEventListener('click', (e) => {
+        e.preventDefault();
+        dateText.focus();
+      });
+    }
+
+    auxPicker.addEventListener('click', (e) => {
+      if (typeof auxPicker.showPicker === 'function') {
+        try { e.preventDefault(); auxPicker.showPicker(); } catch (_) {}
+      }
+    });
+    auxPicker.addEventListener('change', () => {
+      dateText.value = isoToEuDate(auxPicker.value);
+      syncNativeFromParts();
+    });
+
+    dateText.addEventListener('input', (e) => {
+      const isDel = e.inputType && e.inputType.startsWith('delete');
+      const formatted = formatTypingEuDate(dateText.value, isDel);
+      if (formatted !== dateText.value) dateText.value = formatted;
+      if (dateText.value.trim() === '') {
+        auxPicker.value = '';
+        setRaw('');
+      } else if (euDateToIso(dateText.value)) {
+        syncNativeFromParts();
+      }
+    });
+    dateText.addEventListener('blur', () => {
+      const val = dateText.value.trim();
+      if (!val) {
+        auxPicker.value = '';
+        timeText.value = '';
+        setRaw('');
+        return;
+      }
+      const iso = euDateToIso(val);
+      if (iso) {
+        dateText.value = isoToEuDate(iso);
+        syncNativeFromParts();
+      } else {
+        syncPartsFromNative();
+      }
+    });
+
+    timeText.addEventListener('input', (e) => {
+      const isDel = e.inputType && e.inputType.startsWith('delete');
+      const formatted = formatTyping24hTime(timeText.value, isDel);
+      if (formatted !== timeText.value) timeText.value = formatted;
+      if (parse24hTime(timeText.value)) syncNativeFromParts();
+    });
+    timeText.addEventListener('blur', () => {
+      const val = timeText.value.trim();
+      if (!val) {
+        if (euDateToIso(dateText.value)) {
+          timeText.value = '18:00';
+          syncNativeFromParts();
+        }
+        return;
+      }
+      const parsed = parse24hTime(val);
+      if (parsed) {
+        timeText.value = parsed;
+        syncNativeFromParts();
+      } else {
+        const cur = getRaw().match(/T(\d{2}:\d{2})/);
+        timeText.value = cur ? cur[1] : (euDateToIso(dateText.value) ? '18:00' : '');
+      }
+    });
+
+    syncPartsFromNative();
+  }
+
+  function initEuDateInputs() {
+    ['trip-start-input', 'trip-end-input', 'co-pop-date'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) enhanceSingleDateInput(el);
+    });
+    const dtEl = document.getElementById('laundry-expected-at');
+    if (dtEl) enhanceDateTimeInput(dtEl);
+  }
+
+  window.formatEuDate = function (d) {
+    try {
+      return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d || new Date());
+    } catch (_) {
+      const x = d || new Date();
+      return `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEuDateInputs);
+  } else {
+    initEuDateInputs();
+  }
 })();

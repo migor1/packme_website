@@ -2701,7 +2701,7 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-4">
+              <div class="sm:col-span-5">
                 <label for="laundry-expected-at" class="block text-[10px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="laundryDueLabel">מועד החזרה / איסוף</label>
                 <input id="laundry-expected-at" type="datetime-local" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]" />
               </div>
@@ -2709,7 +2709,7 @@
                 <label for="laundry-tz" class="block text-[10px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="laundryTzLabel">אזור זמן (מלון)</label>
                 <select id="laundry-tz" dir="ltr" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]"></select>
               </div>
-              <div class="sm:col-span-4">
+              <div class="sm:col-span-3">
                 <label for="laundry-payment" class="block text-[10px] font-bold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="laundryPaymentLabel">תשלום</label>
                 <select id="laundry-payment" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]">
                   <option value="pay_on_pickup" data-i18n="payOnPickup">תשלום באיסוף</option>
@@ -9549,8 +9549,7 @@
       if (currentLang === 'ru') return 'ru-RU';
       if (currentLang === 'fr') return 'fr-FR';
       if (currentLang === 'es') return 'es-ES';
-      const navLang = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : 'en-GB';
-      return navLang.toLowerCase().startsWith('en') ? navLang : 'en-GB';
+      return 'en-GB';
     }
 
     function shouldUse12HourClock() {
@@ -10697,7 +10696,7 @@
       const bannerBtn = document.getElementById('laundry-banner-notify-btn');
       if (bannerBtn) {
         const hasCheckoutOrLaundry = Boolean(
-          (activeTrip && activeTrip.checkout_at) ||
+          (activeTrip && activeTrip.checkout_date && activeTrip.checkout_time) ||
           (Array.isArray(laundryBatches) && laundryBatches.some(b => b.status === 'out'))
         );
         const showBannerOptIn = supported && perm === 'default' && hasCheckoutOrLaundry;
@@ -12980,7 +12979,7 @@
         <div class="print-grid">${cardsHtml}</div>
         <div style="margin-top:14px;padding-top:8px;border-top:1px solid #ECE8DF;font-size:9.5px;color:#676C66;display:flex;justify-content:space-between;">
           <span>${escapeHtml(t('printGeneratedLabel'))}</span>
-          <span>${new Date().toLocaleDateString()}</span>
+          <span>${new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())}</span>
         </div>
       `;
       window.print();
@@ -13057,7 +13056,7 @@
         <div class="print-grid">${cardsHtml}</div>
         <div style="margin-top:14px;padding-top:8px;border-top:1px solid #ECE8DF;font-size:9.5px;color:#676C66;display:flex;justify-content:space-between;">
           <span>${escapeHtml(t('printGeneratedLabel'))}</span>
-          <span>${new Date().toLocaleDateString()}</span>
+          <span>${new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())}</span>
         </div>
       `;
       window.print();
