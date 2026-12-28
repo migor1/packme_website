@@ -26,6 +26,7 @@ data "aws_ami" "ubuntu_arm64" {
 # Dedicated persistent EBS gp3 volume for PostgreSQL 17 (/mnt/pgdata)
 # Survives EC2 instance replacements so database state is never lost.
 resource "aws_ebs_volume" "pgdata" {
+  # checkov:skip=CKV_AWS_189:Encrypted with free AWS-managed KMS key to avoid $1/mo CMK overhead.
   availability_zone = aws_subnet.app_public.availability_zone
   size              = var.pgdata_volume_size_gb
   type              = "gp3"
@@ -41,6 +42,9 @@ resource "aws_ebs_volume" "pgdata" {
 }
 
 resource "aws_instance" "app" {
+  # checkov:skip=CKV_AWS_88:Single-host FinOps architecture uses public EIP + Caddy TLS to avoid $32/mo NAT Gateway + $18/mo ALB.
+  # checkov:skip=CKV_AWS_126:Uses free 5-min CloudWatch monitoring rather than paid 1-min detailed monitoring.
+  # checkov:skip=CKV_AWS_135:Graviton t4g instances are EBS-optimized by default; setting flag post-provision forces EC2 replacement.
   ami                         = data.aws_ami.ubuntu_arm64.id
   instance_type               = var.instance_type
   subnet_id                   = aws_subnet.app_public.id

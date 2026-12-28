@@ -1,12 +1,8 @@
 # ==============================================================================
-# Network Layer: Zero-Inbound Private Dev Mode (No NAT Gateway Cost)
-# EC2 sits in a public subnet for free outbound access (SSM, ECR, Tailscale DERP)
-# while its Security Group enforces ZERO inbound rules from the public internet.
+# Network Layer: Single-Host FinOps Architecture (No NAT Gateway Cost)
+# EC2 sits in a public subnet with an explicit Elastic IP; Security Group allows
+# only HTTP (80, ACME/redirect) & HTTPS (443) inbound and scoped outbound ports.
 # ==============================================================================
-
-data "aws_availability_zones" "available" {
-  state = "available"
-}
 
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
@@ -29,8 +25,8 @@ resource "aws_internet_gateway" "igw" {
 resource "aws_subnet" "app_public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.subnet_cidr
-  availability_zone       = data.aws_availability_zones.available.names[0]
-  map_public_ip_on_launch = true
+  availability_zone       = "${var.aws_region}a"
+  map_public_ip_on_launch = false
 
   tags = {
     Name = "${var.project_name}-${var.environment}-subnet-a"
@@ -55,19 +51,59 @@ resource "aws_route_table_association" "app_public" {
   route_table_id = aws_route_table.public.id
 }
 
-# Zero-Inbound Security Group:
-# No SSH (22), no HTTP (80), no HTTPS (443), no Postgres (5432) exposed to the internet.
-# Access happens exclusively over Tailscale (outbound WireGuard/DERP) or AWS SSM Session Manager.
+# Scoped Security Group:
+# No SSH (22) and no Postgres (5432) exposed to the internet; only Caddy HTTP/HTTPS inbound
+# when enable_public_https is true, plus explicit outbound ports (no unrestricted -1 egress).
 resource "aws_security_group" "app_zero_inbound" {
   name        = "${var.project_name}-${var.environment}-zero-inbound-sg"
-  description = "Zero inbound rules (private dev mode via Tailscale + SSM only); outbound allowed."
+  description = "Scoped SetAndZip host security group (no SSH/DB inbound; scoped outbound)."
   vpc_id      = aws_vpc.main.id
 
   egress {
-    description = "Allow outbound HTTPS/DNS/WireGuard for SSM, ECR, S3, apt, and Tailscale"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "Outbound HTTPS for AWS SSM, ECR, S3, Docker Hub, Let's Encrypt, and apt"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Outbound HTTP for Ubuntu apt security mirrors and OCSP"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Outbound DNS (UDP)"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Outbound DNS (TCP)"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Outbound NTP time sync"
+    from_port   = 123
+    to_port     = 123
+    protocol    = "udp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Optional outbound Tailscale WireGuard UDP"
+    from_port   = 41641
+    to_port     = 41641
+    protocol    = "udp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -88,6 +124,7 @@ resource "aws_eip" "app" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "app_http" {
+  # checkov:skip=CKV_AWS_260:Port 80 is required for Caddy Let's Encrypt ACME HTTP-01 challenge and immediately redirects to HTTPS 443.
   count             = var.enable_public_https ? 1 : 0
   security_group_id = aws_security_group.app_zero_inbound.id
   description       = "HTTP (ACME TLS challenge & redirect to HTTPS via Caddy)"

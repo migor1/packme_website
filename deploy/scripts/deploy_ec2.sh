@@ -47,6 +47,7 @@ chmod 700 /mnt/pgdata/postgres
 echo "[deploy] Pulling new image and restarting stack..."
 docker compose "${COMPOSE_ARGS[@]}" pull backend
 docker compose "${COMPOSE_ARGS[@]}" up -d --remove-orphans
+docker compose "${COMPOSE_ARGS[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
 
 echo "[deploy] Waiting for health check on 127.0.0.1:8080/api/health..."
 for i in $(seq 1 30); do

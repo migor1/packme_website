@@ -38,6 +38,7 @@ resource "random_string" "admin_portal_suffix" {
 }
 
 resource "aws_ssm_parameter" "admin_portal_slug" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/ADMIN_PORTAL_SLUG"
   description = "Secret non-obvious URL slug for the private Admin Telemetry Console"
   type        = "SecureString"
@@ -49,6 +50,7 @@ resource "aws_ssm_parameter" "admin_portal_slug" {
 }
 
 resource "aws_ssm_parameter" "postgres_password" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/POSTGRES_PASSWORD"
   description = "PostgreSQL 17 database password for SetAndZip"
   type        = "SecureString"
@@ -60,6 +62,7 @@ resource "aws_ssm_parameter" "postgres_password" {
 }
 
 resource "aws_ssm_parameter" "jwt_secret" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/JWT_SECRET"
   description = "HMAC signing secret for SetAndZip JWT session cookies"
   type        = "SecureString"
@@ -71,6 +74,7 @@ resource "aws_ssm_parameter" "jwt_secret" {
 }
 
 resource "aws_ssm_parameter" "admin_email" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/ADMIN_EMAIL"
   description = "Initial admin account email (update via AWS CLI/Console before first deploy)"
   type        = "SecureString"
@@ -82,6 +86,7 @@ resource "aws_ssm_parameter" "admin_email" {
 }
 
 resource "aws_ssm_parameter" "admin_password" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/ADMIN_PASSWORD"
   description = "Initial admin account password (update via AWS CLI/Console before first deploy)"
   type        = "SecureString"
@@ -93,6 +98,7 @@ resource "aws_ssm_parameter" "admin_password" {
 }
 
 resource "aws_ssm_parameter" "ts_authkey" {
+  # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/TS_AUTHKEY"
   description = "Tailscale reusable auth key for private tailnet access (update via AWS CLI/Console)"
   type        = "SecureString"
