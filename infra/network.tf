@@ -60,7 +60,7 @@ resource "aws_security_group" "app_zero_inbound" {
   vpc_id      = aws_vpc.main.id
 
   egress {
-    description = "Outbound HTTPS for AWS SSM, ECR, S3, Docker Hub, Let's Encrypt, and apt"
+    description = "Outbound HTTPS for AWS SSM, ECR, S3, Docker Hub, Lets Encrypt, and apt"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
