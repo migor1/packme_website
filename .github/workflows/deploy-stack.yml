@@ -18,6 +18,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "deploy/**"
+      - ".github/workflows/deploy-stack.yml"
   workflow_dispatch:
     inputs:
       environment:
@@ -150,7 +151,7 @@ jobs:
             --arg prefix "$SSM_PREFIX" \
             '{
               commands: [
-                "set -euo pipefail",
+                "set -eu",
                 "mkdir -p /opt/setandzip/deploy/tailscale /opt/setandzip/deploy/scripts",
                 ("echo " + $compose + " | base64 -d > /opt/setandzip/deploy/docker-compose.yml"),
                 ("echo " + $caddy + " | base64 -d > /opt/setandzip/deploy/Caddyfile"),
