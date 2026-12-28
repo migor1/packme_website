@@ -320,6 +320,16 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Prevent Latin uppercase tracking from stretching Hebrew letters in RTL */
+    [dir="rtl"] .tracking-wider,
+    [dir="rtl"] .tracking-wide,
+    [dir="rtl"] [class*="tracking-["] {
+      letter-spacing: 0 !important;
+    }
+    @media (pointer: coarse) {
+      #search-kbd-hint { display: none !important; }
+    }
+
     /* Warm Sticky-Note Sticker for Personal Notes */
     .note-sticker {
       display: inline-flex;
@@ -1160,14 +1170,17 @@
 
         <!-- Compact Right Utilities: EN v · Theme · Ops (Admin) · Account Menu (Sound/Password/Feedback/Sign Out) -->
         <div class="order-2 xl:order-3 flex items-center gap-1.5 shrink-0">
-          <select id="header-lang-select" onchange="setLanguage(this.value, true)" aria-label="Language" class="px-2 py-1.5 rounded-lg bg-transparent hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-hairline)] text-xs font-semibold tracking-wide text-[var(--text-muted)] hover:text-[var(--text-primary)] focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]">
-            <option value="he">HE</option>
-            <option value="ru">RU</option>
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-            <option value="es">ES</option>
-          </select>
-          <a id="ops-console-link" href="#" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-hairline)] transition-colors items-center gap-1.5" title="Operations & Site Stats">
+          <div class="relative inline-flex items-center" dir="ltr">
+            <select id="header-lang-select" onchange="setLanguage(this.value, true)" aria-label="Language" class="appearance-none h-8 ps-2.5 pe-6 rounded-lg bg-transparent hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] focus:outline-none cursor-pointer transition-colors [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]">
+              <option value="he">HE</option>
+              <option value="ru">RU</option>
+              <option value="en">EN</option>
+              <option value="fr">FR</option>
+              <option value="es">ES</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[9px] text-[var(--text-muted)] opacity-65 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
+          </div>
+          <a id="ops-console-link" dir="ltr" href="#" class="hidden h-8 px-2.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-hairline)] transition-colors items-center gap-1.5" title="Operations & Site Stats">
             <i class="fa-solid fa-terminal text-[11px]"></i>
             <span class="hidden sm:inline">Ops</span>
           </a>
@@ -1232,14 +1245,14 @@
           <section id="rail-trip-card" class="mc-card p-4 space-y-3.5 transition-colors">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]" data-i18n="mcCurrentTripLabel">טיול נוכחי</div>
+                <div class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]" data-i18n="mcCurrentTripLabel">טיול נוכחי</div>
                 <h2 id="rail-trip-title" dir="auto" class="nordic-serif text-[20px] font-bold text-[var(--text-primary)] truncate mt-0.5 leading-snug">—</h2>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button id="linked-master-pill" type="button" onclick="openLinkedMasterList()" class="hidden w-7 h-7 rounded-lg items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-transparent hover:border-[var(--border-hairline)] transition-colors" title="Open linked Master List">
+                <button id="linked-master-pill" type="button" onclick="openLinkedMasterList()" data-i18n-title="linkedMasterPrefix" aria-label="Open linked Master List" class="hidden w-7 h-7 rounded-lg items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-transparent hover:border-[var(--border-hairline)] transition-colors">
                   <i class="fa-solid fa-folder-open text-[11px]"></i>
                 </button>
-                <button type="button" onclick="openTripModal('edit')" data-i18n-title="editTripTitle" class="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-transparent hover:border-[var(--border-hairline)] transition-colors">
+                <button id="edit-trip-rail-btn" type="button" onclick="openTripModal('edit')" data-i18n-title="editTripTitle" aria-label="Edit trip details" class="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-transparent hover:border-[var(--border-hairline)] transition-colors">
                   <i class="fa-solid fa-sliders text-[11px]"></i>
                 </button>
               </div>
@@ -1267,8 +1280,8 @@
                 <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
                 <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
               </div>
-              <div class="flex items-center justify-between font-mono text-[10px] tracking-wider uppercase text-[var(--text-faint)] select-none">
-                <span>0%</span>
+              <div class="flex items-center justify-between text-[11px] font-medium tracking-wider uppercase text-[var(--text-faint)] select-none">
+                <span class="font-mono text-[10px]">0%</span>
                 <span id="rail-led-ready-label" data-i18n="mcReadyLabel">100% READY</span>
               </div>
             </div>
@@ -1294,7 +1307,7 @@
           <!-- RAIL CARD 3: ACTIONABLE ATTENTION REQUIRED / ALL CLEAR + Open Checkout Sweep -->
           <section id="rail-attention-card" class="mc-card p-4 space-y-3 transition-colors">
             <div class="flex items-center justify-between gap-2">
-              <div id="rail-attention-heading" class="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              <div id="rail-attention-heading" class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
                 <i id="rail-attention-icon" class="fa-solid fa-door-open text-xs"></i>
                 <span id="rail-attention-title" data-i18n="mcCheckoutModuleTitle">בדיקת חדר</span>
               </div>
@@ -1398,8 +1411,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative flex-1 min-w-[180px]">
                 <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
-                <input id="search-input" type="text" oninput="handleSearch(this.value)" data-i18n-placeholder="mcSearchPlaceholder" class="w-full ps-8 pe-11 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--border-strong)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none transition-colors" />
-                <kbd id="search-kbd-hint" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[10px] text-[var(--text-faint)] absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none">⌘K</kbd>
+                <input id="search-input" type="text" oninput="handleSearch(this.value)" data-i18n-placeholder="mcSearchPlaceholder" class="w-full ps-8 pe-14 py-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--border-strong)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none transition-colors" />
+                <kbd id="search-kbd-hint" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[10px] text-[var(--text-faint)] absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none select-none">Ctrl+K</kbd>
                 <button id="clear-search-btn" type="button" onclick="clearSearch()" class="hidden absolute end-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[var(--bg-surface-hover)] text-[var(--text-muted)] flex items-center justify-center text-[10px]">
                   <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -1477,24 +1490,24 @@
                   <input type="hidden" id="new-item-preset-key" value="" />
                   <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <div class="sm:col-span-4 relative">
-                      <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="itemNameReq">שם הפריט *</label>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="itemNameReq">שם הפריט *</label>
                       <input id="new-item-text" dir="auto" type="text" required autocomplete="off" oninput="onNewItemTextInput(this.value)" onfocus="onNewItemTextInput(this.value)" data-i18n-placeholder="newItemPlaceholder" class="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] focus:border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none" />
                       <div id="new-item-suggestions" class="hidden absolute top-full start-0 end-0 mt-1 mc-card shadow-xl z-40 max-h-52 overflow-y-auto divide-y divide-[var(--border-hairline)]"></div>
                     </div>
                     <div class="sm:col-span-1">
-                      <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="qtyLabel">כמות</label>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="qtyLabel">כמות</label>
                       <input id="new-item-qty" type="number" min="1" max="99" value="1" class="w-full px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] focus:border-[var(--border-strong)] text-sm text-center tabular-nums text-[var(--text-primary)] focus:outline-none" />
                     </div>
                     <div class="sm:col-span-3">
-                      <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="categoryLabel">קטגוריה</label>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="categoryLabel">קטגוריה</label>
                       <select id="new-item-category" class="category-select w-full px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]"></select>
                     </div>
                     <div class="sm:col-span-2">
-                      <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="travelerFieldLabel">למי?</label>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="travelerFieldLabel">למי?</label>
                       <select id="new-item-traveler" class="traveler-select w-full px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]"></select>
                     </div>
                     <div class="sm:col-span-2">
-                      <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="bagTypeLabel">תיק / תזמון</label>
+                      <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1" data-i18n="bagTypeLabel">תיק / תזמון</label>
                       <select id="new-item-bag" class="bag-select w-full px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]"></select>
                     </div>
                   </div>
@@ -1556,7 +1569,7 @@
           <div id="family-filter-strip" class="flex flex-wrap items-center justify-between gap-2"></div>
 
           <!-- Slim Hairline Category Filter Strip -->
-          <div id="category-jump-bar" class="flex items-center sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar pb-0.5"></div>
+          <div id="category-jump-bar" class="flex items-center sm:flex-wrap gap-1 overflow-x-auto sm:overflow-visible no-scrollbar pb-0.5"></div>
 
           <!-- Hairline Category Panels & Linear-Style Rows -->
           <section id="checklist-container" class="space-y-3.5"></section>
@@ -3273,7 +3286,7 @@
         mcAllClearTitle: 'הכל מוכן · 100%',
         mcCheckoutModuleTitle: 'בדיקת חדר',
         mcOpenSweepBtn: 'התחל בדיקת חדר',
-        mcSweepReadySub: (n) => n === 1 ? 'פריט 1 ארוז מוכן לסריקת חזרה' : `${n} פריטים ארוזים מוכנים לסריקת חזרה`,
+        mcSweepReadySub: (n) => n === 0 ? 'אין עדיין פריטים ארוזים לבדיקת חזרה' : (n === 1 ? 'פריט 1 ארוז מוכן לבדיקת חזרה' : `${n} פריטים ארוזים מוכנים לבדיקת חזרה`),
         mcAttnLaundryRow: (n, tickets) => `${n} בכביסה במלון${tickets ? ` (${tickets})` : ''}`,
         mcAttnToBuyRow: (n, sample) => `${n === 1 ? 'פריט 1 לקנייה' : `${n} פריטים לקנייה`}${sample ? ` (${sample})` : ''}`,
         mcSearchPlaceholder: 'חפש פריטים...',
@@ -3856,7 +3869,7 @@
         categories: {
           clothing: { name: 'ביגוד והנעלה', sub: 'Clothing & Footwear' },
           electronics: { name: 'אלקטרוניקה וגאדג׳טים', sub: 'Electronics & Gadgets' },
-          toiletries: { name: 'טואלטיקה, בריאות והיגיינה', sub: 'Toiletries & Health' },
+          toiletries: { name: 'טואלטיקה ובריאות', sub: 'Toiletries & Health' },
           flight: { name: 'טיסה, אביזרים ושונות', sub: 'Flight & Accessories' },
           ski_gear: { name: 'ציוד סקי ושלג', sub: 'Ski & Snow Gear' },
           beach_gear: { name: 'ציוד חוף ובריכה', sub: 'Beach & Pool Gear' },
@@ -4060,7 +4073,7 @@
         mcAllClearTitle: 'ВСЁ ГОТОВО · 100%',
         mcCheckoutModuleTitle: 'ПРОВЕРКА НОМЕРА',
         mcOpenSweepBtn: 'Начать проверку номера',
-        mcSweepReadySub: (n) => `${n} собранных вещей для проверки при выезде`,
+        mcSweepReadySub: (n) => n === 0 ? 'Пока нет собранных вещей для проверки' : `${n} собранных вещей для проверки при выезде`,
         mcAttnLaundryRow: (n, tickets) => `${n} в прачечной отеля${tickets ? ` (${tickets})` : ''}`,
         mcAttnToBuyRow: (n, sample) => `${n} к покупке${sample ? ` (${sample})` : ''}`,
         mcSearchPlaceholder: 'Поиск вещей...',
@@ -4844,7 +4857,7 @@
         mcAllClearTitle: 'ALL CLEAR · 100%',
         mcCheckoutModuleTitle: 'ROOM CHECK',
         mcOpenSweepBtn: 'Start Room Check',
-        mcSweepReadySub: (n) => `${n} packed ${n === 1 ? 'item' : 'items'} tracked for return`,
+        mcSweepReadySub: (n) => n === 0 ? 'No packed items ready for room check yet' : `${n} packed ${n === 1 ? 'item' : 'items'} tracked for return`,
         mcAttnLaundryRow: (n, tickets) => `${n} at Hotel Laundry${tickets ? ` (${tickets})` : ''}`,
         mcAttnToBuyRow: (n, sample) => `${n} ${n === 1 ? 'item' : 'items'} To Buy${sample ? ` (${sample})` : ''}`,
         mcSearchPlaceholder: 'Search items...',
@@ -7197,7 +7210,9 @@
       const syncWrap = document.getElementById('add-sync-master-wrap');
       if (activeTrip && activeTrip.source_master_list_id && activeTrip.source_master_list_title) {
         if (pill) {
-          pill.title = `${t('linkedMasterPrefix')} ${activeTrip.source_master_list_title}`;
+          const masterLbl = `${t('linkedMasterPrefix')} ${activeTrip.source_master_list_title}`;
+          pill.title = masterLbl;
+          pill.setAttribute('aria-label', masterLbl);
           pill.classList.remove('hidden'); pill.classList.add('inline-flex');
         }
         if (syncWrap) { syncWrap.classList.remove('hidden'); syncWrap.classList.add('flex'); }
@@ -7205,6 +7220,8 @@
         if (pill) { pill.classList.add('hidden'); pill.classList.remove('inline-flex'); }
         if (syncWrap) { syncWrap.classList.add('hidden'); syncWrap.classList.remove('flex'); }
       }
+      const editRailBtn = document.getElementById('edit-trip-rail-btn');
+      if (editRailBtn) editRailBtn.setAttribute('aria-label', t('editTripTitle'));
 
       if (activeTrip) {
         const tSummary = trips.find(tr => tr.id === activeTrip.id);
@@ -7400,7 +7417,7 @@
           : `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-current opacity-70' : catRequired === 0 ? 'bg-[var(--text-faint)]' : 'bg-[#F59E0B]'}"></span>`;
 
         html += `
-          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap border transition-colors inline-flex items-center gap-1.5 ${cls}">
+          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-2 py-1 rounded-lg text-[11px] whitespace-nowrap border transition-colors inline-flex items-center gap-1 ${cls}">
             ${indicatorHtml}
             <span dir="auto">${escapeHtml(cat.name)}</span>
             <span class="font-mono text-[10px] ${isCatDone && !isActive ? 'font-bold opacity-95' : 'opacity-75'} tabular-nums">${catPacked}/${catRequired}</span>
@@ -7464,7 +7481,7 @@
       const qtyPacked = isPacked ? qtyReq : Math.max(0, Math.min(qtyReq, item.qty_packed || 0));
       const isPartial = !isPacked && !isSkipped && qtyReq > 1 && qtyPacked > 0;
 
-      let mainBoxClasses = 'border-[var(--border-strong)] dark:border-white/30 bg-transparent group-hover:border-[var(--text-primary)]';
+      let mainBoxClasses = 'border-[#A8A298] dark:border-white/35 bg-white/70 dark:bg-white/[0.03] group-hover:border-[var(--text-primary)]';
       let mainBoxIcon = `<i class="fa-solid fa-check text-[10px] scale-0 opacity-0 transition-transform duration-150"></i>`;
       if (isPacked) {
         mainBoxClasses = 'bg-[var(--accent-done)] border-[var(--accent-done)] text-white dark:text-[#0E1014] rounded-full';
@@ -7527,15 +7544,15 @@
 
           <div class="flex items-center gap-1.5 sm:gap-1 shrink-0">
             ${qtyStepperHtml}
-            ${(!isPacked && !isSkipped)
-              ? `<button type="button" onclick="toggleTripItemToBuy('${item.id}')" title="${escapeHtml(cartBtnTooltip)}" aria-label="${escapeHtml(cartBtnTooltip)}" aria-pressed="${isFlaggedToBuy ? 'true' : 'false'}" class="check-pop w-9 h-9 sm:w-7 sm:h-7 rounded-md text-xs transition-colors flex items-center justify-center ${cartBtnCls}"><i class="fa-solid fa-cart-shopping text-[11px]"></i></button>`
-              : ''
-            }
             ${isSkipped
               ? `<button type="button" onclick="setItemStatus('${item.id}', 'pending')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] transition-colors">${escapeHtml(t('btnRestoreItem'))}</button>`
               : (!isPacked && !item.is_essential
-                  ? `<button type="button" onclick="setItemStatus('${item.id}', 'skipped')" title="${escapeHtml(t('btnSkipItem'))}" aria-label="${escapeHtml(t('btnSkipItem'))}" class="px-2 py-1.5 sm:py-1 rounded-md text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"><span class="hidden sm:inline">${escapeHtml(t('btnSkipItem'))}</span><i class="fa-solid fa-ban sm:hidden text-[11px]"></i></button>`
+                  ? `<button type="button" onclick="setItemStatus('${item.id}', 'skipped')" title="${escapeHtml(t('btnSkipItem'))}" aria-label="${escapeHtml(t('btnSkipItem'))}" class="px-2 py-1.5 sm:py-1 rounded-md text-xs font-medium text-[var(--text-muted)] sm:opacity-45 sm:group-hover:opacity-100 hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-all"><span class="hidden sm:inline">${escapeHtml(t('btnSkipItem'))}</span><i class="fa-solid fa-ban sm:hidden text-[11px]"></i></button>`
                   : '')
+            }
+            ${(!isPacked && !isSkipped)
+              ? `<button type="button" onclick="toggleTripItemToBuy('${item.id}')" title="${escapeHtml(cartBtnTooltip)}" aria-label="${escapeHtml(cartBtnTooltip)}" aria-pressed="${isFlaggedToBuy ? 'true' : 'false'}" class="check-pop w-9 h-9 sm:w-7 sm:h-7 rounded-md text-xs transition-colors flex items-center justify-center ${cartBtnCls}"><i class="fa-solid fa-cart-shopping text-[11px]"></i></button>`
+              : ''
             }
             ${!isSkipped
               ? `<button type="button" onclick="toggleItemEssential('${item.id}')" title="${escapeHtml(starTooltip)}" aria-label="${escapeHtml(starTooltip)}" aria-pressed="${item.is_essential ? 'true' : 'false'}" class="check-pop w-9 h-9 sm:w-7 sm:h-7 rounded-md text-xs transition-all flex items-center justify-center ${starBtnCls}"><i class="${item.is_essential ? 'fa-solid' : 'fa-regular'} fa-star text-[11px]"></i></button>`
@@ -9777,7 +9794,7 @@
       bar.innerHTML = `
         <button type="button" data-clock-trigger onclick="toggleTripClockPopover(null, this)" aria-haspopup="dialog" aria-controls="trip-clock-popover" aria-expanded="false" class="w-full text-start group focus:outline-none">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">${escapeHtml(t('mcLocalTimeLabel'))}</span>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">${escapeHtml(t('mcLocalTimeLabel'))}</span>
             <span class="text-[10px] font-mono text-[var(--text-faint)] group-hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors">
               ${isDifferentTz ? `<span>${escapeHtml(tripFmt.tzPart)}</span>` : '<i class="fa-solid fa-globe text-[10px]"></i>'}
               <i class="fa-solid fa-chevron-down text-[8px]"></i>
@@ -10679,7 +10696,11 @@
       }
       const bannerBtn = document.getElementById('laundry-banner-notify-btn');
       if (bannerBtn) {
-        const showBannerOptIn = supported && perm === 'default';
+        const hasCheckoutOrLaundry = Boolean(
+          (activeTrip && activeTrip.checkout_at) ||
+          (Array.isArray(laundryBatches) && laundryBatches.some(b => b.status === 'out'))
+        );
+        const showBannerOptIn = supported && perm === 'default' && hasCheckoutOrLaundry;
         bannerBtn.classList.toggle('hidden', !showBannerOptIn);
         bannerBtn.classList.toggle('inline-flex', showBannerOptIn);
       }
@@ -10783,25 +10804,25 @@
       if (isOverdue) {
         card.style.borderColor = 'var(--accent-overdue-border)';
         card.style.backgroundColor = 'var(--accent-overdue-bg)';
-        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[#EF4444]';
+        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#EF4444]';
         if (iconEl) iconEl.className = 'fa-solid fa-circle-exclamation text-xs';
         if (titleEl) titleEl.textContent = t('mcAttentionTitle');
       } else if (hasAttention) {
         card.style.borderColor = 'var(--accent-warn-border)';
         card.style.backgroundColor = 'var(--accent-warn-bg)';
-        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[#D97706] dark:text-[#F59E0B]';
+        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#D97706] dark:text-[#F59E0B]';
         if (iconEl) iconEl.className = 'fa-solid fa-circle-exclamation text-xs';
         if (titleEl) titleEl.textContent = t('mcAttentionTitle');
       } else if (isTripComplete100) {
         card.style.borderColor = 'var(--accent-done-border)';
         card.style.backgroundColor = 'var(--accent-done-bg)';
-        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[#15803D] dark:text-[#22C55E]';
+        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#15803D] dark:text-[#22C55E]';
         if (iconEl) iconEl.className = 'fa-solid fa-circle-check text-xs';
         if (titleEl) titleEl.textContent = t('mcAllClearTitle');
       } else {
         card.style.borderColor = '';
         card.style.backgroundColor = '';
-        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]';
+        if (heading) heading.className = 'flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]';
         if (iconEl) iconEl.className = 'fa-solid fa-door-open text-xs';
         if (titleEl) titleEl.textContent = t('mcCheckoutModuleTitle');
       }
@@ -11851,7 +11872,7 @@
       const clr = document.getElementById('clear-search-btn');
       const kbd = document.getElementById('search-kbd-hint');
       if (clr) clr.classList.toggle('hidden', !hasVal);
-      if (kbd) kbd.classList.toggle('hidden', hasVal);
+      if (kbd) kbd.style.display = hasVal ? 'none' : '';
       renderChecklist();
     }
     function clearSearch() { const input = document.getElementById('search-input'); input.value = ''; handleSearch(''); input.focus(); }
@@ -13613,6 +13634,12 @@
     }
 
     window.onload = () => {
+      const kbdHint = document.getElementById('search-kbd-hint');
+      if (kbdHint) {
+        const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
+        const isAppleDesktop = /mac/.test(plat) && !/iphone|ipad|ipod/.test(plat);
+        kbdHint.textContent = isAppleDesktop ? '⌘K' : 'Ctrl+K';
+      }
       try { startTripClock(); } catch (e) { console.error('startTripClock error:', e); }
       initApp();
     };
