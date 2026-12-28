@@ -816,6 +816,73 @@ def test_dev_indexing_protection_and_absolute_og_tags():
         assert '<meta property="og:url" content="https://testserver/" />' in root.text
 
 
+def test_food_drinks_category_and_remove_skipped_items():
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        )
+        assert login.status_code == 200
+
+        # 1. Preset food/snack items use built-in food_drinks category
+        pool = client.post("/api/presets/preview", json={"activity": "pool_day", "lang": "en"}).json()
+        snack = next(i for i in pool["items"] if i["preset_key"] == "pool_snacks_water")
+        assert snack["category"] == "food_drinks"
+
+        # 2. Clone a trip from Master List, add a food_drinks item, verify Supermarket auto-mapping
+        masters = client.get("/api/master-lists").json()
+        ml_id = masters[0]["id"]
+        ml_before = client.get(f"/api/master-lists/{ml_id}").json()
+        ml_count_before = len(ml_before["items"])
+
+        trip = client.post(
+            f"/api/master-lists/{ml_id}/create-trip",
+            json={"title": "Road Trip Cleanup Test"},
+        ).json()
+        trip_id = trip["id"]
+
+        food_it = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Apples & trail mix", "category": "food_drinks"},
+        )
+        assert food_it.status_code == 201
+        assert food_it.json()["category"] == "food_drinks"
+        shop_res = client.post(
+            f"/api/trips/{trip_id}/shopping-items",
+            json={"trip_item_id": food_it.json()["id"]},
+        )
+        assert shop_res.status_code == 201
+        assert shop_res.json()["store"] == "Supermarket"
+
+        # 3. Mark two items as skipped, one as packed, then remove_skipped
+        trip_items = client.get(f"/api/trips/{trip_id}").json()["items"]
+        skip_a = trip_items[0]["id"]
+        skip_b = trip_items[1]["id"]
+        keep_packed = trip_items[2]["id"]
+        keep_pending = trip_items[3]["id"]
+        initial_total = len(trip_items)
+
+        assert client.patch(f"/api/items/{skip_a}", json={"status": "skipped"}).status_code == 200
+        assert client.patch(f"/api/items/{skip_b}", json={"status": "skipped"}).status_code == 200
+        assert client.patch(f"/api/items/{keep_packed}", json={"status": "packed"}).status_code == 200
+
+        cleaned = client.post(f"/api/trips/{trip_id}/reset", json={"mode": "remove_skipped"})
+        assert cleaned.status_code == 200
+        remaining_items = cleaned.json()["items"]
+        remaining_ids = {i["id"] for i in remaining_items}
+        assert len(remaining_items) == initial_total - 2
+        assert skip_a not in remaining_ids
+        assert skip_b not in remaining_ids
+        assert keep_packed in remaining_ids
+        assert keep_pending in remaining_ids
+        assert all(i["status"] != "skipped" for i in remaining_items)
+
+        # 4. Master List must remain 100% untouched
+        ml_after = client.get(f"/api/master-lists/{ml_id}").json()
+        assert len(ml_after["items"]) == ml_count_before
+
+
+
 
 
 

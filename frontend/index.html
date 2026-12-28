@@ -1578,6 +1578,10 @@
           <section class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)] border-t border-[var(--border-hairline)]">
             <span id="footer-db-status" class="text-[11px]" data-i18n="footerSyncNote">כל שינוי נשמר מיידית במסד הנתונים ומסונכרן לכל המכשירים שלך.</span>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-remove-skipped-footer" type="button" onclick="openConfirmModal('remove_skipped')" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-medium items-center gap-1.5 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/10 transition-colors">
+                <i class="fa-regular fa-trash-can text-[10px]"></i>
+                <span id="btn-remove-skipped-footer-label">הסר לא נדרשים</span>
+              </button>
               <button type="button" onclick="openConfirmModal('check_all_active')" class="mc-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5">
                 <i class="fa-solid fa-check-double text-[10px]"></i>
                 <span data-i18n="checkAllRequiredBtn">סמן את כל הנדרשים כנארזים</span>
@@ -3833,6 +3837,12 @@
         confirmRestoreTitle: 'שחזור פריטי בסיס לטיול',
         confirmRestoreDesc: 'פעולה זו תטען מחדש את הפריטים מרשימת המאסטר המקושרת (או מפריטי החובה הבסיסיים).',
         confirmRestoreBtn: 'שחזר פריטים',
+        removeSkippedFooterBtn: (n) => `הסר לא נדרשים (${n})`,
+        skippedBannerHint: (n) => n === 1 ? 'פריט 1 סומן כלא נדרש לטיול זה' : `${n} פריטים סומנו כלא נדרשים לטיול זה`,
+        confirmRemoveSkippedTitle: 'הסרת פריטים לא נדרשים מהטיול',
+        confirmRemoveSkippedDesc: (n) => `להסיר ${n === 1 ? 'פריט 1 שסומן כלא נדרש' : `${n} פריטים שסומנו כלא נדרשים`} מהטיול הנוכחי? רשימת המאסטר שלך לא תשתנה.`,
+        confirmRemoveSkippedBtn: 'הסר מהטיול',
+        toastSkippedRemoved: (n) => n === 1 ? 'פריט 1 לא נדרש הוסר מהטיול ✓' : `${n} פריטים לא נדרשים הוסרו מהטיול ✓`,
         currentPasswordLabel: 'סיסמה נוכחית',
         newPasswordLabel: 'סיסמה חדשה (8+ תווים)',
         updatePasswordBtn: 'עדכן סיסמה',
@@ -3873,7 +3883,8 @@
           flight: { name: 'טיסה, אביזרים ושונות', sub: 'Flight & Accessories' },
           ski_gear: { name: 'ציוד סקי ושלג', sub: 'Ski & Snow Gear' },
           beach_gear: { name: 'ציוד חוף ובריכה', sub: 'Beach & Pool Gear' },
-          baby_gear: { name: 'ציוד תינוקות וילדים', sub: 'Baby & Kids Gear' }
+          baby_gear: { name: 'ציוד תינוקות וילדים', sub: 'Baby & Kids Gear' },
+          food_drinks: { name: 'אוכל ושתייה', sub: 'Food & Drinks' }
         }
       },
 
@@ -4617,6 +4628,12 @@
         confirmRestoreTitle: 'Восстановить базовый список',
         confirmRestoreDesc: 'Вещи будут перезагружены из связанного шаблона (или базового набора).',
         confirmRestoreBtn: 'Восстановить',
+        removeSkippedFooterBtn: (n) => `Удалить ненужные (${n})`,
+        skippedBannerHint: (n) => `Отмечено как ненужные в этой поездке: ${n}`,
+        confirmRemoveSkippedTitle: 'Удалить ненужные вещи из поездки',
+        confirmRemoveSkippedDesc: (n) => `Удалить ${n} ненужных позиций из текущей поездки? Ваш мастер-список останется без изменений.`,
+        confirmRemoveSkippedBtn: 'Удалить из поездки',
+        toastSkippedRemoved: (n) => `Удалено ненужных позиций: ${n} ✓`,
         currentPasswordLabel: 'Текущий пароль',
         newPasswordLabel: 'Новый пароль (мин. 8 символов)',
         updatePasswordBtn: 'Обновить пароль',
@@ -4657,7 +4674,8 @@
           flight: { name: 'Перелёт и аксессуары', sub: 'Flight & Accessories' },
           ski_gear: { name: 'Лыжное снаряжение', sub: 'Ski & Snow Gear' },
           beach_gear: { name: 'Пляжное снаряжение', sub: 'Beach & Pool Gear' },
-          baby_gear: { name: 'Детские вещи и уход', sub: 'Baby & Kids Gear' }
+          baby_gear: { name: 'Детские вещи и уход', sub: 'Baby & Kids Gear' },
+          food_drinks: { name: 'Еда и напитки', sub: 'Food & Drinks' }
         }
       },
 
@@ -5404,6 +5422,12 @@
         confirmRestoreTitle: 'Restore baseline items',
         confirmRestoreDesc: 'Reloads items from your linked Master List (or Core Travel Essentials).',
         confirmRestoreBtn: 'Restore Items',
+        removeSkippedFooterBtn: (n) => `Remove skipped (${n})`,
+        skippedBannerHint: (n) => `${n} ${n === 1 ? 'item' : 'items'} marked Not Needed for this trip`,
+        confirmRemoveSkippedTitle: 'Remove skipped items from this trip',
+        confirmRemoveSkippedDesc: (n) => `Remove ${n} skipped ${n === 1 ? 'item' : 'items'} from the current trip list? Your Master List will not be affected.`,
+        confirmRemoveSkippedBtn: 'Remove from Trip',
+        toastSkippedRemoved: (n) => `Removed ${n} skipped ${n === 1 ? 'item' : 'items'} from trip ✓`,
         currentPasswordLabel: 'Current Password',
         newPasswordLabel: 'New Password (8+ chars)',
         updatePasswordBtn: 'Update Password',
@@ -5444,7 +5468,8 @@
           flight: { name: 'Flight & Accessories', sub: 'Carry-on & Misc' },
           ski_gear: { name: 'Ski & Snow Gear', sub: 'Helmets, Goggles & Slope' },
           beach_gear: { name: 'Beach & Pool Gear', sub: 'Towels, Snorkel & Tote' },
-          baby_gear: { name: 'Baby & Kids Gear', sub: 'Wipes, Snacks & Kid Meds' }
+          baby_gear: { name: 'Baby & Kids Gear', sub: 'Wipes, Snacks & Kid Meds' },
+          food_drinks: { name: 'Food & Drinks', sub: 'Snacks, Water & Cooler' }
         }
       }
     };
@@ -5456,7 +5481,8 @@
       flight: { id: 'flight', icon: 'fa-plane-up', emoji: '✈️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' },
       ski_gear: { id: 'ski_gear', lazy: true, icon: 'fa-person-skiing', emoji: '🎿', badgeClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/60 dark:border-sky-800/60', iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-900/50 dark:text-sky-300' },
       beach_gear: { id: 'beach_gear', lazy: true, icon: 'fa-umbrella-beach', emoji: '🏖️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' },
-      baby_gear: { id: 'baby_gear', lazy: true, icon: 'fa-baby-carriage', emoji: '🍼', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300' }
+      baby_gear: { id: 'baby_gear', lazy: true, icon: 'fa-baby-carriage', emoji: '🍼', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300' },
+      food_drinks: { id: 'food_drinks', lazy: true, icon: 'fa-utensils', emoji: '🍎', badgeClass: 'bg-lime-50 text-lime-700 dark:bg-lime-950/60 dark:text-lime-300 border-lime-200/60 dark:border-lime-800/60', iconBg: 'bg-lime-100 text-lime-600 dark:bg-lime-900/50 dark:text-lime-300' }
     };
 
     if (typeof window !== 'undefined' && window.SETANDZIP_I18N_EXTRA) {
@@ -7203,6 +7229,16 @@
       if (bPack) bPack.textContent = packed;
       if (bSkip) bSkip.textContent = skipped;
 
+      const rmSkipBtn = document.getElementById('btn-remove-skipped-footer');
+      const rmSkipLbl = document.getElementById('btn-remove-skipped-footer-label');
+      if (rmSkipBtn) {
+        rmSkipBtn.classList.toggle('hidden', skipped === 0);
+        rmSkipBtn.classList.toggle('flex', skipped > 0);
+      }
+      if (rmSkipLbl && skipped > 0) {
+        rmSkipLbl.textContent = t('removeSkippedFooterBtn', skipped);
+      }
+
       updateToBuyBadges();
 
       // Linked Master List icon + Smart Sync-Back visibility
@@ -7594,6 +7630,19 @@
       }
 
       const hasActiveSearchOrStatus = Boolean((searchQuery && searchQuery.trim()) || currentFilter === 'packed' || currentFilter === 'skipped');
+      const totalSkippedTrip = getOutboundItems().filter(i => i.status === 'skipped').length;
+      const skippedCleanupBannerHtml = (currentFilter === 'skipped' && totalSkippedTrip > 0) ? `
+        <div class="mc-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]">
+          <div class="flex items-center gap-2 text-xs font-medium text-[var(--text-body)]">
+            <i class="fa-solid fa-ban text-[11px] text-[var(--text-muted)]"></i>
+            <span>${escapeHtml(t('skippedBannerHint', totalSkippedTrip))}</span>
+          </div>
+          <button type="button" onclick="openConfirmModal('remove_skipped')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 inline-flex items-center gap-1.5 transition-colors shrink-0">
+            <i class="fa-regular fa-trash-can text-[11px]"></i>
+            <span>${escapeHtml(t('removeSkippedFooterBtn', totalSkippedTrip))}</span>
+          </button>
+        </div>
+      ` : '';
       const renderGroupTrailing = (packedCount, reqCount, isDone, isCollapsed) => {
         const pct = reqCount > 0 ? Math.round((packedCount / reqCount) * 100) : 0;
         const barHtml = reqCount > 0 ? `
@@ -7642,7 +7691,7 @@
             </div>
           `;
         });
-        container.innerHTML = html;
+        container.innerHTML = skippedCleanupBannerHtml + html;
       } else if (currentView === 'person') {
         const travelers = getTripTravelers();
         const groups = [{ key: '__shared__', label: t('travelerShared'), color: '#676C66' }]
@@ -7677,7 +7726,7 @@
             </div>
           `;
         });
-        container.innerHTML = html;
+        container.innerHTML = skippedCleanupBannerHtml + html;
       } else if (currentView === 'bag') {
         const bagGroups = [];
         BAG_ORDER.forEach(b => {
@@ -7722,10 +7771,10 @@
             </div>
           `;
         });
-        container.innerHTML = html;
+        container.innerHTML = skippedCleanupBannerHtml + html;
       } else {
         const sorted = [...filtered].sort((a, b) => (a.original_order || 999) - (b.original_order || 999));
-        container.innerHTML = `
+        container.innerHTML = skippedCleanupBannerHtml + `
           <div class="mc-card overflow-hidden">
             <div class="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-hairline)]">
               <span class="font-mono text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">${escapeHtml(t('originalListHeader', sorted.length))}</span>
@@ -11716,10 +11765,16 @@
       const extraWrap = document.getElementById('confirm-extra-wrap');
       if (extraWrap) { extraWrap.classList.add('hidden'); extraWrap.classList.remove('flex'); }
 
+      const skippedNow = getOutboundItems().filter(i => i.status === 'skipped').length;
       if (mode === 'check_all_active') {
         titleEl.textContent = t('confirmCheckAllTitle'); descEl.textContent = t('confirmCheckAllDesc');
         btnEl.textContent = t('confirmCheckAllBtn');
         btnEl.className = 'px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold';
+      } else if (mode === 'remove_skipped') {
+        if (skippedNow === 0) return;
+        titleEl.textContent = t('confirmRemoveSkippedTitle'); descEl.textContent = t('confirmRemoveSkippedDesc', skippedNow);
+        btnEl.textContent = t('confirmRemoveSkippedBtn');
+        btnEl.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold';
       } else {
         titleEl.textContent = t('confirmRestoreTitle'); descEl.textContent = t('confirmRestoreDesc');
         btnEl.textContent = t('confirmRestoreBtn');
@@ -11727,10 +11782,23 @@
       }
       btnEl.onclick = async () => {
         if (!activeTrip || !pendingConfirmMode) return;
+        const modeToRun = pendingConfirmMode;
+        const removedCnt = skippedNow;
         try {
-          const updated = await apiRequest(`/api/trips/${activeTrip.id}/reset`, { method: 'POST', body: { mode: pendingConfirmMode } });
-          activeTrip = updated; items = updated.items || []; renderChecklist();
-          showToast(pendingConfirmMode === 'check_all_active' ? t('toastCheckedAll') : t('toastRestored43'));
+          const updated = await apiRequest(`/api/trips/${activeTrip.id}/reset`, { method: 'POST', body: { mode: modeToRun } });
+          activeTrip = updated; items = updated.items || [];
+          if (modeToRun === 'remove_skipped' && currentFilter === 'skipped') {
+            currentFilter = 'all';
+            saveTripSessionState();
+          }
+          renderChecklist();
+          showToast(
+            modeToRun === 'check_all_active'
+              ? t('toastCheckedAll')
+              : modeToRun === 'remove_skipped'
+                ? t('toastSkippedRemoved', removedCnt)
+                : t('toastRestored43')
+          );
         } catch (err) { showToast(err.message); }
         closeConfirmModal();
       };

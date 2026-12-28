@@ -331,7 +331,7 @@ class TripUpdate(BaseModel):
 
 
 class TripResetRequest(BaseModel):
-    mode: Literal["full", "unpack_only", "check_all_active", "restore_defaults"]
+    mode: Literal["full", "unpack_only", "check_all_active", "restore_defaults", "remove_skipped"]
 
 
 class TripSummaryResponse(BaseModel):

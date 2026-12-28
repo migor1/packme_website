@@ -338,6 +338,7 @@ def _default_store_for_category(category: str | None) -> str:
         "ski_gear": "Outdoor & Gear",
         "beach_gear": "Outdoor & Gear",
         "baby_gear": "Baby & Kids",
+        "food_drinks": "Supermarket",
     }
     return mapping.get((category or "").lower(), "General")
 
@@ -1702,6 +1703,13 @@ def reset_trip(
             if item.status != "skipped":
                 item.status = "packed"
                 item.qty_packed = max(1, item.qty_required or 1)
+    elif payload.mode == "remove_skipped":
+        for item in list(trip.items):
+            if getattr(item, "is_return_only", False):
+                continue
+            if item.status == "skipped":
+                db.delete(item)
+        db.flush()
     elif payload.mode == "restore_defaults":
         for item in list(trip.items):
             db.delete(item)

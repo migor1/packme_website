@@ -744,6 +744,12 @@ window.SETANDZIP_I18N_EXTRA = {
     confirmRestoreTitle: 'Restaurer la liste de base',
     confirmRestoreDesc: 'Recharge les articles depuis la liste modèle liée (ou les essentiels de base).',
     confirmRestoreBtn: 'Restaurer',
+    removeSkippedFooterBtn: (n) => `Retirer les ignorés (${n})`,
+    skippedBannerHint: (n) => `${n} article${n === 1 ? '' : 's'} marqué${n === 1 ? '' : 's'} « Pas besoin » pour ce voyage`,
+    confirmRemoveSkippedTitle: 'Retirer les articles ignorés du voyage',
+    confirmRemoveSkippedDesc: (n) => `Retirer ${n} article${n === 1 ? '' : 's'} ignoré${n === 1 ? '' : 's'} de ce voyage ? Votre liste modèle ne sera pas modifiée.`,
+    confirmRemoveSkippedBtn: 'Retirer du voyage',
+    toastSkippedRemoved: (n) => `${n} article${n === 1 ? '' : 's'} ignoré${n === 1 ? '' : 's'} retiré${n === 1 ? '' : 's'} du voyage ✓`,
     currentPasswordLabel: 'Mot de passe actuel',
     newPasswordLabel: 'Nouveau mot de passe (8+ car.)',
     updatePasswordBtn: 'Mettre à jour',
@@ -784,7 +790,8 @@ window.SETANDZIP_I18N_EXTRA = {
       flight: { name: 'Vol & accessoires', sub: 'Cabine & divers' },
       ski_gear: { name: 'Matériel de ski & neige', sub: 'Casque, masque & pistes' },
       beach_gear: { name: 'Équipement plage & piscine', sub: 'Serviettes, masque & sac' },
-      baby_gear: { name: 'Affaires bébé & enfants', sub: 'Lingettes, goûters & soins' }
+      baby_gear: { name: 'Affaires bébé & enfants', sub: 'Lingettes, goûters & soins' },
+      food_drinks: { name: 'Nourriture & boissons', sub: 'Goûters, eau & glacière' }
     }
   },
 
@@ -1529,6 +1536,12 @@ window.SETANDZIP_I18N_EXTRA = {
     confirmRestoreTitle: 'Restaurar lista base',
     confirmRestoreDesc: 'Recarga los artículos desde tu lista maestra vinculada (o los básicos de viaje).',
     confirmRestoreBtn: 'Restaurar',
+    removeSkippedFooterBtn: (n) => `Quitar omitidos (${n})`,
+    skippedBannerHint: (n) => `${n} artículo${n === 1 ? '' : 's'} marcado${n === 1 ? '' : 's'} como «No necesario» en este viaje`,
+    confirmRemoveSkippedTitle: 'Quitar artículos omitidos del viaje',
+    confirmRemoveSkippedDesc: (n) => `¿Quitar ${n} artículo${n === 1 ? '' : 's'} omitido${n === 1 ? '' : 's'} de este viaje? Tu lista maestra no se verá afectada.`,
+    confirmRemoveSkippedBtn: 'Quitar del viaje',
+    toastSkippedRemoved: (n) => `Se quitaron ${n} artículo${n === 1 ? '' : 's'} omitido${n === 1 ? '' : 's'} del viaje ✓`,
     currentPasswordLabel: 'Contraseña actual',
     newPasswordLabel: 'Nueva contraseña (8+ car.)',
     updatePasswordBtn: 'Actualizar',
@@ -1569,7 +1582,8 @@ window.SETANDZIP_I18N_EXTRA = {
       flight: { name: 'Vuelo y accesorios', sub: 'Cabina y varios' },
       ski_gear: { name: 'Equipo de esquí y nieve', sub: 'Casco, gafas y pistas' },
       beach_gear: { name: 'Equipo de playa y piscina', sub: 'Toallas, snorkel y bolso' },
-      baby_gear: { name: 'Bebé y niños', sub: 'Toallitas, snacks y botiquín' }
+      baby_gear: { name: 'Bebé y niños', sub: 'Toallitas, snacks y botiquín' },
+      food_drinks: { name: 'Comida y bebidas', sub: 'Snacks, agua y nevera' }
     }
   }
 };
