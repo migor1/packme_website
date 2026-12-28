@@ -56,7 +56,7 @@ resource "aws_route_table_association" "app_public" {
 # when enable_public_https is true, plus explicit outbound ports (no unrestricted -1 egress).
 resource "aws_security_group" "app_zero_inbound" {
   name        = "${var.project_name}-${var.environment}-zero-inbound-sg"
-  description = "Scoped SetAndZip host security group (no SSH/DB inbound; scoped outbound)."
+  description = "Zero inbound rules (private dev mode via Tailscale + SSM only); outbound allowed."
   vpc_id      = aws_vpc.main.id
 
   egress {
