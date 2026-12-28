@@ -39,6 +39,11 @@ else
   echo "[deploy] TS_AUTHKEY not configured yet — running with SSM Port Forwarding fallback only"
 fi
 
+echo "[deploy] Ensuring persistent PostgreSQL data directory ownership (UID/GID 70 for postgres:17-alpine)..."
+mkdir -p /mnt/pgdata/postgres
+chown -R 70:70 /mnt/pgdata/postgres
+chmod 700 /mnt/pgdata/postgres
+
 echo "[deploy] Pulling new image and restarting stack..."
 docker compose "${COMPOSE_ARGS[@]}" pull backend
 docker compose "${COMPOSE_ARGS[@]}" up -d --remove-orphans

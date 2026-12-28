@@ -78,6 +78,7 @@ if ! grep -q "$${UUID}" /etc/fstab; then
 fi
 mount -a
 mkdir -p "$${MOUNT_POINT}/postgres"
+chown 70:70 "$${MOUNT_POINT}/postgres"
 chmod 700 "$${MOUNT_POINT}/postgres"
 
 # Create application directory and write deployment configs
