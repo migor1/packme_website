@@ -1,0 +1,1012 @@
+/* SetAndZip Family Prep Features Module:
+ *  1. Auto-Scale Quantities by Nights (+ Midway Laundry + Kid Spill Buffer)
+ *  2. Leave Home Check (Before You Lock the Door — Twin to Hotel Room Check)
+ *  3. 5-Language Localization Pack for Scale, Leave Home, and Everyday Mini-Templates
+ */
+(function () {
+  const FAMILY_I18N_ADDONS = {
+    he: {
+      scaleNightsPill: 'לפי לילות',
+      scaleModalTitle: 'חישוב כמויות לפי לילות',
+      scaleModalDesc: 'חשבו אוטומטית כמויות ביגוד ומתכלים לפי אורך הטיול — ותמיד אפשר לערוך לפני האישור.',
+      scaleNightsLabel: 'כמה לילות?',
+      scaleNightsUnit: (n) => n === 1 ? 'לילה 1' : `${n} לילות`,
+      scaleFromDatesHint: (n) => `זוהה אוטומטית מתאריכי הטיול (${n} לילות)`,
+      scaleLaundryLabel: 'יש מכונת כביסה באמצע הטיול',
+      scaleLaundrySub: 'מצמצם כמויות ביגוד בערך בחצי',
+      scaleKidBufferLabel: 'ספייר לילדים (+2)',
+      scaleKidBufferSub: 'מוסיף 2 חולצות, תחתונים וגרביים להחלפה',
+      scaleSkipPackedLabel: 'אל תשנה פריטים שכבר נארזו',
+      scaleTravelerLabel: 'על מי להחיל',
+      scaleAllTripOpt: 'כל הרשימה',
+      scalePreviewHeading: (n) => `תצוגה מקדימה (${n} פריטים מתאימים)`,
+      scaleEmptyHint: 'לא נמצאו פריטי ביגוד/מתכלים מתאימים לחישוב אוטומטי ברשימה זו (אפשר לערוך כמות ישירות בכל שורה).',
+      scaleApplyBtn: (n) => n === 1 ? 'עדכן פריט 1' : `עדכן ${n} פריטים`,
+      scaleToastApplied: (n, nights) => `עודכנו כמויות ל-${n} פריטים (${nights} לילות) ✓`,
+      scaleRuleDaily: 'יומי',
+      scaleRuleTops: 'חולצות',
+      scaleRuleBottoms: 'מכנסיים',
+      scaleRuleSleep: 'שינה',
+      scaleRuleDiapers: 'חיתולים',
+      scaleRuleSpare: 'החלפה',
+      scaleRuleSwim: 'שחייה',
+
+      leaveHomeRailBtn: 'בדיקת בית לפני יציאה',
+      sweepTabHome: 'לפני יציאה מהבית',
+      sweepTabHotel: 'בדיקת חדר במלון',
+      leaveHomeModalTitle: 'בדיקת בית לפני יציאה',
+      leaveHomeModalSubtitle: 'סריקה רגועה לפני נעילת הדלת — כדי לנסוע בראש שקט בלי לתהות אם הדוד נשאר דולק',
+      leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} בוצעו · נותרו ${Math.max(0, tot - done)}`,
+      leaveHomeDoneTitle: 'הבית סגור ומוגן — נסיעה טובה! ✈️',
+      leaveHomeDoneDesc: 'החשמל, המקרר, החלונות והדרכונים נבדקו. אפשר לנעול את הדלת בראש שקט.',
+      leaveHomeAddPlaceholder: 'הוסיפו תזכורת אישית לבית (למשל: להאכיל דגים, לסגור סוכך)...',
+      leaveHomeAddBtn: 'הוסף',
+      leaveHomeResetBtn: 'אפס בדיקת בית',
+      leaveHomeToastReset: 'בדיקת הבית אופסה לטיול הבא',
+      leaveHomeToastAdded: 'תזכורת לבית נוספה ונשמרה גם לטיולים הבאים ✓',
+      leaveHomeCustomZone: 'תזכורות הבית שלנו',
+      leaveHomeZones: {
+        kitchen: {
+          name: 'מטבח ומקרר',
+          tasks: [
+            { id: 'lh_fridge', text: 'פינוי חלב, שאריות ומוצרים שיתקלקלו מהמקרר' },
+            { id: 'lh_trash', text: 'הוצאת אשפה ומיחזור (כולל פח חיתולים)' },
+            { id: 'lh_stove', text: 'כיבוי כיריים / תנור / קומקום וריקון מדיח' }
+          ]
+        },
+        power: {
+          name: 'חשמל, מים ומיזוג',
+          tasks: [
+            { id: 'lh_ac_boiler', text: 'כיבוי מזגנים, חימום ודוד חשמל' },
+            { id: 'lh_unplug', text: 'ניתוק מטענים, מגהץ ומכשירים קטנים מהשקע' },
+            { id: 'lh_water', text: 'בדיקת ברזים / סגירת שיבר מים ראשי (בנסיעה ארוכה)' }
+          ]
+        },
+        security: {
+          name: 'חלונות, תריסים ובטיחות',
+          tasks: [
+            { id: 'lh_windows', text: 'סגירה ונעילה של כל החלונות, המרפסות והתריסים' },
+            { id: 'lh_alarm', text: 'הפעלת אזעקה / שעון שבת או תאורה חכמה ונעילת הדלת' }
+          ]
+        },
+        homecare: {
+          name: 'צמחים, חיות מחמד ודואר',
+          tasks: [
+            { id: 'lh_plants_pets', text: 'השקיית עציצים ותיאום טיפול בחיית המחמד' },
+            { id: 'lh_mail', text: 'עצירת משלוחים / עדכון שכן או משפחה עם מפתח ספייר' }
+          ]
+        },
+        door: {
+          name: 'ליד הדלת — 60 שניות אחרונות',
+          tasks: [
+            { id: 'lh_docs', text: 'דרכונים, תעודות זהות, ארנקים וכרטיסים ביד' },
+            { id: 'lh_keys', text: 'מפתחות הבית ומפתחות הרכב בתיק' },
+            { id: 'lh_kid_survival', text: 'בובת שינה אהובה, חטיפים ותרופות קרירות בתיק היד' }
+          ]
+        }
+      },
+
+      presetsGroupTrips: 'טיולים וחופשות',
+      presetsGroupEveryday: 'יציאות משפחתיות יומיומיות',
+      presetsNoFlightPill: 'ללא טיסה'
+    },
+
+    ru: {
+      scaleNightsPill: 'По ночам',
+      scaleModalTitle: 'Расчёт количества по ночам',
+      scaleModalDesc: 'Автоматически рассчитайте одежду и расходники по длительности поездки — всё можно подправить до сохранения.',
+      scaleNightsLabel: 'Сколько ночей?',
+      scaleNightsUnit: (n) => `${n} ноч.`,
+      scaleFromDatesHint: (n) => `Определено по датам поездки (${n} ноч.)`,
+      scaleLaundryLabel: 'Стиральная машина в середине поездки',
+      scaleLaundrySub: 'Сокращает количество одежды примерно вдвое',
+      scaleKidBufferLabel: 'Детский запас (+2)',
+      scaleKidBufferSub: 'Добавляет +2 футболки, белья и носков на всякий случай',
+      scaleSkipPackedLabel: 'Не менять уже собранные вещи',
+      scaleTravelerLabel: 'Для кого рассчитать',
+      scaleAllTripOpt: 'Весь список',
+      scalePreviewHeading: (n) => `Предпросмотр (${n} позиций)`,
+      scaleEmptyHint: 'В этом списке не нашлось повседневной одежды или расходников для расчёта (количество можно менять вручную в строке).',
+      scaleApplyBtn: (n) => `Обновить (${n})`,
+      scaleToastApplied: (n, nights) => `Обновлено позиций: ${n} (на ${nights} ноч.) ✓`,
+      scaleRuleDaily: 'На каждый день',
+      scaleRuleTops: 'Футболки',
+      scaleRuleBottoms: 'Низ',
+      scaleRuleSleep: 'Сон',
+      scaleRuleDiapers: 'Подгузники',
+      scaleRuleSpare: 'Сменка',
+      scaleRuleSwim: 'Плавание',
+
+      leaveHomeRailBtn: 'Проверка дома перед выходом',
+      sweepTabHome: 'Перед выходом из дома',
+      sweepTabHotel: 'Проверка номера',
+      leaveHomeModalTitle: 'Проверка дома перед выходом',
+      leaveHomeModalSubtitle: 'Спокойный обход квартиры перед закрытием двери — чтобы не переживать о выключенном утюге',
+      leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} готово · осталось ${Math.max(0, tot - done)}`,
+      leaveHomeDoneTitle: 'Дом в порядке — счастливого пути! ✈️',
+      leaveHomeDoneDesc: 'Электричество, холодильник, окна и документы проверены. Можно спокойно закрывать дверь.',
+      leaveHomeAddPlaceholder: 'Добавить своё напоминание по дому (например: покормить рыбок)...',
+      leaveHomeAddBtn: 'Добавить',
+      leaveHomeResetBtn: 'Сбросить проверку дома',
+      leaveHomeToastReset: 'Проверка дома сброшена для следующей поездки',
+      leaveHomeToastAdded: 'Напоминание добавлено и сохранено для будущих поездок ✓',
+      leaveHomeCustomZone: 'Наши домашние напоминания',
+      leaveHomeZones: {
+        kitchen: {
+          name: 'Кухня и холодильник',
+          tasks: [
+            { id: 'lh_fridge', text: 'Убрать из холодильника молоко и скоропортящиеся продукты' },
+            { id: 'lh_trash', text: 'Вынести мусор (включая ведро для подгузников)' },
+            { id: 'lh_stove', text: 'Проверить плиту, духовку, чайник и посудомойку' }
+          ]
+        },
+        power: {
+          name: 'Свет, вода и климат',
+          tasks: [
+            { id: 'lh_ac_boiler', text: 'Выключить кондиционеры, обогреватели и бойлер' },
+            { id: 'lh_unplug', text: 'Вынуть зарядки, утюг и мелкую технику из розеток' },
+            { id: 'lh_water', text: 'Проверить краны / перекрыть воду (если надолго)' }
+          ]
+        },
+        security: {
+          name: 'Окна и безопасность',
+          tasks: [
+            { id: 'lh_windows', text: 'Закрыть все окна, балкон и жалюзи' },
+            { id: 'lh_alarm', text: 'Включить сигнализацию / умный свет и закрыть дверь на все замки' }
+          ]
+        },
+        homecare: {
+          name: 'Растения, питомцы и почта',
+          tasks: [
+            { id: 'lh_plants_pets', text: 'Полить цветы и подтвердить присмотр за питомцами' },
+            { id: 'lh_mail', text: 'Приостановить доставки / оставить запасной ключ близким' }
+          ]
+        },
+        door: {
+          name: 'У двери — последние 60 секунд',
+          tasks: [
+            { id: 'lh_docs', text: 'Паспорта, кошельки и посадочные под рукой' },
+            { id: 'lh_keys', text: 'Ключи от дома и машины в сумке' },
+            { id: 'lh_kid_survival', text: 'Любимая игрушка, перекус и лекарства в ручной клади' }
+          ]
+        }
+      },
+
+      presetsGroupTrips: 'Путешествия и отпуск',
+      presetsGroupEveryday: 'Повседневные выходы с семьёй',
+      presetsNoFlightPill: 'Без перелёта'
+    },
+
+    en: {
+      scaleNightsPill: 'Scale by nights',
+      scaleModalTitle: 'Scale quantities by nights',
+      scaleModalDesc: 'Auto-calculate daily clothes & consumables for your trip length — tweak any number before applying.',
+      scaleNightsLabel: 'How many nights?',
+      scaleNightsUnit: (n) => n === 1 ? '1 night' : `${n} nights`,
+      scaleFromDatesHint: (n) => `Auto-filled from your trip dates (${n} nights)`,
+      scaleLaundryLabel: 'Washing machine available midway',
+      scaleLaundrySub: 'Cuts daily clothing quantities roughly in half',
+      scaleKidBufferLabel: 'Kid spill buffer (+2)',
+      scaleKidBufferSub: 'Adds +2 spare underwear, socks & shirts for accidents',
+      scaleSkipPackedLabel: 'Skip items already marked packed',
+      scaleTravelerLabel: 'Apply to',
+      scaleAllTripOpt: 'Whole trip',
+      scalePreviewHeading: (n) => `Preview (${n} matching item${n === 1 ? '' : 's'})`,
+      scaleEmptyHint: 'No daily clothing or consumable items matched in this view (you can still adjust any row directly).',
+      scaleApplyBtn: (n) => n === 1 ? 'Update 1 item' : `Update ${n} items`,
+      scaleToastApplied: (n, nights) => `Scaled ${n} item${n === 1 ? '' : 's'} for ${nights} night${nights === 1 ? '' : 's'} ✓`,
+      scaleRuleDaily: 'Daily',
+      scaleRuleTops: 'Tops',
+      scaleRuleBottoms: 'Bottoms',
+      scaleRuleSleep: 'Sleep',
+      scaleRuleDiapers: 'Diapers',
+      scaleRuleSpare: 'Spare',
+      scaleRuleSwim: 'Swim',
+
+      leaveHomeRailBtn: 'Leave Home Check',
+      sweepTabHome: 'Leaving Home',
+      sweepTabHotel: 'Hotel Room Check',
+      leaveHomeModalTitle: 'Leave Home Check',
+      leaveHomeModalSubtitle: 'A calm walk-through before locking your front door — no wondering if the AC or stove stayed on',
+      leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} checked · ${Math.max(0, tot - done)} left`,
+      leaveHomeDoneTitle: 'Home is locked up — have a wonderful trip! ✈️',
+      leaveHomeDoneDesc: 'Fridge, appliances, windows, and essentials are all checked. Lock up with peace of mind.',
+      leaveHomeAddPlaceholder: 'Add a personal home reminder (e.g., Feed fish, Close awning)...',
+      leaveHomeAddBtn: 'Add',
+      leaveHomeResetBtn: 'Reset Home Check',
+      leaveHomeToastReset: 'Leave Home Check reset for your next trip',
+      leaveHomeToastAdded: 'Home reminder saved for this & future trips ✓',
+      leaveHomeCustomZone: 'Our Home Reminders',
+      leaveHomeZones: {
+        kitchen: {
+          name: 'Kitchen & Fridge',
+          tasks: [
+            { id: 'lh_fridge', text: 'Clear milk, leftovers & perishables from the fridge' },
+            { id: 'lh_trash', text: 'Take out trash, recycling & diaper pail' },
+            { id: 'lh_stove', text: 'Check stove, oven, kettle & empty/run dishwasher' }
+          ]
+        },
+        power: {
+          name: 'AC, Water & Power',
+          tasks: [
+            { id: 'lh_ac_boiler', text: 'Turn off AC / heating & water heater (boiler)' },
+            { id: 'lh_unplug', text: 'Unplug chargers, iron & small countertop appliances' },
+            { id: 'lh_water', text: 'Check faucets / shut off main water valve (long trips)' }
+          ]
+        },
+        security: {
+          name: 'Windows & Security',
+          tasks: [
+            { id: 'lh_windows', text: 'Close & lock all windows, balcony doors & shutters' },
+            { id: 'lh_alarm', text: 'Set alarm / timer lights & double-lock front door' }
+          ]
+        },
+        homecare: {
+          name: 'Plants, Pets & Mail',
+          tasks: [
+            { id: 'lh_plants_pets', text: 'Water plants & confirm pet care / sitter' },
+            { id: 'lh_mail', text: 'Pause deliveries / share spare key with neighbor or family' }
+          ]
+        },
+        door: {
+          name: 'At the Door — Last 60 Seconds',
+          tasks: [
+            { id: 'lh_docs', text: 'Passports, IDs, wallets & boarding passes in hand' },
+            { id: 'lh_keys', text: 'House keys & car keys safely in your bag' },
+            { id: 'lh_kid_survival', text: 'Favorite lovey, snacks & chilled meds in carry-on' }
+          ]
+        }
+      },
+
+      presetsGroupTrips: 'Trips & Vacations',
+      presetsGroupEveryday: 'Everyday Family Outings',
+      presetsNoFlightPill: 'No flight needed'
+    },
+
+    fr: {
+      scaleNightsPill: 'Par nuits',
+      scaleModalTitle: 'Ajuster les quantités par nuits',
+      scaleModalDesc: 'Calculez automatiquement les vêtements et consommables selon la durée — tout reste modifiable avant validation.',
+      scaleNightsLabel: 'Combien de nuits ?',
+      scaleNightsUnit: (n) => n === 1 ? '1 nuit' : `${n} nuits`,
+      scaleFromDatesHint: (n) => `Calculé d'après les dates du voyage (${n} nuits)`,
+      scaleLaundryLabel: 'Machine à laver disponible à mi-séjour',
+      scaleLaundrySub: 'Divise environ par deux les quantités de vêtements',
+      scaleKidBufferLabel: 'Marge enfants (+2)',
+      scaleKidBufferSub: 'Ajoute +2 sous-vêtements, chaussettes et t-shirts de secours',
+      scaleSkipPackedLabel: 'Ignorer les articles déjà préparés',
+      scaleTravelerLabel: 'Appliquer à',
+      scaleAllTripOpt: 'Tout le voyage',
+      scalePreviewHeading: (n) => `Aperçu (${n} article${n === 1 ? '' : 's'})`,
+      scaleEmptyHint: 'Aucun vêtement quotidien ou consommable détecté dans cette vue.',
+      scaleApplyBtn: (n) => n === 1 ? 'Mettre à jour 1 article' : `Mettre à jour ${n} articles`,
+      scaleToastApplied: (n, nights) => `${n} article${n === 1 ? '' : 's'} ajusté${n === 1 ? '' : 's'} pour ${nights} nuit${nights === 1 ? '' : 's'} ✓`,
+      scaleRuleDaily: 'Quotidien',
+      scaleRuleTops: 'Hauts',
+      scaleRuleBottoms: 'Bas',
+      scaleRuleSleep: 'Nuit',
+      scaleRuleDiapers: 'Couches',
+      scaleRuleSpare: 'Rechange',
+      scaleRuleSwim: 'Bain',
+
+      leaveHomeRailBtn: 'Check maison avant départ',
+      sweepTabHome: 'Avant de quitter la maison',
+      sweepTabHotel: 'Vérif. chambre hôtel',
+      leaveHomeModalTitle: 'Check maison avant de partir',
+      leaveHomeModalSubtitle: 'Un tour calme de la maison avant de fermer la porte — partez l’esprit tranquille',
+      leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} vérifiés · reste ${Math.max(0, tot - done)}`,
+      leaveHomeDoneTitle: 'Maison fermée et prête — bon voyage ! ✈️',
+      leaveHomeDoneDesc: 'Frigo, appareils, fenêtres et essentiels sont vérifiés. Fermez la porte sereinement.',
+      leaveHomeAddPlaceholder: 'Ajouter un rappel maison (ex. nourrir les poissons, fermer le store)...',
+      leaveHomeAddBtn: 'Ajouter',
+      leaveHomeResetBtn: 'Réinitialiser',
+      leaveHomeToastReset: 'Check maison réinitialisé pour le prochain départ',
+      leaveHomeToastAdded: 'Rappel maison enregistré pour ce voyage et les suivants ✓',
+      leaveHomeCustomZone: 'Nos rappels maison',
+      leaveHomeZones: {
+        kitchen: {
+          name: 'Cuisine & réfrigérateur',
+          tasks: [
+            { id: 'lh_fridge', text: 'Vider le lait, les restes et produits périssables du frigo' },
+            { id: 'lh_trash', text: 'Sortir les poubelles et le tri (y compris couches)' },
+            { id: 'lh_stove', text: 'Vérifier plaques, four, bouilloire et lave-vaisselle' }
+          ]
+        },
+        power: {
+          name: 'Chauffage, eau & électricité',
+          tasks: [
+            { id: 'lh_ac_boiler', text: 'Couper climatisation / chauffage et chauffe-eau' },
+            { id: 'lh_unplug', text: 'Débrancher chargeurs, fer et petits appareils' },
+            { id: 'lh_water', text: 'Vérifier les robinets / couper l’arrivée d’eau (long séjour)' }
+          ]
+        },
+        security: {
+          name: 'Fenêtres & sécurité',
+          tasks: [
+            { id: 'lh_windows', text: 'Fermer et verrouiller fenêtres, balcons et volets' },
+            { id: 'lh_alarm', text: 'Activer l’alarme / simulateur et fermer à double tour' }
+          ]
+        },
+        homecare: {
+          name: 'Plantes, animaux & courrier',
+          tasks: [
+            { id: 'lh_plants_pets', text: 'Arroser les plantes et confirmer la garde des animaux' },
+            { id: 'lh_mail', text: 'Suspendre livraisons / laisser un double des clés à un proche' }
+          ]
+        },
+        door: {
+          name: 'Devant la porte — 60 dernières secondes',
+          tasks: [
+            { id: 'lh_docs', text: 'Passeports, cartes d’identité, portefeuilles et billets en main' },
+            { id: 'lh_keys', text: 'Clés de maison et de voiture dans le sac' },
+            { id: 'lh_kid_survival', text: 'Doudou, goûters et médicaments au frais en cabine' }
+          ]
+        }
+      },
+
+      presetsGroupTrips: 'Voyages & vacances',
+      presetsGroupEveryday: 'Sorties familiales du quotidien',
+      presetsNoFlightPill: 'Sans vol'
+    },
+
+    es: {
+      scaleNightsPill: 'Por noches',
+      scaleModalTitle: 'Calcular cantidades por noches',
+      scaleModalDesc: 'Calcula ropa y básicos diarios según las noches del viaje — siempre puedes ajustar antes de aplicar.',
+      scaleNightsLabel: '¿Cuántas noches?',
+      scaleNightsUnit: (n) => n === 1 ? '1 noche' : `${n} noches`,
+      scaleFromDatesHint: (n) => `Detectado por las fechas del viaje (${n} noches)`,
+      scaleLaundryLabel: 'Hay lavadora a mitad del viaje',
+      scaleLaundrySub: 'Reduce la ropa diaria aproximadamente a la mitad',
+      scaleKidBufferLabel: 'Extra para niños (+2)',
+      scaleKidBufferSub: 'Añade +2 mudas de ropa interior, calcetines y camisetas',
+      scaleSkipPackedLabel: 'No cambiar artículos ya empacados',
+      scaleTravelerLabel: 'Aplicar a',
+      scaleAllTripOpt: 'Todo el viaje',
+      scalePreviewHeading: (n) => `Vista previa (${n} artículo${n === 1 ? '' : 's'})`,
+      scaleEmptyHint: 'No se encontraron prendas diarias o consumibles en esta vista.',
+      scaleApplyBtn: (n) => n === 1 ? 'Actualizar 1 artículo' : `Actualizar ${n} artículos`,
+      scaleToastApplied: (n, nights) => `${n} artículo${n === 1 ? '' : 's'} ajustado${n === 1 ? '' : 's'} para ${nights} noche${nights === 1 ? '' : 's'} ✓`,
+      scaleRuleDaily: 'Diario',
+      scaleRuleTops: 'Camisetas',
+      scaleRuleBottoms: 'Pantalones',
+      scaleRuleSleep: 'Dormir',
+      scaleRuleDiapers: 'Pañales',
+      scaleRuleSpare: 'Repuesto',
+      scaleRuleSwim: 'Baño',
+
+      leaveHomeRailBtn: 'Revisión de casa al salir',
+      sweepTabHome: 'Antes de salir de casa',
+      sweepTabHotel: 'Revisión de habitación',
+      leaveHomeModalTitle: 'Revisión de casa antes de salir',
+      leaveHomeModalSubtitle: 'Un repaso tranquilo antes de cerrar la puerta — sin dudar si quedó encendido el aire o el horno',
+      leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} revisados · faltan ${Math.max(0, tot - done)}`,
+      leaveHomeDoneTitle: '¡Casa lista y segura — buen viaje! ✈️',
+      leaveHomeDoneDesc: 'Nevera, aparatos, ventanas y documentos revisados. Cierra la puerta con tranquilidad.',
+      leaveHomeAddPlaceholder: 'Añade un recordatorio de casa (ej. dar de comer a los peces, cerrar toldo)...',
+      leaveHomeAddBtn: 'Añadir',
+      leaveHomeResetBtn: 'Reiniciar revisión',
+      leaveHomeToastReset: 'Revisión de casa reiniciada para el próximo viaje',
+      leaveHomeToastAdded: 'Recordatorio guardado para este y futuros viajes ✓',
+      leaveHomeCustomZone: 'Nuestros recordatorios de casa',
+      leaveHomeZones: {
+        kitchen: {
+          name: 'Cocina y nevera',
+          tasks: [
+            { id: 'lh_fridge', text: 'Vaciar leche, sobras y comida perecedera de la nevera' },
+            { id: 'lh_trash', text: 'Sacar basura y reciclaje (incluido cubo de pañales)' },
+            { id: 'lh_stove', text: 'Comprobar fogones, horno, hervidor y lavavajillas' }
+          ]
+        },
+        power: {
+          name: 'Clima, agua y electricidad',
+          tasks: [
+            { id: 'lh_ac_boiler', text: 'Apagar aire acondicionado / calefacción y termo' },
+            { id: 'lh_unplug', text: 'Desenchufar cargadores, plancha y pequeños aparatos' },
+            { id: 'lh_water', text: 'Revisar grifos / cerrar llave de paso (viajes largos)' }
+          ]
+        },
+        security: {
+          name: 'Ventanas y seguridad',
+          tasks: [
+            { id: 'lh_windows', text: 'Cerrar y asegurar ventanas, balcones y persianas' },
+            { id: 'lh_alarm', text: 'Activar alarma / luces programadas y echar la llave' }
+          ]
+        },
+        homecare: {
+          name: 'Plantas, mascotas y correo',
+          tasks: [
+            { id: 'lh_plants_pets', text: 'Regar plantas y confirmar cuidado de mascotas' },
+            { id: 'lh_mail', text: 'Pausar entregas / dejar llave de repuesto a vecino o familiar' }
+          ]
+        },
+        door: {
+          name: 'En la puerta — últimos 60 segundos',
+          tasks: [
+            { id: 'lh_docs', text: 'Pasaportes, DNI, carteras y tarjetas de embarque a mano' },
+            { id: 'lh_keys', text: 'Llaves de casa y del coche guardadas' },
+            { id: 'lh_kid_survival', text: 'Peluche favorito, snacks y medicinas frías en equipaje de mano' }
+          ]
+        }
+      },
+
+      presetsGroupTrips: 'Viajes y vacaciones',
+      presetsGroupEveryday: 'Salidas diarias en familia',
+      presetsNoFlightPill: 'Sin vuelo'
+    }
+  };
+
+  const EVERYDAY_LAYER_LABELS = {
+    he: { pool_day: 'בריכה', beach_day: 'יום בים', sleepover: 'לינה', summer_camp: 'קייטנה', er_gobag: 'מיון / חירום' },
+    ru: { pool_day: 'Бассейн', beach_day: 'Пляж', sleepover: 'Ночёвка', summer_camp: 'Лагерь', er_gobag: 'Больница' },
+    en: { pool_day: 'Pool Day', beach_day: 'Beach Day', sleepover: 'Sleepover', summer_camp: 'Day Camp', er_gobag: 'ER Go-Bag' },
+    fr: { pool_day: 'Piscine', beach_day: 'Plage', sleepover: 'Pyjama', summer_camp: 'Centre', er_gobag: 'Urgences' },
+    es: { pool_day: 'Piscina', beach_day: 'Playa', sleepover: 'Noche fuera', summer_camp: 'Campamento', er_gobag: 'Urgencias' }
+  };
+
+  // Merge translations into global I18N right on load
+  if (typeof I18N !== 'undefined') {
+    Object.keys(FAMILY_I18N_ADDONS).forEach(lang => {
+      if (I18N[lang]) {
+        Object.assign(I18N[lang], FAMILY_I18N_ADDONS[lang]);
+        if (I18N[lang].layerLabels && EVERYDAY_LAYER_LABELS[lang]) {
+          Object.assign(I18N[lang].layerLabels, EVERYDAY_LAYER_LABELS[lang]);
+        }
+      }
+    });
+  }
+
+  // =========================================================================
+  // FEATURE #1: AUTO-SCALE QUANTITIES BY NIGHTS + LAUNDRY + KID BUFFER
+  // =========================================================================
+  let scaleModalState = {
+    nights: 4,
+    fromDates: false,
+    laundryMidway: false,
+    kidBuffer: true,
+    skipPacked: true,
+    traveler: 'all',
+    overrides: {},   // itemId -> manual target qty
+    unchecked: {}    // itemId -> true if user unchecked
+  };
+
+  function detectTripNights() {
+    if (activeTrip && activeTrip.start_date && activeTrip.end_date) {
+      const s = new Date(activeTrip.start_date + 'T00:00:00');
+      const e = new Date(activeTrip.end_date + 'T00:00:00');
+      const diff = Math.round((e - s) / 86400000);
+      if (diff >= 1 && diff <= 60) return { nights: diff, fromDates: true };
+    }
+    return { nights: 4, fromDates: false };
+  }
+
+  function classifyScalableRule(item) {
+    const key = (item.preset_key || '').toLowerCase();
+    const raw = `${item.text || ''} ${getLocalizedItemText(item) || ''}`.toLowerCase();
+
+    // 1. Diapers (consumable, ~5/day)
+    if (/diaper|חיתול|подгузн|памперс|couche|pañal/.test(raw) && !/swim|שחיי|плаван|bain|agua/.test(raw)) {
+      return { rule: 'diapers', labelKey: 'scaleRuleDiapers' };
+    }
+    // 2. Underwear & socks (daily)
+    if (['core_underwear', 'classic_16', 'core_socks', 'classic_41', 'ski_socks'].includes(key) ||
+        /\b(underwear|socks?|boxers?|briefs?|panties)\b|תחתונ|גרב|нижнее бель|носк|sous-vêtement|chaussett|ropa interior|calcetin/.test(raw)) {
+      return { rule: 'daily', labelKey: 'scaleRuleDaily' };
+    }
+    // 3. Sleepwear / pajamas
+    if (['core_sleepwear', 'slp_pajamas'].includes(key) ||
+        /pajama|pyjama|sleepwear|פיג|בגדי שינה|пижам|pijama/.test(raw)) {
+      return { rule: 'sleep', labelKey: 'scaleRuleSleep' };
+    }
+    // 4. Spare kids outfits
+    if (['demo_kids_spare', 'camp_spare', 'pool_dry_clothes'].includes(key) ||
+        /spare.*(clothes|outfit|shirt)|להחלפה|сменн|rechange|muda/.test(raw)) {
+      return { rule: 'spare', labelKey: 'scaleRuleSpare' };
+    }
+    // 5. Swimwear
+    if (['gen_swimwear', 'classic_17', 'beach_swimwear', 'ski_swimwear', 'pool_swimsuits'].includes(key) ||
+        /swimwear|swimsuit|בגד[י ]*ים|купальн|плавк|maillot|bañador|traje de baño/.test(raw)) {
+      return { rule: 'swim', labelKey: 'scaleRuleSwim' };
+    }
+    // 6. Shirts / tops / thermals
+    if (['gen_tshirts', 'classic_2', 'classic_3', 'classic_14', 'classic_15', 'beach_tshirts', 'biz_shirts', 'hike_quickdry', 'ski_thermal_base', 'classic_42', 'city_layers'].includes(key) ||
+        /\b(t-?shirts?|shirts?|tops?|tees?|polo|thermal)\b|חולצ|גופי|תרמי|טרמי|футболк|рубаш|майк|термобель|chemise|camiseta|camisa/.test(raw)) {
+      return { rule: 'tops', labelKey: 'scaleRuleTops' };
+    }
+    // 7. Pants / jeans / shorts
+    if (['gen_pants', 'gen_shorts', 'classic_7', 'classic_10', 'classic_12', 'beach_shorts', 'city_jeans'].includes(key) ||
+        /\b(pants|jeans|shorts|trousers)\b|מכנס|ג׳ינס|ג'ינס|брюк|джинс|шорт|pantalon|vaquero/.test(raw)) {
+      return { rule: 'bottoms', labelKey: 'scaleRuleBottoms' };
+    }
+    return null;
+  }
+
+  function computeSuggestedQty(rule, nights, laundryMidway, kidBuffer) {
+    const eff = laundryMidway ? Math.max(1, Math.ceil(nights / 2) + 1) : nights;
+    let q = 1;
+    switch (rule) {
+      case 'daily':
+        q = eff + (kidBuffer ? 2 : 0);
+        break;
+      case 'tops':
+        q = eff + (kidBuffer ? 2 : 0);
+        break;
+      case 'bottoms':
+        q = Math.max(1, Math.ceil(eff / 2)) + (kidBuffer ? 1 : 0);
+        break;
+      case 'sleep':
+        q = Math.max(1, Math.ceil(eff / 3)) + (kidBuffer ? 1 : 0);
+        break;
+      case 'diapers':
+        q = nights * 5 + (kidBuffer ? 4 : 2);
+        break;
+      case 'spare':
+        q = Math.max(1, Math.ceil(eff / 2)) + (kidBuffer ? 1 : 0);
+        break;
+      case 'swim':
+        q = nights >= 3 ? 2 : 1;
+        break;
+      default:
+        q = 1;
+    }
+    return Math.max(1, Math.min(99, q));
+  }
+
+  window.openScaleNightsModal = function () {
+    if (!activeTrip) return;
+    const det = detectTripNights();
+    scaleModalState.nights = det.nights;
+    scaleModalState.fromDates = det.fromDates;
+    scaleModalState.traveler = (activeTravelerFilter && activeTravelerFilter !== 'all') ? activeTravelerFilter : 'all';
+    scaleModalState.overrides = {};
+    scaleModalState.unchecked = {};
+
+    const travWrap = document.getElementById('scale-traveler-wrap');
+    const travSel = document.getElementById('scale-traveler-select');
+    const travelers = getTripTravelers();
+    if (travWrap && travSel) {
+      if (travelers.length > 0) {
+        travWrap.classList.remove('hidden');
+        travSel.innerHTML =
+          `<option value="all">${escapeHtml(t('scaleAllTripOpt'))}</option>` +
+          `<option value="__shared__">${escapeHtml(t('travelerShared'))}</option>` +
+          travelers.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+        travSel.value = scaleModalState.traveler;
+      } else {
+        travWrap.classList.add('hidden');
+        scaleModalState.traveler = 'all';
+      }
+    }
+
+    const lCb = document.getElementById('scale-laundry-cb');
+    const kCb = document.getElementById('scale-kidbuf-cb');
+    const spCb = document.getElementById('scale-skip-packed-cb');
+    if (lCb) lCb.checked = scaleModalState.laundryMidway;
+    if (kCb) kCb.checked = scaleModalState.kidBuffer;
+    if (spCb) spCb.checked = scaleModalState.skipPacked;
+
+    renderScaleNightsPreview();
+    const m = document.getElementById('scale-nights-modal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+  };
+
+  window.closeScaleNightsModal = function () {
+    const m = document.getElementById('scale-nights-modal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  };
+
+  window.setScaleNights = function (n) {
+    scaleModalState.nights = Math.max(1, Math.min(60, parseInt(n, 10) || 1));
+    scaleModalState.overrides = {};
+    renderScaleNightsPreview();
+  };
+
+  window.stepScaleNights = function (delta) {
+    setScaleNights(scaleModalState.nights + delta);
+  };
+
+  window.onScaleOptionChanged = function () {
+    scaleModalState.laundryMidway = !!document.getElementById('scale-laundry-cb')?.checked;
+    scaleModalState.kidBuffer = !!document.getElementById('scale-kidbuf-cb')?.checked;
+    scaleModalState.skipPacked = !!document.getElementById('scale-skip-packed-cb')?.checked;
+    const tSel = document.getElementById('scale-traveler-select');
+    if (tSel && !document.getElementById('scale-traveler-wrap')?.classList.contains('hidden')) {
+      scaleModalState.traveler = tSel.value || 'all';
+    }
+    scaleModalState.overrides = {};
+    renderScaleNightsPreview();
+  };
+
+  window.toggleScaleRowInclude = function (itemId, checked) {
+    if (checked) delete scaleModalState.unchecked[itemId];
+    else scaleModalState.unchecked[itemId] = true;
+    updateScaleApplyBtnCount();
+  };
+
+  window.setScaleRowOverride = function (itemId, val) {
+    const q = Math.max(1, Math.min(99, parseInt(val, 10) || 1));
+    scaleModalState.overrides[itemId] = q;
+    delete scaleModalState.unchecked[itemId];
+    updateScaleApplyBtnCount();
+  };
+
+  function getScaleCandidates() {
+    const outbound = getOutboundItems();
+    const out = [];
+    outbound.forEach(it => {
+      if (it.status === 'skipped') return;
+      if (scaleModalState.skipPacked && it.status === 'packed') return;
+      if (scaleModalState.traveler === '__shared__' && it.traveler) return;
+      if (scaleModalState.traveler !== 'all' && scaleModalState.traveler !== '__shared__' && it.traveler !== scaleModalState.traveler) return;
+      const cls = classifyScalableRule(it);
+      if (!cls) return;
+      const suggested = computeSuggestedQty(cls.rule, scaleModalState.nights, scaleModalState.laundryMidway, scaleModalState.kidBuffer);
+      const target = scaleModalState.overrides[it.id] !== undefined ? scaleModalState.overrides[it.id] : suggested;
+      out.push({ item: it, ruleLabel: t(cls.labelKey), currentQty: Math.max(1, it.qty_required || 1), targetQty: target });
+    });
+    return out;
+  }
+
+  function updateScaleApplyBtnCount() {
+    const cands = getScaleCandidates();
+    const selected = cands.filter(c => !scaleModalState.unchecked[c.item.id]);
+    const btn = document.getElementById('scale-apply-btn');
+    if (btn) {
+      btn.textContent = t('scaleApplyBtn', selected.length);
+      btn.disabled = selected.length === 0;
+    }
+  }
+
+  function renderScaleNightsPreview() {
+    const numEl = document.getElementById('scale-nights-val');
+    if (numEl) numEl.textContent = String(scaleModalState.nights);
+    const hintEl = document.getElementById('scale-dates-hint');
+    if (hintEl) {
+      if (scaleModalState.fromDates) {
+        hintEl.textContent = t('scaleFromDatesHint', scaleModalState.nights);
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
+    }
+    document.querySelectorAll('.scale-quick-chip').forEach(btn => {
+      const val = parseInt(btn.dataset.nights || '0', 10);
+      btn.className = val === scaleModalState.nights
+        ? 'scale-quick-chip px-2.5 py-1 rounded-full text-[11px] font-bold border mc-pill-active transition-colors'
+        : 'scale-quick-chip px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors';
+    });
+
+    const cands = getScaleCandidates();
+    const headEl = document.getElementById('scale-preview-heading');
+    if (headEl) headEl.textContent = t('scalePreviewHeading', cands.length);
+    const listEl = document.getElementById('scale-preview-list');
+    if (listEl) {
+      if (!cands.length) {
+        listEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] text-center py-5 px-3">${escapeHtml(t('scaleEmptyHint'))}</div>`;
+      } else {
+        listEl.innerHTML = cands.map(c => {
+          const checked = !scaleModalState.unchecked[c.item.id];
+          const changed = c.targetQty !== c.currentQty;
+          const travDot = c.item.traveler
+            ? `<span class="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]"><span class="w-1.5 h-1.5 rounded-full" style="background-color:${getTravelerColor(c.item.traveler)}"></span>${escapeHtml(c.item.traveler)}</span>`
+            : '';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+              <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScaleRowInclude('${c.item.id}', this.checked)" class="w-4 h-4 rounded accent-[#2F5D46] shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div dir="auto" class="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">${escapeHtml(getLocalizedItemText(c.item))}</div>
+                  <div class="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                    <span>${escapeHtml(c.ruleLabel)}</span>
+                    ${travDot}
+                  </div>
+                </div>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0" dir="ltr">
+                <span class="font-mono text-[11px] text-[var(--text-faint)] tabular-nums">×${c.currentQty}</span>
+                <i class="fa-solid fa-arrow-right text-[9px] text-[var(--text-faint)]"></i>
+                <input type="number" min="1" max="99" value="${c.targetQty}" onchange="setScaleRowOverride('${c.item.id}', this.value)" class="w-14 px-1.5 py-1 rounded-lg bg-[var(--bg-surface)] border ${changed ? 'border-[#2F5D46]/50 dark:border-[#22C55E]/50 text-[#1B432F] dark:text-[#86EFAC]' : 'border-[var(--border-hairline)] text-[var(--text-primary)]'} font-mono text-xs font-bold text-center tabular-nums focus:outline-none" />
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+    updateScaleApplyBtnCount();
+  }
+
+  window.applyScaleNights = async function () {
+    if (!activeTrip) return;
+    const cands = getScaleCandidates().filter(c => !scaleModalState.unchecked[c.item.id]);
+    if (!cands.length) return;
+    const btn = document.getElementById('scale-apply-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const updatedTrip = await apiRequest(`/api/trips/${activeTrip.id}/scale-quantities`, {
+        method: 'POST',
+        body: {
+          items: cands.map(c => ({ item_id: c.item.id, qty_required: c.targetQty }))
+        }
+      });
+      activeTrip = updatedTrip;
+      items = updatedTrip.items || [];
+      laundryBatches = updatedTrip.laundry_batches || [];
+      shoppingItems = updatedTrip.shopping_items || [];
+      closeScaleNightsModal();
+      renderChecklist();
+      renderToBuySection();
+      showToast(t('scaleToastApplied', cands.length, scaleModalState.nights));
+    } catch (err) {
+      showToast(t('toastSaveError', err.message));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  // =========================================================================
+  // FEATURE #2: LEAVE HOME CHECK (TWIN TO HOTEL ROOM CHECK)
+  // =========================================================================
+  let currentSweepMode = 'hotel'; // 'home' | 'hotel'
+  const LH_CUSTOM_KEY = 'setandzip_leave_home_custom_tasks_v1';
+
+  function getLeaveHomeStorageKey() {
+    return `setandzip_leave_home_checked_${activeTrip ? activeTrip.id : 'default'}`;
+  }
+
+  function loadLeaveHomeChecked() {
+    try {
+      const raw = localStorage.getItem(getLeaveHomeStorageKey());
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (_) { return new Set(); }
+  }
+
+  function saveLeaveHomeChecked(set) {
+    try { localStorage.setItem(getLeaveHomeStorageKey(), JSON.stringify(Array.from(set))); } catch (_) {}
+  }
+
+  function loadCustomLeaveHomeTasks() {
+    try {
+      const raw = localStorage.getItem(LH_CUSTOM_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(x => x && x.id && x.text) : [];
+    } catch (_) { return []; }
+  }
+
+  function saveCustomLeaveHomeTasks(arr) {
+    try { localStorage.setItem(LH_CUSTOM_KEY, JSON.stringify(arr)); } catch (_) {}
+  }
+
+  function getAllLeaveHomeZones() {
+    const langPack = (I18N[currentLang] && I18N[currentLang].leaveHomeZones) || I18N.en.leaveHomeZones;
+    const order = [
+      { id: 'kitchen', icon: 'fa-kitchen-set' },
+      { id: 'power', icon: 'fa-plug-circle-bolt' },
+      { id: 'security', icon: 'fa-shield-halved' },
+      { id: 'homecare', icon: 'fa-seedling' },
+      { id: 'door', icon: 'fa-key' }
+    ];
+    const zones = order.map(z => ({
+      id: z.id,
+      icon: z.icon,
+      name: langPack[z.id].name,
+      tasks: langPack[z.id].tasks.map(tk => ({ ...tk, custom: false }))
+    }));
+    const custom = loadCustomLeaveHomeTasks();
+    if (custom.length > 0) {
+      zones.push({
+        id: 'custom',
+        icon: 'fa-house-user',
+        name: t('leaveHomeCustomZone'),
+        tasks: custom.map(tk => ({ ...tk, custom: true }))
+      });
+    }
+    return zones;
+  }
+
+  window.updateLeaveHomeRailBadge = function () {
+    const badge = document.getElementById('rail-leave-home-badge');
+    if (!badge || !activeTrip) return;
+    const zones = getAllLeaveHomeZones();
+    const total = zones.reduce((acc, z) => acc + z.tasks.length, 0);
+    const checked = loadLeaveHomeChecked();
+    let done = 0;
+    zones.forEach(z => z.tasks.forEach(tk => { if (checked.has(tk.id)) done++; }));
+    if (done === 0) {
+      badge.classList.add('hidden');
+    } else if (done >= total && total > 0) {
+      badge.className = 'font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)]';
+      badge.textContent = '✓ 100%';
+    } else {
+      badge.className = 'font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)]';
+      badge.textContent = `${done}/${total}`;
+    }
+  };
+
+  window.switchSweepModalMode = function (mode) {
+    currentSweepMode = mode === 'home' ? 'home' : 'hotel';
+    const isHome = currentSweepMode === 'home';
+
+    const tabHome = document.getElementById('sweep-mode-tab-home');
+    const tabHotel = document.getElementById('sweep-mode-tab-hotel');
+    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#1F3A2E] shadow-xs inline-flex items-center gap-1.5 transition-all';
+    const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white/80 hover:text-white hover:bg-white/10 inline-flex items-center gap-1.5 transition-all';
+    if (tabHome) tabHome.className = isHome ? activeCls : inactiveCls;
+    if (tabHotel) tabHotel.className = !isHome ? activeCls : inactiveCls;
+
+    const iconEl = document.getElementById('sweep-modal-header-icon');
+    const titleEl = document.getElementById('sweep-modal-title-text');
+    const subEl = document.getElementById('sweep-modal-subtitle-text');
+    if (iconEl) iconEl.className = isHome ? 'fa-solid fa-house-lock' : 'fa-solid fa-door-open';
+    if (titleEl) titleEl.textContent = isHome ? t('leaveHomeModalTitle') : t('sweepModalTitle');
+    if (subEl) subEl.textContent = isHome ? t('leaveHomeModalSubtitle') : t('sweepModalSubtitle');
+
+    const hotelToolbar = document.getElementById('sweep-hotel-toolbar');
+    const hotelBody = document.getElementById('sweep-hotel-body');
+    const hotelFooter = document.getElementById('sweep-hotel-footer');
+    const homeBody = document.getElementById('sweep-home-body');
+    const homeFooter = document.getElementById('sweep-home-footer');
+    const clockDesktop = document.getElementById('sweep-clock-btn-desktop');
+    const clockMobile = document.getElementById('sweep-clock-btn-mobile');
+    const metaRow = document.getElementById('sweep-clock-meta-row');
+    const ignoredBadge = document.getElementById('sweep-ignored-badge');
+
+    if (hotelToolbar) hotelToolbar.classList.toggle('hidden', isHome);
+    if (hotelBody) hotelBody.classList.toggle('hidden', isHome);
+    if (hotelFooter) hotelFooter.classList.toggle('hidden', isHome);
+    if (homeBody) homeBody.classList.toggle('hidden', !isHome);
+    if (homeFooter) homeFooter.classList.toggle('hidden', !isHome);
+    if (clockDesktop) clockDesktop.classList.toggle('hidden', isHome);
+    if (clockMobile) clockMobile.classList.toggle('hidden', isHome);
+    if (metaRow) metaRow.classList.toggle('hidden', isHome);
+    if (ignoredBadge) ignoredBadge.classList.toggle('hidden', isHome);
+
+    if (isHome) {
+      renderLeaveHomeCheck();
+    } else {
+      renderCheckoutSweep();
+      renderSweepClockUI();
+    }
+  };
+
+  window.openLeaveHomeCheckModal = function () {
+    if (!activeTrip) return;
+    const badge = document.getElementById('sweep-trip-badge');
+    if (badge) badge.textContent = activeTrip.title || '';
+    const modal = document.getElementById('checkout-sweep-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    switchSweepModalMode('home');
+  };
+
+  window.toggleLeaveHomeTask = function (taskId) {
+    const checked = loadLeaveHomeChecked();
+    const nextOn = !checked.has(taskId);
+    if (nextOn) checked.add(taskId);
+    else checked.delete(taskId);
+    saveLeaveHomeChecked(checked);
+    if (typeof playStatusSound === 'function') playStatusSound(nextOn ? 'packed' : 'pending');
+    renderLeaveHomeCheck();
+    updateLeaveHomeRailBadge();
+  };
+
+  window.handleAddCustomLeaveHomeTask = function (e) {
+    e.preventDefault();
+    const inp = document.getElementById('leave-home-custom-input');
+    const txt = (inp ? inp.value : '').trim();
+    if (!txt) return;
+    const list = loadCustomLeaveHomeTasks();
+    list.push({ id: 'lhc_' + Date.now().toString(36), text: txt });
+    saveCustomLeaveHomeTasks(list);
+    if (inp) inp.value = '';
+    renderLeaveHomeCheck();
+    updateLeaveHomeRailBadge();
+    showToast(t('leaveHomeToastAdded'));
+  };
+
+  window.deleteCustomLeaveHomeTask = function (taskId) {
+    const list = loadCustomLeaveHomeTasks().filter(x => x.id !== taskId);
+    saveCustomLeaveHomeTasks(list);
+    const checked = loadLeaveHomeChecked();
+    checked.delete(taskId);
+    saveLeaveHomeChecked(checked);
+    renderLeaveHomeCheck();
+    updateLeaveHomeRailBadge();
+  };
+
+  window.resetLeaveHomeCheck = function () {
+    saveLeaveHomeChecked(new Set());
+    renderLeaveHomeCheck();
+    updateLeaveHomeRailBadge();
+    showToast(t('leaveHomeToastReset'));
+  };
+
+  window.renderLeaveHomeCheck = function () {
+    const zones = getAllLeaveHomeZones();
+    const checked = loadLeaveHomeChecked();
+    let total = 0;
+    let done = 0;
+    zones.forEach(z => z.tasks.forEach(tk => {
+      total++;
+      if (checked.has(tk.id)) done++;
+    }));
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    const pctEl = document.getElementById('sweep-progress-pct');
+    const lblEl = document.getElementById('sweep-progress-label');
+    const fillEl = document.getElementById('sweep-progress-fill');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (lblEl) lblEl.textContent = t('leaveHomeProgressLabel', done, total);
+    if (fillEl) fillEl.style.width = `${pct}%`;
+
+    const doneBanner = document.getElementById('leave-home-complete-banner');
+    if (doneBanner) doneBanner.classList.toggle('hidden', !(total > 0 && done === total));
+
+    const container = document.getElementById('leave-home-zones-container');
+    if (!container) return;
+    container.innerHTML = zones.map(z => {
+      const zDone = z.tasks.filter(tk => checked.has(tk.id)).length;
+      const isZDone = z.tasks.length > 0 && zDone === z.tasks.length;
+      return `
+        <section class="mc-card ${isZDone ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+          <div class="px-4 py-2.5 ${isZDone ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)]'} border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${isZDone
+                ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>`
+                : `<i class="fa-solid ${z.icon} text-xs text-[#B8522E] dark:text-[#22C55E] shrink-0"></i>`
+              }
+              <h4 class="nordic-serif text-sm font-semibold ${isZDone ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'} truncate">${escapeHtml(z.name)}</h4>
+            </div>
+            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isZDone ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${zDone}/${z.tasks.length}</span>
+          </div>
+          <div class="divide-y divide-[var(--border-hairline)]">
+            ${z.tasks.map(tk => {
+              const isChecked = checked.has(tk.id);
+              return `
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors">
+                  <button type="button" onclick="toggleLeaveHomeTask('${tk.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-start">
+                    <span class="check-pop w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 ${isChecked ? 'bg-[var(--accent-done)] border-[var(--accent-done)] text-white dark:text-[#0E1014] rounded-full' : 'border-[var(--border-strong)] dark:border-white/30 bg-transparent'}">
+                      ${isChecked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                    </span>
+                    <span dir="auto" class="text-sm font-medium ${isChecked ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(tk.text)}</span>
+                  </button>
+                  ${tk.custom ? `<button type="button" onclick="deleteCustomLeaveHomeTask('${tk.id}')" class="w-7 h-7 rounded-lg text-[var(--text-faint)] hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+  };
+
+  // Keep rail badge synced whenever checklist renders or language switches
+  if (typeof renderChecklist === 'function') {
+    const _origRenderChecklist = renderChecklist;
+    window.renderChecklist = function () {
+      _origRenderChecklist();
+      updateLeaveHomeRailBadge();
+    };
+  }
+  if (typeof openCheckoutSweepModal === 'function') {
+    const _origOpenSweep = openCheckoutSweepModal;
+    window.openCheckoutSweepModal = function (initialZone = 'all', focusBatchId = null) {
+      const packedItems = getSweepItems();
+      if (packedItems.length === 0 && laundryBatches.length === 0) {
+        // Gracefully open directly into Leaving Home mode if nothing is packed yet!
+        openLeaveHomeCheckModal();
+        return;
+      }
+      _origOpenSweep(initialZone, focusBatchId);
+      switchSweepModalMode('hotel');
+    };
+  }
+  if (typeof applyLanguageToDOM === 'function') {
+    const _origApplyLang = applyLanguageToDOM;
+    window.applyLanguageToDOM = function () {
+      _origApplyLang();
+      const modal = document.getElementById('checkout-sweep-modal');
+      if (modal && !modal.classList.contains('hidden') && currentSweepMode === 'home') {
+        switchSweepModalMode('home');
+      }
+    };
+  }
+})();

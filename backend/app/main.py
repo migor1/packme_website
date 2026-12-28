@@ -99,6 +99,7 @@ from app.schemas import (
     TripDetailResponse,
     TripProgressSummary,
     TripResetRequest,
+    TripScaleQuantitiesRequest,
     TripShareLinkCreate,
     TripShareLinkResponse,
     TripSummaryResponse,
@@ -1885,6 +1886,46 @@ def bulk_create_items(
     return [ChecklistItemResponse.model_validate(it) for it in created]
 
 
+@app.post("/api/trips/{trip_id}/scale-quantities", response_model=TripDetailResponse)
+def scale_trip_item_quantities(
+    trip_id: uuid.UUID,
+    payload: TripScaleQuantitiesRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Bulk update qty_required across selected trip items (used by Scale by Nights)."""
+    trip = get_owned_trip_or_404(db, trip_id, user)
+    by_id = {it.id: it for it in trip.items}
+    now = utcnow()
+    for entry in payload.items:
+        item = by_id.get(entry.item_id)
+        if not item or item.status == "skipped":
+            continue
+        new_req = max(1, min(99, entry.qty_required))
+        old_req = max(1, item.qty_required or 1)
+        old_pk = item.qty_packed or 0
+        if item.status == "packed":
+            # Preserve how many were already packed if scaling up; clamp if scaling down
+            kept_pk = min(new_req, max(old_pk, old_req))
+            item.qty_required = new_req
+            item.qty_packed = kept_pk
+            if kept_pk < new_req:
+                item.status = "pending"
+        else:
+            item.qty_required = new_req
+            item.qty_packed = min(old_pk, new_req)
+            if item.qty_packed >= new_req and old_pk > 0:
+                item.status = "packed"
+        item.updated_at = now
+
+    db.flush()
+    db.refresh(trip, attribute_names=["items"])
+    sync_trip_completion_timestamp(trip, trip.items)
+    db.commit()
+    refreshed = get_owned_trip_or_404(db, trip.id, user)
+    return serialize_trip_detail(refreshed)
+
+
 @app.patch("/api/items/{item_id}", response_model=ChecklistItemResponse)
 def update_item(
     item_id: uuid.UUID,
@@ -2960,6 +3001,10 @@ if _frontend_dir.exists():
     @app.get("/i18n-extra.js", include_in_schema=False)
     def serve_i18n_extra():
         return FileResponse(_frontend_dir / "i18n-extra.js", media_type="application/javascript")
+
+    @app.get("/features-family.js", include_in_schema=False)
+    def serve_features_family():
+        return FileResponse(_frontend_dir / "features-family.js", media_type="application/javascript")
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

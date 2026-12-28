@@ -1180,9 +1180,13 @@
               <i class="fa-solid fa-chevron-down text-[9px] opacity-65"></i>
             </button>
             <div id="account-menu-popover" class="hidden absolute top-full end-0 mt-2 w-56 mc-card shadow-2xl p-1.5 z-50 text-xs">
-              <div class="px-2.5 py-2 border-b border-[var(--border-hairline)] mb-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                <span id="header-health-dot" class="w-1.5 h-1.5 rounded-full bg-[#22C55E] inline-block shrink-0"></span>
-                <span id="header-db-status" class="truncate" data-i18n="cloudSyncSubtitle">מסונכרן לענן</span>
+              <div class="px-2.5 py-2 border-b border-[var(--border-hairline)] mb-1">
+                <div id="account-menu-name" dir="auto" class="text-xs font-bold text-[var(--text-primary)] truncate"></div>
+                <div id="account-menu-email" dir="ltr" class="text-[11px] text-[var(--text-muted)] truncate mt-0.5 text-start"></div>
+                <div id="account-offline-banner" class="hidden mt-1.5 px-2 py-1 rounded-md bg-amber-500/12 border border-amber-500/30 text-[10px] font-semibold text-[#B45309] dark:text-[#FBBF24] flex items-center gap-1.5">
+                  <span id="header-health-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                  <span id="header-db-status" class="truncate" data-i18n="cloudSyncDisconnected"></span>
+                </div>
               </div>
               <button type="button" onclick="toggleSound()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center justify-between gap-2 transition-colors">
                 <span class="flex items-center gap-2"><i id="icon-sound" class="fa-solid fa-volume-high text-xs text-[var(--text-muted)] w-4"></i><span data-i18n="soundTooltip">צלילי מערכת</span></span>
@@ -1202,7 +1206,7 @@
               </button>
               <button type="button" onclick="closeAccountMenu(); openFeedbackModal()" class="w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors">
                 <i class="fa-regular fa-comment-dots text-xs text-[var(--text-muted)] w-4"></i>
-                <span data-i18n="fbPillBtn">משוב</span>
+                <span data-i18n="fbFabLabel">משוב</span>
               </button>
               <div class="my-1 border-t border-[var(--border-hairline)]"></div>
               <button type="button" onclick="closeAccountMenu(); handleLogout()" class="w-full px-2.5 py-2 rounded-lg text-start text-rose-500 hover:bg-rose-500/10 flex items-center gap-2 font-semibold transition-colors">
@@ -1302,10 +1306,19 @@
 
             <div id="rail-attention-rows" class="space-y-1.5 text-xs"></div>
 
-            <button id="rail-sweep-cta" type="button" onclick="openCheckoutSweepModal()" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-between gap-2 transition-colors">
-              <span id="rail-sweep-cta-label" data-i18n="mcOpenSweepBtn">התחל בדיקת חדר</span>
-              <i class="fa-solid fa-arrow-right rtl:rotate-180 text-[10px] opacity-75"></i>
-            </button>
+            <div class="space-y-1.5">
+              <button id="rail-sweep-cta" type="button" onclick="openCheckoutSweepModal()" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-between gap-2 transition-colors">
+                <span id="rail-sweep-cta-label" data-i18n="mcOpenSweepBtn">התחל בדיקת חדר</span>
+                <i class="fa-solid fa-arrow-right rtl:rotate-180 text-[10px] opacity-75"></i>
+              </button>
+              <button id="rail-leave-home-cta" type="button" onclick="openLeaveHomeCheckModal()" class="w-full px-3 py-2 rounded-lg bg-transparent hover:bg-[var(--bg-surface-hover)] border border-dashed border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-between gap-2 transition-colors">
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <i class="fa-solid fa-house-lock text-[11px] text-[#2F5D46] dark:text-[#4ADE80] shrink-0"></i>
+                  <span data-i18n="leaveHomeRailBtn" class="truncate">בדיקת בית לפני יציאה</span>
+                </span>
+                <span id="rail-leave-home-badge" class="hidden shrink-0"></span>
+              </button>
+            </div>
           </section>
 
           <!-- RAIL CARD 4: Quick "Next time..." Household Memory Note -->
@@ -2244,6 +2257,82 @@
     </div>
   </div>
 
+  <!-- Auto-Scale Quantities by Nights Modal -->
+  <div id="scale-nights-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#15181F] w-full max-w-lg max-h-[90vh] rounded-2xl border border-[var(--border-hairline)] shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--border-hairline)] shrink-0">
+        <h3 class="nordic-serif font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+          <i class="fa-solid fa-calendar-days text-[#B8522E] dark:text-[#22C55E] text-sm"></i>
+          <span data-i18n="scaleModalTitle">חישוב כמויות לפי לילות</span>
+        </h3>
+        <button type="button" onclick="closeScaleNightsModal()" class="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <p class="text-xs text-[var(--text-muted)] leading-relaxed" data-i18n="scaleModalDesc"></p>
+
+        <!-- Nights Stepper + Quick Chips -->
+        <div class="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--text-primary)]" data-i18n="scaleNightsLabel">כמה לילות?</div>
+              <div id="scale-dates-hint" class="hidden text-[11px] text-[#2F5D46] dark:text-[#4ADE80] font-medium mt-0.5"></div>
+            </div>
+            <div class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden" dir="ltr">
+              <button type="button" onclick="stepScaleNights(-1)" class="w-9 h-9 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">−</button>
+              <span id="scale-nights-val" class="w-11 text-center font-mono text-base font-bold text-[var(--text-primary)] tabular-nums">4</span>
+              <button type="button" onclick="stepScaleNights(1)" class="w-9 h-9 flex items-center justify-center text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">+</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-nights="2" onclick="setScaleNights(2)" class="scale-quick-chip">2</button>
+            <button type="button" data-nights="4" onclick="setScaleNights(4)" class="scale-quick-chip">4</button>
+            <button type="button" data-nights="7" onclick="setScaleNights(7)" class="scale-quick-chip">7</button>
+            <button type="button" data-nights="10" onclick="setScaleNights(10)" class="scale-quick-chip">10</button>
+            <button type="button" data-nights="14" onclick="setScaleNights(14)" class="scale-quick-chip">14</button>
+          </div>
+        </div>
+
+        <!-- Family Options: Midway Laundry, Kid Spill Buffer, Skip Packed, Traveler Scope -->
+        <div class="space-y-2">
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] cursor-pointer select-none">
+            <input id="scale-laundry-cb" type="checkbox" onchange="onScaleOptionChanged()" class="mt-0.5 w-4 h-4 rounded accent-[#2F5D46] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="scaleLaundryLabel">יש מכונת כביסה באמצע הטיול</div>
+              <div class="text-[11px] text-[var(--text-muted)]" data-i18n="scaleLaundrySub">מצמצם כמויות ביגוד בערך בחצי</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] cursor-pointer select-none">
+            <input id="scale-kidbuf-cb" type="checkbox" checked onchange="onScaleOptionChanged()" class="mt-0.5 w-4 h-4 rounded accent-[#B8522E] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="scaleKidBufferLabel">ספייר לילדים (+2)</div>
+              <div class="text-[11px] text-[var(--text-muted)]" data-i18n="scaleKidBufferSub">מוסיף 2 חולצות, תחתונים וגרביים להחלפה</div>
+            </div>
+          </label>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <label class="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
+              <input id="scale-skip-packed-cb" type="checkbox" checked onchange="onScaleOptionChanged()" class="w-3.5 h-3.5 rounded accent-[#2F5D46]" />
+              <span data-i18n="scaleSkipPackedLabel">אל תשנה פריטים שכבר נארזו</span>
+            </label>
+            <div id="scale-traveler-wrap" class="hidden inline-flex items-center gap-1.5 text-xs">
+              <span class="text-[var(--text-muted)]" data-i18n="scaleTravelerLabel">על מי להחיל</span>
+              <select id="scale-traveler-select" onchange="onScaleOptionChanged()" class="px-2 py-1 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Editable Preview -->
+        <div class="space-y-2">
+          <div id="scale-preview-heading" class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]"></div>
+          <div id="scale-preview-list" class="space-y-1.5 max-h-56 overflow-y-auto pe-0.5"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[var(--border-hairline)] flex items-center justify-end gap-2 shrink-0 bg-[var(--bg-surface)]">
+        <button type="button" onclick="closeScaleNightsModal()" class="mc-btn-ghost px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="cancelBtn">ביטול</button>
+        <button id="scale-apply-btn" type="button" onclick="applyScaleNights()" class="mc-cta px-5 py-2 rounded-xl text-xs font-bold disabled:opacity-40 transition-opacity"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Manage Bags Modal (optional named suitcases / bags per trip) -->
   <div id="bags-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-[#15181F] w-full max-w-md rounded-2xl border border-[var(--border-hairline)] shadow-2xl overflow-hidden">
@@ -2447,14 +2536,14 @@
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-[#22C55E]/20 border border-[#22C55E]/40 text-[#22C55E] flex items-center justify-center text-base shrink-0">
-              <i class="fa-solid fa-door-open"></i>
+              <i id="sweep-modal-header-icon" class="fa-solid fa-door-open"></i>
             </div>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="nordic-serif font-bold text-base sm:text-lg text-white" data-i18n="sweepModalTitle">בדיקת חדר לפני יציאה</h3>
+                <h3 id="sweep-modal-title-text" class="nordic-serif font-bold text-base sm:text-lg text-white" data-i18n="sweepModalTitle">בדיקת חדר לפני יציאה</h3>
                 <span id="sweep-trip-badge" dir="auto" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-white/90 truncate max-w-[200px]"></span>
               </div>
-              <p class="text-[11px] sm:text-xs text-white/75 mt-0.5" data-i18n="sweepModalSubtitle">מציג רק פריטים שסומנו כ״נארז״ בטיול זה (ללא ״לא נדרש״) — עבור אזור-אזור לפני נעילת הדלת</p>
+              <p id="sweep-modal-subtitle-text" class="text-[11px] sm:text-xs text-white/75 mt-0.5" data-i18n="sweepModalSubtitle">מציג רק פריטים שסומנו כ״נארז״ בטיול זה (ללא ״לא נדרש״) — עבור אזור-אזור לפני נעילת הדלת</p>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -2478,6 +2567,18 @@
             </button>
             <button onclick="closeCheckoutSweepModal()" aria-label="Close" class="w-8 h-8 rounded-lg text-white/75 hover:text-white hover:bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
           </div>
+        </div>
+
+        <!-- Twin Check Switcher: Leaving Home | Hotel Room Check -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-black/20 border border-white/15 gap-1">
+          <button id="sweep-mode-tab-home" type="button" onclick="switchSweepModalMode('home')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white/80 hover:text-white hover:bg-white/10 inline-flex items-center gap-1.5 transition-all">
+            <i class="fa-solid fa-house-lock text-[11px]"></i>
+            <span data-i18n="sweepTabHome">לפני יציאה מהבית</span>
+          </button>
+          <button id="sweep-mode-tab-hotel" type="button" onclick="switchSweepModalMode('hotel')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#1F3A2E] shadow-xs inline-flex items-center gap-1.5 transition-all">
+            <i class="fa-solid fa-door-open text-[11px]"></i>
+            <span data-i18n="sweepTabHotel">בדיקת חדר במלון</span>
+          </button>
         </div>
 
         <!-- Sweep Progress Bar + Mobile Clock + Checkout Countdown & Home Time Strip -->
@@ -2517,7 +2618,7 @@
       </div>
 
       <!-- Top Action Bar (+ Sent Laundry & + Bought on trip) + Wrapping Zone Pills (zero clipping!) -->
-      <div class="px-4 sm:px-5 py-3 bg-white dark:bg-[#15181F] border-b border-[#E2DDD3] dark:border-[#2A303C] space-y-2.5 shrink-0">
+      <div id="sweep-hotel-toolbar" class="px-4 sm:px-5 py-3 bg-white dark:bg-[#15181F] border-b border-[#E2DDD3] dark:border-[#2A303C] space-y-2.5 shrink-0">
         <!-- Row 1: Quick Return-Trip Additions -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wide text-[#676C66] dark:text-[#94A3B8]" data-i18n="sweepZonesBarLabel">אזורים בחדר</span>
@@ -2687,8 +2788,8 @@
         </div>
       </div>
 
-      <!-- Scrollable Zones & Items Content -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <!-- Scrollable Zones & Items Content (Hotel Mode) -->
+      <div id="sweep-hotel-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
         <!-- 100% Room Cleared Celebration Banner -->
         <div id="sweep-complete-banner" class="hidden rounded-2xl bg-gradient-to-r from-[#264D3A] to-[#2F5D46] text-white p-4 shadow-md border border-[#34D399]/40">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -2709,8 +2810,28 @@
         <div id="sweep-zones-container" class="space-y-3.5"></div>
       </div>
 
-      <!-- Footer -->
-      <div class="px-5 py-3.5 bg-white dark:bg-[#15181F] border-t border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- Scrollable Zones & Tasks Content (Leave Home Check Mode) -->
+      <div id="sweep-home-body" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div id="leave-home-complete-banner" class="hidden rounded-2xl bg-gradient-to-r from-[#264D3A] to-[#2F5D46] text-white p-4 shadow-md border border-[#34D399]/40">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-house-circle-check"></i></div>
+            <div>
+              <div class="font-bold text-sm sm:text-base" data-i18n="leaveHomeDoneTitle"></div>
+              <p class="text-xs text-emerald-100 mt-0.5" data-i18n="leaveHomeDoneDesc"></p>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="handleAddCustomLeaveHomeTask(event)" class="flex items-center gap-2">
+          <input id="leave-home-custom-input" dir="auto" type="text" maxlength="120" data-i18n-placeholder="leaveHomeAddPlaceholder" class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#15181F] border border-[var(--border-hairline)] focus:border-[var(--border-strong)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none" />
+          <button type="submit" class="mc-cta px-4 py-2 rounded-xl text-xs font-bold shrink-0" data-i18n="leaveHomeAddBtn">הוסף</button>
+        </form>
+
+        <div id="leave-home-zones-container" class="space-y-3.5"></div>
+      </div>
+
+      <!-- Footer (Hotel Mode) -->
+      <div id="sweep-hotel-footer" class="px-5 py-3.5 bg-white dark:bg-[#15181F] border-t border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button onclick="confirmRestartCheckoutSweep()" class="px-3 py-2 rounded-xl text-xs font-semibold text-[#676C66] dark:text-[#94A3B8] hover:bg-[#F3EFE7] dark:hover:bg-[#1A1E27] flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-rotate-left text-[11px]"></i>
           <span data-i18n="sweepRestartBtn">אפס סריקה (מלון חדש)</span>
@@ -2718,6 +2839,15 @@
         <div class="flex items-center gap-2">
           <button onclick="closeCheckoutSweepModal()" class="btn-sweep-close px-4 py-2 rounded-xl bg-[#B8522E] dark:bg-[#22C55E] text-white dark:text-[#0E1014] text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity" data-i18n="sweepCloseBtn">סגור (התקדמות נשמרת)</button>
         </div>
+      </div>
+
+      <!-- Footer (Leave Home Mode) -->
+      <div id="sweep-home-footer" class="hidden px-5 py-3.5 bg-white dark:bg-[#15181F] border-t border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="resetLeaveHomeCheck()" class="px-3 py-2 rounded-xl text-xs font-semibold text-[#676C66] dark:text-[#94A3B8] hover:bg-[#F3EFE7] dark:hover:bg-[#1A1E27] flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-rotate-left text-[11px]"></i>
+          <span data-i18n="leaveHomeResetBtn">אפס בדיקת בית</span>
+        </button>
+        <button type="button" onclick="closeCheckoutSweepModal()" class="btn-sweep-close px-4 py-2 rounded-xl bg-[#B8522E] dark:bg-[#22C55E] text-white dark:text-[#0E1014] text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity" data-i18n="sweepCloseBtn">סגור (התקדמות נשמרת)</button>
       </div>
     </div>
   </div>
@@ -3332,12 +3462,12 @@
         customCatNamePlaceholder: 'שם קטגוריה (למשל: ציוד תינוק, חוף ובריכה...)',
         customCatEmptyHint: 'עדיין לא נוספו קטגוריות אישיות. בחרו רעיון למעלה או הקלידו שם.',
         customCatIdeas: [
-          { name: 'ציוד תינוק ופעוט', icon: 'fa-baby-carriage' },
           { name: 'משחקים וחטיפים לילדים', icon: 'fa-puzzle-piece' },
-          { name: 'חוף ובריכה', icon: 'fa-umbrella-beach' },
-          { name: 'סקי וציוד חורף', icon: 'fa-snowflake' },
-          { name: 'תרופות ועזרה ראשונה', icon: 'fa-kit-medical' },
           { name: 'מסמכים וכרטיסים', icon: 'fa-passport' },
+          { name: 'תרופות ועזרה ראשונה', icon: 'fa-kit-medical' },
+          { name: 'קמפינג וטיול רכב', icon: 'fa-campground' },
+          { name: 'כושר וספורט', icon: 'fa-dumbbell' },
+          { name: 'עבודה ולימודים', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `נוספה קטגוריה: "${n}" ✓`,
         toastCustomCatRemoved: (n) => `הקטגוריה "${n}" הוסרה`,
@@ -4116,12 +4246,12 @@
         customCatNamePlaceholder: 'Название категории (напр.: Пляж и бассейн...)',
         customCatEmptyHint: 'Своих категорий пока нет. Выберите идею выше или введите название.',
         customCatIdeas: [
-          { name: 'Малыш и коляска', icon: 'fa-baby-carriage' },
           { name: 'Игрушки и перекусы', icon: 'fa-puzzle-piece' },
-          { name: 'Пляж и бассейн', icon: 'fa-umbrella-beach' },
-          { name: 'Лыжи и зима', icon: 'fa-snowflake' },
-          { name: 'Аптечка', icon: 'fa-kit-medical' },
           { name: 'Документы и билеты', icon: 'fa-passport' },
+          { name: 'Аптечка', icon: 'fa-kit-medical' },
+          { name: 'Кемпинг и авто', icon: 'fa-campground' },
+          { name: 'Спорт и фитнес', icon: 'fa-dumbbell' },
+          { name: 'Работа и учёба', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `Категория добавлена: «${n}» ✓`,
         toastCustomCatRemoved: (n) => `Категория «${n}» удалена`,
@@ -4903,12 +5033,12 @@
         customCatNamePlaceholder: 'Category name (e.g., Baby Gear, Beach & Pool...)',
         customCatEmptyHint: 'No custom categories yet. Pick an idea above or type a name.',
         customCatIdeas: [
-          { name: 'Baby & Toddler', icon: 'fa-baby-carriage' },
           { name: 'Kids Toys & Snacks', icon: 'fa-puzzle-piece' },
-          { name: 'Beach & Pool', icon: 'fa-umbrella-beach' },
-          { name: 'Ski & Winter', icon: 'fa-snowflake' },
-          { name: 'Meds & First Aid', icon: 'fa-kit-medical' },
           { name: 'Documents & Tickets', icon: 'fa-passport' },
+          { name: 'Meds & First Aid', icon: 'fa-kit-medical' },
+          { name: 'Camping & Road Trip', icon: 'fa-campground' },
+          { name: 'Gym & Sports', icon: 'fa-dumbbell' },
+          { name: 'Work & Study', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `Added category "${n}" ✓`,
         toastCustomCatRemoved: (n) => `Removed category "${n}"`,
@@ -5354,6 +5484,66 @@
       return ids;
     }
 
+    const BUILTIN_CUSTOM_CAT_TRANSLATIONS = [
+      { he: 'ציוד תינוק ופעוט', ru: 'Малыш и коляска', en: 'Baby & Toddler', fr: 'Bébé & tout-petit', es: 'Bebé y pequeños' },
+      { he: 'משחקים וחטיפים לילדים', ru: 'Игрушки и перекусы', en: 'Kids Toys & Snacks', fr: 'Jeux & goûters enfants', es: 'Juegos y snacks' },
+      { he: 'חוף ובריכה', ru: 'Пляж и бассейн', en: 'Beach & Pool', fr: 'Plage & piscine', es: 'Playa y piscina' },
+      { he: 'סקי וציוד חורף', ru: 'Лыжи и зима', en: 'Ski & Winter', fr: 'Ski & hiver', es: 'Esquí e invierno' },
+      { he: 'תרופות ועזרה ראשונה', ru: 'Аптечка', en: 'Meds & First Aid', fr: 'Pharmacie & soins', es: 'Botiquín y salud' },
+      { he: 'מסמכים וכרטיסים', ru: 'Документы и билеты', en: 'Documents & Tickets', fr: 'Documents & billets', es: 'Documentos y billetes' },
+      { he: 'קמפינג וטיול רכב', ru: 'Кемпинг и авто', en: 'Camping & Road Trip', fr: 'Camping & route', es: 'Camping y carretera' },
+      { he: 'כושר וספורט', ru: 'Спорт и фитнес', en: 'Gym & Sports', fr: 'Sport & fitness', es: 'Deporte y gimnasio' },
+      { he: 'עבודה ולימודים', ru: 'Работа и учёба', en: 'Work & Study', fr: 'Travail & études', es: 'Trabajo y estudio' }
+    ];
+
+    const DEFAULT_MASTER_TITLES = [
+      { he: 'רשימת האריזה האישית שלי', ru: 'Мой личный список', en: 'My Personal Packing List', fr: 'Ma liste personnelle', es: 'Mi lista personal de equipaje' },
+      { he: 'רשימת חופשה בסיסית', ru: 'Базовый список для отпуска', en: 'All-Around Vacation Starter', fr: 'Liste vacances polyvalente', es: 'Lista base de vacaciones' }
+    ];
+    const DEFAULT_MASTER_DESCS = [
+      {
+        he: 'רשימת המאסטר האישית שלך — ניתן לערוך ולהשתמש בה לכל טיול עתידי.',
+        ru: 'Ваш личный мастер-список — редактируйте и используйте для будущих поездок.',
+        en: 'Your personal master packing list — edit freely and launch any future trip from it.',
+        fr: 'Votre liste modèle personnelle — modifiez-la librement pour vos futurs voyages.',
+        es: 'Tu lista maestra personal — edítala libremente y úsala en futuros viajes.'
+      },
+      {
+        he: 'רשימת פתיחה כללית — ניתן לערוך או לשכפל תבניות נוספות מספריית התבניות.',
+        ru: 'Универсальный стартовый шаблон — редактируйте или клонируйте другие шаблоны.',
+        en: 'General starter packing list — customize freely or clone more templates anytime.',
+        fr: 'Modèle de départ équilibré — personnalisez-le ou clonez d’autres listes.',
+        es: 'Plantilla general de inicio — personalízala o clona más plantillas.'
+      }
+    ];
+
+    function getLocalizedCustomCategoryName(rawName) {
+      const clean = String(rawName || '').trim();
+      if (!clean) return clean;
+      for (const entry of BUILTIN_CUSTOM_CAT_TRANSLATIONS) {
+        if (Object.values(entry).includes(clean)) {
+          return entry[currentLang] || entry.en || clean;
+        }
+      }
+      return clean;
+    }
+
+    function getLocalizedMasterTitle(ml) {
+      const raw = (ml && ml.title) ? String(ml.title).trim() : '';
+      for (const entry of DEFAULT_MASTER_TITLES) {
+        if (Object.values(entry).includes(raw)) return entry[currentLang] || entry.en || raw;
+      }
+      return raw;
+    }
+
+    function getLocalizedMasterDesc(ml) {
+      const raw = (ml && ml.description) ? String(ml.description).trim() : '';
+      for (const entry of DEFAULT_MASTER_DESCS) {
+        if (Object.values(entry).includes(raw)) return entry[currentLang] || entry.en || raw;
+      }
+      return raw;
+    }
+
     function getCategoryMeta(catId) {
       if (CATEGORY_STYLES[catId]) {
         const style = CATEGORY_STYLES[catId];
@@ -5361,7 +5551,8 @@
         return { ...style, name: names.name, sub: names.sub, isCustom: false };
       }
       const custom = (customCategories || []).find(c => c.id === catId);
-      const label = custom ? custom.name : String(catId || 'Other').replace(/^cat_/, '').replace(/[_-]+/g, ' ');
+      const rawLabel = custom ? custom.name : String(catId || 'Other').replace(/^cat_/, '').replace(/[_-]+/g, ' ');
+      const label = getLocalizedCustomCategoryName(rawLabel);
       const icon = (custom && custom.icon) ? custom.icon : 'fa-tag';
       return {
         id: catId || 'flight',
@@ -5498,6 +5689,10 @@
         if (currentSection === 'tobuy') renderToBuySection();
         if (currentSection === 'masters') renderMastersSection();
         if (currentSection === 'presets') loadPresetsCatalog();
+        const addPanelEl = document.getElementById('add-item-panel');
+        if ((addPanelEl && !addPanelEl.classList.contains('hidden')) || presetLibraryGroups.length > 0) {
+          ensurePresetLibraryLoaded().then(() => { renderPresetPickerSources(); renderPresetPickerList(); });
+        }
         const sweepModal = document.getElementById('checkout-sweep-modal');
         if (sweepModal && !sweepModal.classList.contains('hidden')) renderCheckoutSweep();
       }
@@ -5750,22 +5945,21 @@
     }
 
     function renderHealthStatus() {
+      const offlineBanner = document.getElementById('account-offline-banner');
       const headerEl = document.getElementById('header-db-status');
-      const dotEl = document.getElementById('header-health-dot');
       const footerEl = document.getElementById('footer-db-status');
       const loginFooterEl = document.getElementById('login-footer-status');
       const loginDotEl = document.getElementById('login-footer-dot');
       if (!healthStatus) return;
       if (healthStatus.status === 'ok' && healthStatus.db_connected) {
         const dbName = healthStatus.db_engine || 'Database';
-        if (headerEl) headerEl.textContent = t('cloudSyncConnected', dbName);
-        if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-[#34D399] inline-block shrink-0';
+        if (offlineBanner) offlineBanner.classList.add('hidden');
         if (footerEl) footerEl.textContent = t('footerSyncLive', dbName);
         if (loginFooterEl) loginFooterEl.textContent = t('loginFooterLive');
         if (loginDotEl) loginDotEl.className = 'w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0';
       } else {
+        if (offlineBanner) offlineBanner.classList.remove('hidden');
         if (headerEl) headerEl.textContent = t('cloudSyncDisconnected');
-        if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block shrink-0';
         if (loginFooterEl) loginFooterEl.textContent = t('cloudSyncDisconnected');
         if (loginDotEl) loginDotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
       }
@@ -6158,6 +6352,10 @@
 
       const userBadgeEl = document.getElementById('user-badge');
       if (userBadgeEl) userBadgeEl.textContent = currentUser.display_name || '';
+      const menuNameEl = document.getElementById('account-menu-name');
+      if (menuNameEl) menuNameEl.textContent = currentUser.display_name || '';
+      const menuEmailEl = document.getElementById('account-menu-email');
+      if (menuEmailEl) menuEmailEl.textContent = currentUser.email || '';
 
       try { presetTranslations = await apiRequest('/api/presets/translations'); } catch (_) {}
 
@@ -6243,10 +6441,10 @@
           <div onclick="selectMasterList('${ml.id}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border transition-all shadow-sm flex flex-col justify-between gap-3 ${isSelected ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200/80 dark:border-slate-800 hover:border-teal-300'}">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h3 dir="auto" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(ml.title)}</h3>
+                <h3 dir="auto" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(getLocalizedMasterTitle(ml))}</h3>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 tabular-nums shrink-0">${escapeHtml(t('itemsCountWord', ml.item_count))}</span>
               </div>
-              ${ml.description ? `<p dir="auto" class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(ml.description)}</p>` : ''}
+              ${ml.description ? `<p dir="auto" class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(getLocalizedMasterDesc(ml))}</p>` : ''}
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(getLayerLabel(ml.activity_tag))}</span>
@@ -6261,9 +6459,9 @@
 
       if (activeMasterList) {
         editorCard.classList.remove('hidden');
-        document.getElementById('master-editor-title').textContent = activeMasterList.title;
+        document.getElementById('master-editor-title').textContent = getLocalizedMasterTitle(activeMasterList);
         document.getElementById('master-editor-count').textContent = t('itemsCountWord', activeMasterList.items.length);
-        document.getElementById('master-editor-desc').textContent = activeMasterList.description || '';
+        document.getElementById('master-editor-desc').textContent = getLocalizedMasterDesc(activeMasterList);
         renderMasterNextTimeBanner();
         populateCategorySelects();
 
@@ -6494,7 +6692,7 @@
       if (!activeMasterList) return;
       openCustomConfirmModal(
         t('confirmDeleteMasterTitle'),
-        t('confirmDeleteMasterDesc', activeMasterList.title),
+        t('confirmDeleteMasterDesc', getLocalizedMasterTitle(activeMasterList)),
         t('confirmDeleteMasterBtn'),
         true,
         deleteActiveMasterList
@@ -6529,20 +6727,33 @@
     function renderPresetActivities() {
       if (!presetCatalog) return;
       const grid = document.getElementById('preset-activities-grid');
-      grid.innerHTML = presetCatalog.activities.map(act => {
+      const renderCard = (act) => {
         const active = presetState.activity === act.id;
+        const isEveryday = act.group === 'everyday';
         return `
-          <button type="button" onclick="setPresetOption('activity', '${act.id}')" class="text-start p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${active ? 'bg-teal-50/70 dark:bg-teal-950/40 border-teal-500 ring-2 ring-teal-500/20' : 'bg-slate-50/50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:border-teal-300'}">
-            <div class="w-10 h-10 rounded-xl ${active ? 'bg-teal-600 text-white' : 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 border border-slate-200 dark:border-slate-700'} flex items-center justify-center text-base shrink-0">
+          <button type="button" onclick="setPresetOption('activity', '${act.id}')" class="text-start p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${active ? 'bg-[#FBF3EF]/85 dark:bg-[#22C55E]/12 border-[#B8522E] dark:border-[#22C55E] ring-2 ring-[#B8522E]/20 dark:ring-[#22C55E]/20' : 'bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'}">
+            <div class="w-10 h-10 rounded-xl ${active ? 'bg-[#B8522E] dark:bg-[#22C55E] text-white dark:text-[#0E1014]' : 'bg-[var(--bg-surface)] text-[#B8522E] dark:text-[#4ADE80] border border-[var(--border-hairline)]'} flex items-center justify-center text-base shrink-0">
               <i class="fa-solid ${act.icon}"></i>
             </div>
-            <div class="min-w-0">
-              <div class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(act.name)}</div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(act.description)}</p>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-sm text-[var(--text-primary)]">${escapeHtml(act.name)}</span>
+                ${isEveryday ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)]">${escapeHtml(t('presetsNoFlightPill'))}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">${escapeHtml(act.description)}</p>
             </div>
           </button>
         `;
-      }).join('');
+      };
+      const tripsActs = presetCatalog.activities.filter(a => a.group !== 'everyday');
+      const everydayActs = presetCatalog.activities.filter(a => a.group === 'everyday');
+      let out = `<div class="col-span-full text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] pt-0.5">${escapeHtml(t('presetsGroupTrips'))}</div>`;
+      out += tripsActs.map(renderCard).join('');
+      if (everydayActs.length > 0) {
+        out += `<div class="col-span-full text-[11px] font-mono font-bold uppercase tracking-wider text-[#2F5D46] dark:text-[#4ADE80] pt-3 border-t border-[var(--border-hairline)] flex items-center gap-1.5"><i class="fa-solid fa-sparkles text-[10px]"></i><span>${escapeHtml(t('presetsGroupEveryday'))}</span></div>`;
+        out += everydayActs.map(renderCard).join('');
+      }
+      grid.innerHTML = out;
     }
 
     function updatePresetProfileButtons() {
@@ -6771,7 +6982,7 @@
 
         const srcSel = document.getElementById('trip-source-select');
         srcSel.innerHTML = `
-          ${masterLists.map(ml => `<option value="master:${ml.id}">${escapeHtml(t('tplMasterPrefix'))} ${escapeHtml(ml.title)} (${ml.item_count})</option>`).join('')}
+          ${masterLists.map(ml => `<option value="master:${ml.id}">${escapeHtml(t('tplMasterPrefix'))} ${escapeHtml(getLocalizedMasterTitle(ml))} (${ml.item_count})</option>`).join('')}
           <option value="defaults">${escapeHtml(t('tplDefaults'))}</option>
           ${trips.map(tr => `<option value="clone:${tr.id}">${escapeHtml(t('tplClonePrefix'))} ${escapeHtml(tr.title)}</option>`).join('')}
           <option value="empty">${escapeHtml(t('tplEmpty'))}</option>
@@ -7146,6 +7357,10 @@
           <button type="button" onclick="toggleHidePacked()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors inline-flex items-center gap-1 whitespace-nowrap ${hidePacked ? 'bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border-[var(--accent-done-border)]' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)]'}">
             <i class="fa-regular ${hidePacked ? 'fa-eye-slash' : 'fa-eye'} text-[10px]"></i>
             <span>${escapeHtml(t('hidePackedPill'))}</span>
+          </button>
+          <button type="button" onclick="openScaleNightsModal()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors inline-flex items-center gap-1 whitespace-nowrap">
+            <i class="fa-regular fa-calendar-days text-[10px] text-[#B8522E] dark:text-[#22C55E]"></i>
+            <span>${escapeHtml(t('scaleNightsPill'))}</span>
           </button>
         </div>
       `;
@@ -11794,7 +12009,7 @@
       if (!el) return;
       const pills = presetLibraryGroups.map(g => ({ id: g.id, icon: g.icon, name: g.name }));
       (masterLists || []).forEach(ml => {
-        pills.push({ id: `master:${ml.id}`, icon: 'fa-folder-open', name: `${t('presetPickerMastersPrefix')} ${ml.title}` });
+        pills.push({ id: `master:${ml.id}`, icon: 'fa-folder-open', name: `${t('presetPickerMastersPrefix')} ${getLocalizedMasterTitle(ml)}` });
       });
       el.innerHTML = pills.map(sp => {
         const act = activePresetPickerSource === sp.id;
@@ -13402,6 +13617,7 @@
       initApp();
     };
   </script>
+  <script src="/features-family.js"></script>
   <div id="packme-print-sheet" class="hidden" aria-hidden="true"></div>
 </body>
 </html>

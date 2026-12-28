@@ -76,8 +76,9 @@ def test_full_multi_user_and_master_list_workflow():
         # 5. Composable Preset Library: public catalog excludes owner's private 43-item list
         catalog = client.get("/api/presets/catalog?lang=en").json()
         activity_ids = [a["id"] for a in catalog["activities"]]
-        assert len(activity_ids) == 6
+        assert len(activity_ids) == 11
         assert "general_vacation" in activity_ids
+        assert "pool_day" in activity_ids and "er_gobag" in activity_ids
         assert "classic_43" not in activity_ids
 
         preview = client.post(
@@ -679,6 +680,125 @@ def test_public_self_registration_localized_workspace(monkeypatch):
     finally:
         monkeypatch.setenv("ALLOW_PUBLIC_SIGNUP", "false")
         get_settings.cache_clear()
+
+
+def test_optional_named_bags_lifecycle():
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        )
+        assert login.status_code == 200
+        trips = client.get("/api/trips").json()
+        trip_id = trips[0]["id"]
+        assert trips[0]["bags"] == []
+
+        # 1. Add optional named bags to the trip
+        bags_payload = [
+            {"id": "bag_maya", "name": "Maya's suitcase", "type": "checked"},
+            {"id": "bag_dad", "name": "Dad's backpack", "type": "carry_on"},
+        ]
+        upd = client.patch(f"/api/trips/{trip_id}", json={"bags": bags_payload})
+        assert upd.status_code == 200
+        assert len(upd.json()["bags"]) == 2
+
+        # 2. Assign an item to Maya's named suitcase and another to generic Car
+        added = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Kids winter boots", "category": "clothing", "bag_type": "checked", "bag_id": "bag_maya"},
+        )
+        assert added.status_code == 201
+        item_id = added.json()["id"]
+        assert added.json()["bag_id"] == "bag_maya"
+        assert added.json()["bag_type"] == "checked"
+
+        car_item = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Booster seat", "category": "baby_gear", "bag_type": "car"},
+        )
+        assert car_item.status_code == 201
+        assert car_item.json()["bag_type"] == "car"
+        assert car_item.json()["bag_id"] is None
+
+        # 3. Share link payload includes named bags
+        share = client.post(f"/api/trips/{trip_id}/share-links", json={"scope_type": "checklist", "lang": "en"})
+        assert share.status_code == 201
+        pub = client.get(f"/api/shared/{share.json()['token']}")
+        assert pub.status_code == 200
+        assert any(b["id"] == "bag_maya" for b in pub.json()["bags"])
+
+        # 4. Cloning trip preserves named bags and item bag_id
+        cloned = client.post("/api/trips", json={"title": "Next Family Trip", "clone_from_trip_id": trip_id})
+        assert cloned.status_code == 201
+        assert len(cloned.json()["bags"]) == 2
+        cloned_boots = next(i for i in cloned.json()["items"] if i["text"] == "Kids winter boots")
+        assert cloned_boots["bag_id"] == "bag_maya"
+        assert cloned_boots["bag_type"] == "checked"
+
+        # 5. Deleting Maya's suitcase clears bag_id while preserving generic bag_type ('checked')
+        del_bag = client.patch(f"/api/trips/{trip_id}", json={"bags": [bags_payload[1]]})
+        assert del_bag.status_code == 200
+        refreshed = client.get(f"/api/trips/{trip_id}").json()
+        boots_after = next(i for i in refreshed["items"] if i["id"] == item_id)
+        assert boots_after["bag_id"] is None
+        assert boots_after["bag_type"] == "checked"
+
+
+def test_scale_quantities_and_everyday_mini_templates():
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        )
+        assert login.status_code == 200
+
+        # 1. Verify all 5 everyday mini-templates omit flight core items & translate across all 5 langs
+        everyday_ids = ["pool_day", "beach_day", "sleepover", "summer_camp", "er_gobag"]
+        for lang in ("he", "ru", "en", "fr", "es"):
+            cat = client.get(f"/api/presets/catalog?lang={lang}").json()
+            ev_mods = [a for a in cat["activities"] if a["group"] == "everyday"]
+            assert [m["id"] for m in ev_mods] == everyday_ids
+            assert all(m["include_core_by_default"] is False for m in ev_mods)
+
+        pool_preview = client.post("/api/presets/preview", json={"activity": "pool_day", "lang": "fr"}).json()
+        pool_keys = {i["preset_key"] for i in pool_preview["items"]}
+        assert "pool_swimsuits" in pool_keys
+        assert "core_passport" not in pool_keys  # Everyday outing must NOT inject flight passports
+
+        # 2. Verify bulk scale-quantities endpoint handles pending, packed (partial), and skipped cleanly
+        trip = client.get("/api/trips").json()[0]
+        trip_id = trip["id"]
+        detail = client.get(f"/api/trips/{trip_id}").json()
+        it_pending = detail["items"][0]
+        it_packed = detail["items"][1]
+        it_skipped = detail["items"][2]
+
+        client.patch(f"/api/items/{it_packed['id']}", json={"status": "packed"})
+        client.patch(f"/api/items/{it_skipped['id']}", json={"status": "skipped"})
+
+        scaled = client.post(
+            f"/api/trips/{trip_id}/scale-quantities",
+            json={
+                "items": [
+                    {"item_id": it_pending["id"], "qty_required": 7},
+                    {"item_id": it_packed["id"], "qty_required": 5},
+                    {"item_id": it_skipped["id"], "qty_required": 9},
+                ]
+            },
+        )
+        assert scaled.status_code == 200
+        by_id = {i["id"]: i for i in scaled.json()["items"]}
+        assert by_id[it_pending["id"]]["qty_required"] == 7
+        assert by_id[it_pending["id"]]["status"] == "pending"
+        # Packed item scaled from 1 -> 5 preserves qty_packed=1 and transitions to partial pending
+        assert by_id[it_packed["id"]]["qty_required"] == 5
+        assert by_id[it_packed["id"]]["qty_packed"] == 1
+        assert by_id[it_packed["id"]]["status"] == "pending"
+        # Skipped item remains untouched
+        assert by_id[it_skipped["id"]]["status"] == "skipped"
+        assert by_id[it_skipped["id"]]["qty_required"] == 1
+
+
 
 
 

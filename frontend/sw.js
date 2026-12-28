@@ -1,8 +1,9 @@
-const CACHE_NAME = 'setandzip-static-v8';
+const CACHE_NAME = 'setandzip-static-v11';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/i18n-extra.js',
+  '/features-family.js',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',

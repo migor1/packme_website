@@ -14,7 +14,19 @@ LaundryBatchStatus = Literal["out", "returned", "verified_packed", "archived"]
 TripStatus = Literal["active", "archived"]
 UserRole = Literal["admin", "user"]
 LanguageCode = Literal["he", "ru", "en", "fr", "es"]
-ActivityId = Literal["general_vacation", "ski", "beach", "city_break", "business", "hiking"]
+ActivityId = Literal[
+    "general_vacation",
+    "ski",
+    "beach",
+    "city_break",
+    "business",
+    "hiking",
+    "pool_day",
+    "beach_day",
+    "sleepover",
+    "summer_camp",
+    "er_gobag",
+]
 GenderId = Literal["any", "male", "female"]
 AgeGroupId = Literal["adult", "young", "senior"]
 
@@ -231,6 +243,15 @@ class ChecklistItemCreate(BaseModel):
 
 class ChecklistItemBulkCreate(BaseModel):
     items: list[ChecklistItemCreate] = Field(min_length=1, max_length=100)
+
+
+class BulkQtyScaleEntry(BaseModel):
+    item_id: uuid.UUID
+    qty_required: int = Field(ge=1, le=99)
+
+
+class TripScaleQuantitiesRequest(BaseModel):
+    items: list[BulkQtyScaleEntry] = Field(min_length=1, max_length=200)
 
 
 class ChecklistItemUpdate(BaseModel):

@@ -10,7 +10,7 @@
 	}
 
 	# Ensure PWA shell & service worker always revalidate cleanly
-	@nocache path / /index.html /i18n-extra.js /sw.js /manifest.webmanifest
+	@nocache path / /index.html /i18n-extra.js /features-family.js /sw.js /manifest.webmanifest
 	header @nocache Cache-Control "no-cache, must-revalidate"
 
 	# Reverse proxy both API and bundled frontend to FastAPI container
