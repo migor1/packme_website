@@ -1,8 +1,8 @@
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:///./test_packme.db"
+os.environ["DATABASE_URL"] = "sqlite:///./test_setandzip.db"
 os.environ["JWT_SECRET"] = "test-secret-key-at-least-32-characters-long"
-os.environ["ADMIN_EMAIL"] = "admin@packme.dev"
+os.environ["ADMIN_EMAIL"] = "admin@setandzip.dev"
 os.environ["ADMIN_PASSWORD"] = "TestAdminPass123!"
 os.environ["ADMIN_PORTAL_SLUG"] = "ops-secret99x"
 os.environ["ALLOW_PUBLIC_SIGNUP"] = "false"
@@ -47,7 +47,7 @@ def test_full_multi_user_and_master_list_workflow():
         # 3. Admin login succeeds and receives secret admin_portal_path
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
         assert login.json()["role"] == "admin"
@@ -328,7 +328,7 @@ def test_family_packing_partial_qty_and_next_time_note():
     with TestClient(app) as client:
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
 
@@ -418,7 +418,7 @@ def test_scoped_no_login_guest_share_links():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         trip = client.post("/api/trips", json={"title": "Family Ski Trip", "seed_defaults": False}).json()
@@ -507,13 +507,20 @@ def test_scoped_no_login_guest_share_links():
             s_res = guest.get(f"/api/shared/{seeded_link['token']}")
             assert s_res.status_code == 200
             assert len(s_res.json()["preset_translations"]) > 0
+            # Verify /s/{token} HTML serves generic privacy-masked SetAndZip OG tags without leaking trip title
+            html_res = guest.get(f"/s/{seeded_link['token']}")
+            assert html_res.status_code == 200
+            assert 'og:site_name" content="SetAndZip"' in html_res.text
+            assert 'og:title" content="SetAndZip — Shared Packing List"' in html_res.text
+            assert "/icons/icon-512.png" in html_res.text
+            assert "Seeded Preset Trip" not in html_res.text
 
 
 def test_custom_categories_workflow():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         # Save custom category in user preferences
@@ -551,7 +558,7 @@ def test_preset_library_and_bulk_add_items():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@packme.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         # Pre-defined library returns grouped lists without private classic_* keys
@@ -621,6 +628,57 @@ def test_preset_library_and_bulk_add_items():
             assert all(it["text"] for it in core_grp["items"])
             pref_res = client.patch("/api/users/me/preferences", json={"language": lang_code})
             assert pref_res.status_code == 200 and pref_res.json()["preferences"]["language"] == lang_code
+
+
+def test_public_self_registration_localized_workspace(monkeypatch):
+    from app.config import get_settings
+    from app.main import _REGISTER_RATE_BUCKETS
+
+    _REGISTER_RATE_BUCKETS.clear()
+    monkeypatch.setenv("ALLOW_PUBLIC_SIGNUP", "true")
+    get_settings.cache_clear()
+    try:
+        with TestClient(app) as client:
+            me = client.get("/api/auth/me").json()
+            assert me["allow_public_signup"] is True
+
+            reg = client.post(
+                "/api/auth/register",
+                json={
+                    "email": "sofia@setandzip.com",
+                    "password": "StrongPassword123!",
+                    "display_name": "Sofía",
+                    "lang": "es",
+                    "dark_mode": True,
+                },
+            )
+            assert reg.status_code == 201
+            u = reg.json()
+            assert u["display_name"] == "Sofía"
+            assert u["role"] == "user"
+            assert u["preferences"]["language"] == "es"
+            assert u["preferences"]["dark_mode"] is True
+
+            # Starter trip and master list are seeded in Spanish, not Hebrew
+            trips = client.get("/api/trips").json()
+            assert len(trips) == 1 and trips[0]["title"] == "Mis próximas vacaciones"
+            masters = client.get("/api/master-lists").json()
+            assert len(masters) == 1 and masters[0]["title"] == "Lista base de vacaciones"
+
+            # Duplicate email rejected with 409
+            dup = client.post(
+                "/api/auth/register",
+                json={
+                    "email": "sofia@setandzip.com",
+                    "password": "StrongPassword123!",
+                    "display_name": "Sofía 2",
+                    "lang": "es",
+                },
+            )
+            assert dup.status_code == 409
+    finally:
+        monkeypatch.setenv("ALLOW_PUBLIC_SIGNUP", "false")
+        get_settings.cache_clear()
 
 
 

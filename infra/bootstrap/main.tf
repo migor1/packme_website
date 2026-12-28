@@ -134,7 +134,7 @@ resource "aws_iam_role_policy" "gha_terraform_permissions" {
         ]
       },
       {
-        Sid    = "ProvisionPackMeInfra"
+        Sid    = "ProvisionSetAndZipInfra"
         Effect = "Allow"
         Action = [
           "ec2:*",

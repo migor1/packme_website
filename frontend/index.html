@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>packMe — רשימת אריזה לטיול</title>
+  <title>SetAndZip — Family &amp; Travel Packing Lists</title>
 
   <!-- PWA & Mobile Home Screen App Meta Tags -->
   <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="packMe" />
+  <meta name="apple-mobile-web-app-title" content="SetAndZip" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SetAndZip" />
+  <meta property="og:title" content="SetAndZip — Family &amp; Travel Packing Lists" />
+  <meta property="og:description" content="Calm family &amp; travel packing lists, pre-trip shopping, room checks, and live no-login share links." />
+  <meta property="og:image" content="/icons/icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Tailwind CSS -->
@@ -395,6 +401,51 @@
       border-color: rgba(255, 255, 255, 0.24);
     }
 
+    /* 100% Completed filter pill & group card visualization (Nordic Forest Sage / Obsidian Emerald) */
+    .mc-pill-done {
+      background-color: #EAF5EE;
+      color: #1B432F;
+      border-color: #9ECDB2;
+    }
+    .mc-pill-done:hover {
+      background-color: #DDF0E4;
+      border-color: #7BB996;
+      color: #143323;
+    }
+    html.dark .mc-pill-done {
+      background-color: rgba(34, 197, 94, 0.13);
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+    html.dark .mc-pill-done:hover {
+      background-color: rgba(34, 197, 94, 0.20);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #BBF7D0;
+    }
+
+    .mc-card--done {
+      border-color: #9ECDB2;
+      border-inline-start: 3px solid #2F5D46;
+    }
+    html.dark .mc-card--done {
+      border-color: rgba(34, 197, 94, 0.38);
+      border-inline-start: 3px solid #22C55E;
+    }
+    .mc-card-header--done {
+      background-color: #EEF6F1;
+      border-bottom-color: rgba(47, 93, 70, 0.18);
+    }
+    .mc-card-header--done:hover {
+      background-color: #E3F0E8;
+    }
+    html.dark .mc-card-header--done {
+      background-color: rgba(34, 197, 94, 0.09);
+      border-bottom-color: rgba(34, 197, 94, 0.22);
+    }
+    html.dark .mc-card-header--done:hover {
+      background-color: rgba(34, 197, 94, 0.14);
+    }
+
     /* Hairline Checklist Rows */
     .mc-row {
       transition: background-color 0.14s ease;
@@ -667,6 +718,23 @@
       padding-inline: 8px;
       font-variant-numeric: tabular-nums;
     }
+    /* Warm autofill override (eliminates jarring browser pale-blue tint in Light & Dark) */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #FAF8F4 inset !important;
+      -webkit-text-fill-color: #1F2421 !important;
+      caret-color: #1F2421 !important;
+      transition: background-color 9999s ease-out 0s;
+    }
+    html.dark input:-webkit-autofill,
+    html.dark input:-webkit-autofill:hover,
+    html.dark input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #0E1014 inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+    }
+
     /* Dedicated Ink-Saving Print / Save as PDF Layout (Light-only, RTL/LTR safe) */
     @media print {
       @page { margin: 14mm 12mm; }
@@ -794,16 +862,16 @@
 
   <!-- INITIAL LOADING SPLASH -->
   <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-3">
-    <img src="/icons/icon.svg" alt="packMe" class="w-16 h-16 drop-shadow-lg animate-pulse" />
-    <p id="loading-text" class="text-sm font-medium text-slate-500 dark:text-slate-400">טוען את packMe...</p>
+    <img src="/icons/icon.svg" alt="SetAndZip" class="w-16 h-16 drop-shadow-lg animate-pulse" />
+    <p id="loading-text" class="text-sm font-medium text-slate-500 dark:text-slate-400">טוען את SetAndZip...</p>
   </div>
 
   <!-- AUTH / LOGIN SCREEN (Nordic Field Guide Light + Obsidian Graphite Dark) -->
   <div id="auth-screen" class="hidden min-h-screen w-full grid-cols-1 lg:grid-cols-2 bg-[var(--bg-canvas)] text-[var(--text-body)]">
 
-    <!-- SHOWCASE PANEL: Editorial Warm Linen (Light) / Matte Obsidian (Dark) + Real App-Accurate Preview -->
-    <section class="order-2 lg:order-1 relative overflow-hidden bg-[#F3EFE7] dark:bg-[#12151C] border-t lg:border-t-0 lg:border-e border-[var(--border-hairline)] flex flex-col justify-between p-6 sm:p-10 xl:p-14">
-      <!-- Subtle Monochrome Globe / Meridian Watermark (matches app clock card) -->
+    <!-- SHOWCASE PANEL: Editorial Warm Linen (Light) / Matte Obsidian (Dark) + Preview + 2x3 Benefit Cards -->
+    <section class="order-2 lg:order-1 relative overflow-hidden bg-[#F3EFE7] dark:bg-[#12151C] border-t lg:border-t-0 lg:border-e border-[var(--border-hairline)] flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-9 xl:px-14 xl:py-10">
+      <!-- Subtle Monochrome Globe / Meridian Watermark -->
       <svg class="pointer-events-none select-none absolute -end-20 -bottom-24 w-[440px] h-[440px] opacity-[0.06] dark:opacity-[0.08] text-[#1F2421] dark:text-[#F8FAFC]" viewBox="0 0 240 240" fill="none" aria-hidden="true">
         <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="1.2" />
         <ellipse cx="120" cy="120" rx="52" ry="102" stroke="currentColor" stroke-width="1" />
@@ -812,32 +880,35 @@
       </svg>
 
       <!-- Showcase Content Wrapper -->
-      <div class="relative z-10 max-w-xl w-full mx-auto flex-1 flex flex-col justify-between gap-8">
-        <!-- Brand Lockup (matches app header) -->
+      <div class="relative z-10 max-w-xl w-full mx-auto flex-1 flex flex-col justify-center gap-6">
+        <!-- Brand Lockup -->
         <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span dir="ltr" class="nordic-serif text-2xl font-bold tracking-tight leading-none text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span dir="ltr" class="inline-flex items-center gap-2 shrink-0">
+              <img src="/icons/icon.svg" alt="" class="w-7 h-7 rounded-lg shrink-0 shadow-xs" />
+              <span class="nordic-serif text-2xl font-bold tracking-tight leading-none text-[var(--text-primary)]">SetAndZip<span class="text-[#B8522E]">.</span></span>
+            </span>
             <span class="h-4 w-px bg-[var(--border-strong)]"></span>
             <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="heroBrandTagline">Calm family &amp; travel packing</p>
           </div>
         </div>
 
-        <!-- Editorial Headline + App-Accurate Interactive Preview Card -->
-        <div class="space-y-6 my-auto">
-          <div class="space-y-2.5">
-            <h1 class="nordic-serif text-3xl sm:text-4xl xl:text-[2.65rem] font-bold tracking-tight leading-[1.08] text-[var(--text-primary)]">
+        <!-- Editorial Headline + App-Accurate Preview + 2x3 Benefit Cards (unified block) -->
+        <div class="space-y-4 my-auto">
+          <div class="space-y-2">
+            <h1 class="nordic-serif text-3xl sm:text-4xl xl:text-[2.55rem] font-bold tracking-tight leading-[1.08] text-[var(--text-primary)]">
               <span class="block" data-i18n="heroHeadline1">Pack calmer.</span>
               <span class="block text-[var(--accent-done)]" data-i18n="heroHeadline2">Leave nothing behind.</span>
             </h1>
             <p class="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed max-w-lg" data-i18n="heroSubheadline">
-              Organize every traveler, carry-on, pre-trip purchase, and hotel room check in one calm place — and share live check-off links with no login needed.
+              Every family member, pre-trip purchase, and checkout room check in one calm place.
             </p>
           </div>
 
           <!-- Real App-Accurate Preview Card (.mc-card) -->
           <div class="mc-card overflow-hidden shadow-[0_14px_36px_rgba(31,36,33,0.06)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.4)]">
             <!-- Trip Header + 12-Segment LED Bar -->
-            <div class="p-4 border-b border-[var(--border-hairline)] space-y-2.5">
+            <div class="px-4 py-3.5 border-b border-[var(--border-hairline)] space-y-2">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-faint)]">
@@ -861,35 +932,83 @@
             <!-- Real-Anatomy Sample Rows -->
             <div id="login-preview-rows" class="divide-y divide-[var(--border-hairline)]"></div>
 
-            <!-- Interactive Preset Switcher + Quiet Capability Footnote -->
-            <div class="px-3.5 py-2.5 bg-[var(--bg-surface-elevated)] border-t border-[var(--border-hairline)] space-y-2">
+            <!-- Interactive Preset Switcher (clean single row, zero duplicate footer line) -->
+            <div class="px-3.5 py-2.5 bg-[var(--bg-surface-elevated)] border-t border-[var(--border-hairline)]">
               <div id="login-preview-presets" class="flex flex-wrap items-center gap-1.5"></div>
-              <div class="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-                <i class="fa-solid fa-link text-[10px] text-[var(--accent-done)] shrink-0"></i>
-                <span id="login-preview-analytics" class="truncate">Share a no-login check-off link via WhatsApp · Room Check before checkout</span>
+            </div>
+          </div>
+
+          <!-- 2x3 Compact Benefit Pillar Cards (aligned directly under preview card) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+            <!-- 1. Per-person family tags -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#FBF3EF] dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FDBA74] flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-group"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat1">Per-person family tags</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat1Sub">Filter by Mom, Dad, kids, or shared</div>
+              </div>
+            </div>
+
+            <!-- 2. No-login WhatsApp share -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#EBF3EE] dark:bg-[#22C55E]/15 text-[#2F5D46] dark:text-[#4ADE80] flex items-center justify-center text-sm shrink-0"><i class="fa-brands fa-whatsapp"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat2">No-login WhatsApp share</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat2Sub">Live check-off link for your partner</div>
+              </div>
+            </div>
+
+            <!-- 3. Partial packing & quantities -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#FBF3EF] dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FDBA74] flex items-center justify-center text-[11px] font-mono font-bold shrink-0">3/5</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat3">Partial packing &amp; quantities</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat3Sub">Mark 3/5 while the rest is in the dryer</div>
+              </div>
+            </div>
+
+            <!-- 4. Shopping linked to packing -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#EBF3EE] dark:bg-[#22C55E]/15 text-[#2F5D46] dark:text-[#4ADE80] flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-cart-shopping"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat4">Shopping linked to packing</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat4Sub">See what to buy vs. ready for the bag</div>
+              </div>
+            </div>
+
+            <!-- 5. Room check before checkout -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#FBF3EF] dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FDBA74] flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-bed"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat5">Room check before checkout</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat5Sub">Sweep beds, outlets, safe, and minibar</div>
+              </div>
+            </div>
+
+            <!-- 6. Templates & Next time memory -->
+            <div class="rounded-xl bg-[#FAF8F4]/85 dark:bg-[#171B24] border border-[#E5DFD5] dark:border-white/10 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-[#EBF3EE] dark:bg-[#22C55E]/15 text-[#2F5D46] dark:text-[#4ADE80] flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-clipboard-check"></i></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[var(--text-primary)] leading-snug" data-i18n="heroFeat6">Templates &amp; "Next time" notes</div>
+                <div class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5" data-i18n="heroFeat6Sub">Start fast and save lessons for next trip</div>
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Bottom Feature Highlights -->
-        <div class="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 text-xs font-medium text-[var(--text-muted)]">
-          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat1">Family &amp; multi-person lists</span></span>
-          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat2">No-login shared links</span></span>
-          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat3">Pre-trip To Buy tracker</span></span>
-          <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span><span data-i18n="heroFeat4">Hotel Room Check</span></span>
         </div>
       </div>
     </section>
 
     <!-- SIGN-IN PANEL: Pure Alabaster (Light) / Obsidian Graphite (Dark) -->
-    <section class="order-1 lg:order-2 bg-[var(--bg-canvas)] flex flex-col justify-between p-5 sm:p-8 lg:p-10">
-      <!-- Top Utility Bar: Language + Light/Dark Theme Toggle -->
-      <div class="w-full max-w-xl mx-auto flex items-center justify-between lg:justify-end gap-2">
-        <span dir="ltr" class="lg:hidden nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+    <section class="order-1 lg:order-2 bg-[var(--bg-canvas)] flex flex-col px-6 py-5 sm:px-10 sm:py-7 lg:px-12 lg:py-8">
+      <!-- Top Utility Bar: Comfortable corner breathing room for Language + Theme Toggle -->
+      <div class="w-full flex items-center justify-between lg:justify-end gap-2.5">
+        <span dir="ltr" class="lg:hidden inline-flex items-center gap-2">
+          <img src="/icons/icon.svg" alt="" class="w-6 h-6 rounded-md shrink-0" />
+          <span class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">SetAndZip<span class="text-[#B8522E]">.</span></span>
+        </span>
 
-        <div class="flex items-center gap-2">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)]">
+        <div class="flex items-center gap-2.5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)] shadow-2xs">
             <i class="fa-solid fa-globe text-[11px] text-[var(--text-faint)]"></i>
             <label for="login-lang-select" class="sr-only" data-i18n="selectLanguageShort">Language:</label>
             <select id="login-lang-select" onchange="setLanguage(this.value, true)" class="bg-transparent text-xs font-semibold text-[var(--text-primary)] focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]">
@@ -901,35 +1020,32 @@
             </select>
           </div>
 
-          <button type="button" onclick="toggleTheme()" data-i18n-title="themeTooltip" aria-label="Toggle dark/light theme" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors">
+          <button type="button" onclick="toggleTheme()" data-i18n-title="themeTooltip" aria-label="Toggle dark/light theme" class="w-8 h-8 rounded-xl flex items-center justify-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] shadow-2xs transition-colors">
             <i id="login-theme-icon" class="fa-solid fa-moon text-xs"></i>
           </button>
         </div>
       </div>
 
-      <!-- Centered Hairline Auth Card -->
+      <!-- Centered Hairline Auth Card + Anchored Privacy Sync Line Directly Beneath -->
       <div class="w-full max-w-[420px] mx-auto my-8 lg:my-auto">
         <div class="mc-card rounded-2xl p-6 sm:p-8 shadow-[0_14px_36px_rgba(31,36,33,0.05)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.42)] space-y-6">
-          <!-- Brand + Welcome Header -->
-          <div class="space-y-2">
-            <div dir="ltr" class="nordic-serif text-2xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></div>
-            <div class="space-y-1">
-              <h2 class="nordic-serif text-2xl font-bold text-[var(--text-primary)] tracking-tight leading-snug" data-i18n="loginWelcomeTitle">Welcome back</h2>
-              <p class="text-xs sm:text-sm text-[var(--text-muted)]" data-i18n="loginWelcomeSub">Sign in to open your packing lists and trips.</p>
-            </div>
+          <!-- Welcome / Create Account Header -->
+          <div class="space-y-1">
+            <h2 id="auth-welcome-title" class="nordic-serif text-2xl sm:text-[1.65rem] font-bold text-[var(--text-primary)] tracking-tight leading-snug">Welcome back</h2>
+            <p id="auth-welcome-sub" class="text-xs sm:text-sm text-[var(--text-muted)]">Sign in to open your packing lists and trips.</p>
           </div>
 
           <div id="auth-mode-tabs" class="hidden grid-cols-2 gap-1 bg-[var(--bg-surface-elevated)] p-1 rounded-xl border border-[var(--border-hairline)]">
             <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs" data-i18n="tabLogin">התחברות</button>
-            <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]" data-i18n="tabRegister">הרשמה</button>
+            <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors" data-i18n="tabRegister">הרשמה</button>
           </div>
 
-          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
             <div id="register-name-field" class="hidden">
               <label for="auth-display-name" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="displayNameLabel">שם תצוגה</label>
               <div class="relative">
                 <i class="fa-regular fa-user absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
-                <input id="auth-display-name" type="text" autocomplete="name" data-i18n-placeholder="displayNamePlaceholder" class="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
+                <input id="auth-display-name" dir="auto" type="text" maxlength="120" autocomplete="name" data-i18n-placeholder="displayNamePlaceholder" class="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
               </div>
             </div>
 
@@ -937,22 +1053,33 @@
               <label for="auth-email" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="emailLabel">Email Address</label>
               <div class="relative">
                 <i class="fa-regular fa-envelope absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
-                <input id="auth-email" type="email" required dir="ltr" autocomplete="email" placeholder="you@example.com" class="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
+                <input id="auth-email" type="email" required dir="ltr" autocomplete="email" data-i18n-placeholder="emailPlaceholder" placeholder="name@setandzip.com" class="w-full pl-9 pr-3.5 rtl:pl-3.5 rtl:pr-10 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left rtl:placeholder:text-right text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
               </div>
             </div>
 
             <div>
-              <label for="auth-password" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="passwordLabel">Password</label>
+              <label id="auth-password-label" for="auth-password" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5">Password</label>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
-                <input id="auth-password" type="password" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full ps-9 pe-10 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
-                <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Show password" class="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors">
+                <input id="auth-password" type="password" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full pl-9 pr-10 rtl:pl-10 rtl:pr-10 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
+                <button type="button" onclick="toggleLoginPasswordVisibility('auth-password', 'auth-password-eye')" aria-label="Show password" class="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors">
                   <i id="auth-password-eye" class="fa-regular fa-eye-slash text-xs"></i>
                 </button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-0.5 text-xs">
+            <div id="register-confirm-field" class="hidden">
+              <label for="auth-password-confirm" class="block text-xs font-semibold text-[var(--text-body)] mb-1.5" data-i18n="confirmPasswordLabel">Confirm Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-shield-halved absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
+                <input id="auth-password-confirm" type="password" dir="ltr" autocomplete="new-password" data-i18n-placeholder="confirmPasswordPlaceholder" placeholder="••••••••" class="w-full pl-9 pr-10 rtl:pl-10 rtl:pr-10 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-left rtl:placeholder:text-right text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--border-strong)] transition-colors" />
+                <button type="button" onclick="toggleLoginPasswordVisibility('auth-password-confirm', 'auth-password-confirm-eye')" aria-label="Show confirm password" class="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors">
+                  <i id="auth-password-confirm-eye" class="fa-regular fa-eye-slash text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="login-options-row" class="flex items-center justify-between gap-2 pt-0.5 text-xs">
               <label class="inline-flex items-center gap-2 text-[var(--text-body)] font-medium cursor-pointer select-none">
                 <input id="auth-remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-[#2F5D46] dark:accent-[#22C55E]" />
                 <span data-i18n="rememberDeviceLabel">Remember this device</span>
@@ -968,17 +1095,22 @@
             </button>
           </form>
 
-          <div id="signup-disabled-note" class="pt-4 border-t border-[var(--border-hairline)] text-[11px] text-center text-[var(--text-muted)] leading-relaxed">
+          <div id="signup-switch-prompt" class="hidden pt-4 border-t border-[var(--border-hairline)] text-xs text-center text-[var(--text-muted)]">
+            <span id="signup-switch-text"></span>
+            <button id="signup-switch-btn" type="button" onclick="setAuthMode(authMode === 'register' ? 'login' : 'register')" class="ms-1 font-bold text-[#B8522E] dark:text-[#4ADE80] hover:underline"></button>
+          </div>
+
+          <div id="signup-disabled-note" class="hidden pt-4 border-t border-[var(--border-hairline)] text-[11px] text-center text-[var(--text-muted)] leading-relaxed">
             <i class="fa-solid fa-lock text-[10px] me-1 opacity-70"></i>
-            <span data-i18n="signupDisabledNote">Public registration is currently disabled. New users are created by an administrator.</span>
+            <span data-i18n="signupDisabledNote">Registration is currently invite-only.</span>
           </div>
         </div>
-      </div>
 
-      <!-- Quiet Privacy & Sync Footer (no dev version / DB / JWT jargon) -->
-      <div class="w-full max-w-xl mx-auto flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)] font-medium">
-        <span id="login-footer-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span>
-        <span id="login-footer-status" data-i18n="loginFooterChecking">Synced privately across your devices</span>
+        <!-- Anchored Privacy & Sync Note Directly Beneath Card -->
+        <div class="mt-4 flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)] font-medium">
+          <span id="login-footer-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--accent-done)] shrink-0"></span>
+          <span id="login-footer-status" data-i18n="loginFooterChecking">Synced privately across your devices</span>
+        </div>
       </div>
     </section>
 
@@ -991,9 +1123,12 @@
     <header class="mc-header sticky top-0 z-40">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 relative">
 
-        <!-- Brand Wordmark (clean, zero dev-version noise) -->
+        <!-- Brand Wordmark (Terracotta zipper emblem + SetAndZip.) -->
         <button type="button" onclick="switchSection('checklist')" class="flex items-center gap-2 shrink-0 group focus:outline-none">
-          <span dir="ltr" class="nordic-serif text-[21px] font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+          <span dir="ltr" class="inline-flex items-center gap-2">
+            <img src="/icons/icon.svg" alt="" class="w-7 h-7 rounded-lg shrink-0 shadow-xs" />
+            <span class="nordic-serif text-[21px] font-bold tracking-tight text-[var(--text-primary)]">SetAndZip<span class="text-[#B8522E]">.</span></span>
+          </span>
         </button>
 
         <!-- Primary Navigation Tabs + Inline Trip Switcher & + New Trip -->
@@ -1011,9 +1146,6 @@
             </button>
             <button id="nav-presets" onclick="switchSection('presets')" class="mc-nav-item px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
               <span data-i18n="navPresets">תבניות מוכנות</span>
-            </button>
-            <button id="nav-stats" onclick="switchSection('stats')" class="mc-nav-item px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
-              <span data-i18n="navStats">סטטיסטיקות</span>
             </button>
           </nav>
 
@@ -1631,6 +1763,18 @@
         </div>
       </div>
 
+      <!-- Quiet nudge: items skipped on 2+ trips that still sit in a master list -->
+      <div id="masters-pruning-card" class="hidden rounded-2xl p-4 border border-[var(--accent-warn-border)] bg-[var(--accent-warn-bg)] space-y-2.5">
+        <div class="flex items-start gap-2.5">
+          <i class="fa-regular fa-lightbulb text-amber-600 dark:text-amber-400 mt-0.5"></i>
+          <div class="min-w-0">
+            <h3 class="font-bold text-sm text-[var(--text-primary)]" data-i18n="pruningTitle">Tips</h3>
+            <p class="text-xs text-[var(--text-muted)]" data-i18n="pruningSubtitle"></p>
+          </div>
+        </div>
+        <div id="masters-pruning-list" class="space-y-2"></div>
+      </div>
+
       <!-- Grid of Personal Master Lists -->
       <div id="masters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
 
@@ -1695,6 +1839,21 @@
 
         <div id="master-editor-items" class="p-4 space-y-2 max-h-[540px] overflow-y-auto"></div>
       </div>
+
+      <!-- Trips & Past Trips (1-tap Open / Reuse, with Next time... notes) -->
+      <section id="masters-trips-card" class="hidden mc-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="nordic-serif text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <i class="fa-solid fa-plane-departure text-[#B8522E] dark:text-[#22C55E] text-sm"></i>
+              <span data-i18n="statsTripHistoryTitle">Trip History</span>
+            </h3>
+            <p id="masters-trips-count" class="text-xs text-[var(--text-muted)] mt-0.5"></p>
+          </div>
+          <button type="button" onclick="openTripModal('create')" class="text-xs font-semibold text-[var(--brand-action)] hover:underline">+ <span data-i18n="newTripBtn">New Trip</span></button>
+        </div>
+        <div id="masters-trips-list" class="space-y-2"></div>
+      </section>
     </main>
 
     <!-- ==================================================================== -->
@@ -1794,65 +1953,6 @@
       </div>
     </main>
 
-    <!-- ==================================================================== -->
-    <!-- SECTION 4: USER PACKING STATS + BEHAVIORAL PRUNING INSIGHTS          -->
-    <!-- ==================================================================== -->
-    <main id="section-stats" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="nordic-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)]" data-i18n="statsTitle">סטטיסטיקות אריזה אישיות</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statsSubtitle">סיכום מצטבר של כל הטיולים, אחוזי מוכנות ותובנות חכמות מההרגלים שלך</p>
-        </div>
-        <button onclick="loadStats()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <i class="fa-solid fa-arrows-rotate"></i>
-          <span data-i18n="refreshBtn">רענן</span>
-        </button>
-      </div>
-
-      <!-- Behavioral Pruning Insights Banner -->
-      <div id="stats-pruning-card" class="hidden bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-800/60 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center"><i class="fa-solid fa-lightbulb"></i></div>
-          <div>
-            <h3 class="font-bold text-sm text-amber-950 dark:text-amber-200" data-i18n="pruningTitle">תובנות חכמות לשיפור רשימות המאסטר שלך</h3>
-            <p class="text-xs text-amber-800/80 dark:text-amber-300/80" data-i18n="pruningSubtitle">פריטים שסימנת שוב ושוב כ״לא נדרש״ — תוכל להסיר אותם מרשימת המאסטר בלחיצה</p>
-          </div>
-        </div>
-        <div id="stats-pruning-list" class="space-y-2"></div>
-      </div>
-
-      <div id="stats-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-            <i class="fa-solid fa-layer-group text-teal-600"></i>
-            <span data-i18n="statsCatTitle">פילוח מוכנות לפי קטגוריות</span>
-          </h3>
-          <div id="stats-categories" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-            <i class="fa-solid fa-ban text-amber-500"></i>
-            <span data-i18n="statsTopSkippedTitle">פריטים שסומנו הכי הרבה כ״לא נדרש״</span>
-          </h3>
-          <div id="stats-top-skipped" class="space-y-2.5"></div>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-            <i class="fa-solid fa-plane-departure text-teal-600"></i>
-            <span data-i18n="statsTripHistoryTitle">היסטוריית טיולים</span>
-          </h3>
-          <button onclick="openTripModal('create')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">+ <span data-i18n="newTripBtn">טיול חדש</span></button>
-        </div>
-        <div id="stats-trips-list" class="space-y-2"></div>
-      </div>
-    </main>
-
     <!-- Subtle Floating Feedback Trigger Pill (bottom-end footer, zero nav-bar crowding) -->
     <button
       id="feedback-fab-btn"
@@ -1883,7 +1983,7 @@
           </div>
           <div>
             <h3 id="fb-modal-title" class="nordic-serif font-bold text-base text-[var(--text-primary)]" data-i18n="fbModalTitle">שליחת משוב</h3>
-            <p class="text-xs text-[#676C66] dark:text-[#94A3B8]" data-i18n="fbModalSubtitle">נשלח באופן פרטי לצוות packMe</p>
+            <p class="text-xs text-[#676C66] dark:text-[#94A3B8]" data-i18n="fbModalSubtitle">נשלח באופן פרטי לצוות SetAndZip</p>
           </div>
         </div>
         <button type="button" onclick="closeFeedbackModal()" aria-label="Close" class="w-8 h-8 rounded-lg text-[#676C66] dark:text-[#94A3B8] hover:bg-[#F3EFE7] dark:hover:bg-[#1A1E27] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
@@ -1916,7 +2016,7 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
               <label class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC]">
-                <span data-i18n="fbRatingPrompt">איך החוויה שלך עם packMe?</span>
+                <span data-i18n="fbRatingPrompt">איך החוויה שלך עם SetAndZip?</span>
                 <span id="fb-rating-optional-tag" class="hidden font-normal text-[#676C66] dark:text-[#94A3B8] ms-1" data-i18n="fbOptionalTag">(אופציונלי)</span>
               </label>
               <span id="fb-rating-label-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 tabular-nums"></span>
@@ -1976,7 +2076,7 @@
             <i class="fa-solid fa-circle-check"></i>
           </div>
           <h4 class="font-bold text-base text-[#1F2421] dark:text-[#F8FAFC]" data-i18n="fbThankYouTitle">תודה! המשוב נשלח בהצלחה</h4>
-          <p class="text-xs text-[#676C66] dark:text-[#94A3B8] max-w-sm mx-auto" data-i18n="fbThankYouDesc">נשלח באופן פרטי לצוות packMe — תודה שעזרת לנו לשפר!</p>
+          <p class="text-xs text-[#676C66] dark:text-[#94A3B8] max-w-sm mx-auto" data-i18n="fbThankYouDesc">נשלח באופן פרטי לצוות SetAndZip — תודה שעזרת לנו לשפר!</p>
           <div class="flex items-center justify-center gap-2 pt-2">
             <button type="button" onclick="resetFeedbackForm()" class="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold text-[#2F3631] dark:text-[#F8FAFC]" data-i18n="fbSendAnotherBtn">שלח משוב נוסף</button>
             <button type="button" onclick="closeFeedbackModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold" data-i18n="fbDoneBtn">סגור</button>
@@ -2139,6 +2239,33 @@
         <div id="custom-cat-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="closeCustomCategoryModal()" class="mc-btn-ghost px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="closeBtn">סגור</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Bags Modal (optional named suitcases / bags per trip) -->
+  <div id="bags-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#15181F] w-full max-w-md rounded-2xl border border-[var(--border-hairline)] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--border-hairline)]">
+        <h3 class="nordic-serif font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+          <i class="fa-solid fa-suitcase-rolling text-[var(--accent-done)] text-sm"></i>
+          <span data-i18n="bagsModalTitle">Suitcases &amp; bags</span>
+        </h3>
+        <button type="button" onclick="closeBagsModal()" class="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-[var(--text-muted)] leading-relaxed" data-i18n="bagsModalDesc"></p>
+        <button type="button" onclick="addPerMemberBagsDraft()" class="mc-btn-ghost px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5"><i class="fa-solid fa-users text-[10px]"></i><span data-i18n="bagsPerMemberBtn">A suitcase per family member</span></button>
+        <div class="flex items-center gap-2">
+          <input id="bags-new-name" dir="auto" type="text" maxlength="50" data-i18n-placeholder="bagsNamePlaceholder" onkeydown="if(event.key==='Enter'){event.preventDefault();addBagDraft();}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]" />
+          <select id="bags-new-type" class="px-2 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs text-[var(--text-primary)] focus:outline-none"></select>
+          <button type="button" onclick="addBagDraft()" class="mc-cta px-3.5 py-2 rounded-xl text-xs font-bold shrink-0" data-i18n="addSubmitBtn">Add</button>
+        </div>
+        <div id="bags-draft-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeBagsModal()" class="mc-btn-ghost px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="cancelBtn">Cancel</button>
+          <button type="button" onclick="saveBagsModal()" class="mc-cta px-5 py-2 rounded-xl text-xs font-bold" data-i18n="saveBtn">Save</button>
         </div>
       </div>
     </div>
@@ -2822,9 +2949,9 @@
     const I18N = {
       he: {
         dir: 'rtl',
-        pageTitle: 'packMe | רשימת אריזה חכמה לחופשה',
-        loadingText: 'טוען את packMe...',
-        authBrandTitle: 'packMe • רשימת אריזה',
+        pageTitle: 'SetAndZip | רשימת אריזה חכמה לחופשה',
+        loadingText: 'טוען את SetAndZip...',
+        authBrandTitle: 'SetAndZip • רשימת אריזה',
         authSubtitle: 'תבניות אישיות, רשימות מוכנות לסקי/חוף/עיר, סנכרון מלא וסטטיסטיקות',
         devModeBadge: 'גישה פרטית • סביבת פיתוח',
         selectLanguageLabel: 'שפת ממשק',
@@ -2832,18 +2959,37 @@
         heroBrandTagline: 'אריזה רגועה למשפחות ולטיולים',
         heroHeadline1: 'אורזים ברוגע.',
         heroHeadline2: 'לא שוכחים כלום.',
-        heroSubheadline: 'סדרו כל בן משפחה, תיק יד, קניות לפני הטיסה ובדיקת חדר במלון במקום אחד רגוע — ושתפו קישור סימון חי בלי צורך בהתחברות.',
-        heroFeat1: 'תיוג לפי בני משפחה',
-        heroFeat2: 'קישור שיתוף ללא הרשמה',
-        heroFeat3: 'רשימת קניות לפני הטיול',
-        heroFeat4: 'בדיקת חדר לפני צ׳ק-אאוט',
+        heroSubheadline: 'כל בני המשפחה, הקניות והבדיקה לפני צ׳ק-אאוט במקום אחד רגוע.',
+        heroFeat1: 'תיוג לכל בן משפחה',
+        heroFeat1Sub: 'סינון לפי אמא, אבא, הילדים או משותף',
+        heroFeat2: 'שיתוף לוואטסאפ בלי הרשמה',
+        heroFeat2Sub: 'קישור סימון חי לבן הזוג או לסבתא',
+        heroFeat3: 'אריזה חלקית וכמויות',
+        heroFeat3Sub: 'מסמנים 3/5 כשחלק עוד במייבש',
+        heroFeat4: 'קניות מחוברות לאריזה',
+        heroFeat4Sub: 'רואים מה עוד לקנות ומה מחכה לתיק',
+        heroFeat5: 'בדיקת חדר לפני צ׳ק-אאוט',
+        heroFeat5Sub: 'סריקה במיטות, בשקעים ובמקרר',
+        heroFeat6: 'תבניות וזיכרון לפעם הבאה',
+        heroFeat6Sub: 'מתחילים ממוכן ושומרים תובנות',
         loginWelcomeTitle: 'טוב שחזרתם',
         loginWelcomeSub: 'התחברו כדי לפתוח את רשימות האריזה והטיולים שלכם.',
+        registerWelcomeTitle: 'יצירת חשבון חדש',
+        registerWelcomeSub: 'התחילו לארגן את רשימות האריזה של המשפחה תוך שניות.',
+        confirmPasswordLabel: 'אימות סיסמה',
+        confirmPasswordPlaceholder: 'הקלידו שוב את הסיסמה',
+        passwordMismatchError: 'הסיסמאות אינן תואמות — בדקו ונסו שוב.',
+        passwordTooShortError: 'הסיסמה חייבת להכיל לפחות 8 תווים.',
+        switchToRegisterPrompt: 'חדשים ב-SetAndZip?',
+        switchToRegisterLink: 'צרו חשבון חינם',
+        switchToLoginPrompt: 'כבר יש לכם חשבון?',
+        switchToLoginLink: 'התחברו כאן',
+        toastAccountCreated: (n) => `ברוכים הבאים ל-SetAndZip, ${n}! 🎉`, 
         rememberDeviceLabel: 'זכור מכשיר זה',
         forgotPasswordLink: 'שכחתם סיסמה?',
-        forgotPasswordToast: 'במצב פרטי, מנהל המערכת יכול לאפס את הסיסמה שלכם ממרכז הבקרה.',
-        loginFooterLive: () => 'מסונכרן בפרטיות בין כל המכשירים שלך',
-        loginFooterChecking: 'מסונכרן בפרטיות בין כל המכשירים שלך',
+        forgotPasswordToast: 'לאיפוס סיסמה בגישה פרטית, פנו למזמין החשבון שלכם.',
+        loginFooterLive: () => 'מסונכרן בפרטיות בין כל המכשירים שלכם',
+        loginFooterChecking: 'מסונכרן בפרטיות בין כל המכשירים שלכם',
         heroPreviewReady: (p) => `${p}%`,
         heroPreviewCounters: (p, req) => `${p} / ${req} פריטים נארזו`,
         heroPreviewPackedBadge: 'תיק יד',
@@ -2852,14 +2998,15 @@
         heroPreviewAnalytics: 'שיתוף קישור חי לוואטסאפ ללא הרשמה · בדיקת חדר לפני צ׳ק-אאוט',
         tabLogin: 'התחברות',
         tabRegister: 'הרשמה',
-        loginSubmit: 'כניסה למערכת',
+        loginSubmit: 'כניסה',
         registerSubmit: 'יצירת חשבון',
         displayNameLabel: 'שם תצוגה',
-        displayNamePlaceholder: 'לדוגמה: איגור',
+        displayNamePlaceholder: 'לדוגמה: מאיה',
         emailLabel: 'כתובת אימייל',
+        emailPlaceholder: 'כתובת האימייל שלכם',
         passwordLabel: 'סיסמה',
         passwordMin8Label: 'סיסמה (8+ תווים)',
-        signupDisabledNote: 'הרשמה ציבורית כבויה. משתמשים חדשים נוצרים ע״י מנהל המערכת.',
+        signupDisabledNote: 'ההרשמה פתוחה בהזמנה בלבד.',
         cloudSyncSubtitle: 'מסונכרן לענן • בודק חיבור...',
         cloudSyncConnected: (db) => `מסונכרן • מחובר ל-${db}`,
         cloudSyncDisconnected: 'לא מקוון • שגיאת חיבור לשרת',
@@ -2936,9 +3083,18 @@
         bagNone: 'ללא שיוך לתיק',
         bagCarryOn: 'תיק יד / עלייה למטוס',
         bagChecked: 'מזוודה גדולה',
-        bagCarStroller: 'רכב / עגלה',
+        bagCar: 'רכב',
+        bagStrollerGear: 'עגלה וציוד תינוק',
         bagMorningOf: 'בוקר היציאה',
         bagUnassigned: 'פריטים ללא תיק מוגדר',
+        manageBagsBtn: 'ניהול מזוודות ותיקים',
+        bagsModalTitle: 'מזוודות ותיקים בטיול',
+        bagsModalDesc: 'אופציונלי: תנו שם לכל מזוודה (למשל "המזוודה של מאיה") כדי לדעת מה נמצא איפה. אפשר להמשיך להשתמש בתגיות הכלליות.',
+        bagsNamePlaceholder: 'שם (למשל: מזוודה גדולה 1, התיק של אבא...)',
+        bagsPerMemberBtn: 'מזוודה לכל בן משפחה',
+        bagsEmptyHint: 'עדיין אין מזוודות בשם. הוסיפו אחת או לחצו על "מזוודה לכל בן משפחה".',
+        toastBagsSaved: 'המזוודות נשמרו ✓',
+        bagPerMemberName: (n) => `המזוודה של ${n}`,
         essentialToggleLabel: 'חובה — לא יוצאים בלעדיו',
         essentialFilterPill: 'לא יוצאים בלי',
         morningFilterPill: 'בוקר היציאה',
@@ -2968,7 +3124,7 @@
         exportCsvExcelBtn: 'הורד CSV (אקסל)',
         toastCsvDownloaded: 'קובץ CSV הורד בהצלחה ✓',
         exportNothingToExport: 'אין פריטים לייצוא בתצוגה הנוכחית',
-        printGeneratedLabel: 'נוצר באמצעות packMe',
+        printGeneratedLabel: 'נוצר באמצעות SetAndZip',
         csvHeadersChecklist: ['קטגוריה', 'פריט', 'סטטוס', 'נארז', 'כמות נדרשת', 'למי', 'תיק / תזמון', 'חובה', 'לקנייה', 'הערה'],
         csvHeadersToBuy: ['חנות', 'פריט', 'סטטוס', 'כמות', 'מחיר ליחידה', 'סה״כ', 'מטבע', 'ערוץ קנייה', 'הערה'],
         shareScopeAll: (n) => `כל הרשימה (${n} פריטים)`,
@@ -3045,12 +3201,12 @@
         tobuyToastNothingToCopy: 'כל הפריטים כבר נקנו — אין מה להעתיק!',
         fbFabLabel: 'משוב',
         fbModalTitle: 'שליחת משוב',
-        fbModalSubtitle: 'נשלח באופן פרטי לצוות packMe',
+        fbModalSubtitle: 'נשלח באופן פרטי לצוות SetAndZip',
         fbTypeLabel: 'סוג המשוב',
         fbTypeRating: 'דירוג',
         fbTypeSuggestion: 'הצעה',
         fbTypeBug: 'תקלה',
-        fbRatingPrompt: 'איך החוויה שלך עם packMe?',
+        fbRatingPrompt: 'איך החוויה שלך עם SetAndZip?',
         fbOptionalTag: '(אופציונלי)',
         fbRatingWords: { 1: 'לא טוב', 2: 'בסדר', 3: 'טוב', 4: 'מצוין', 5: 'מדהים!' },
         fbMessageLabel: 'הודעה',
@@ -3060,7 +3216,7 @@
         fbPrivateNote: 'פרטי — גלוי למנהלים בלבד',
         fbSendBtn: 'שלח משוב',
         fbThankYouTitle: 'תודה! המשוב נשלח בהצלחה',
-        fbThankYouDesc: 'נשלח באופן פרטי לצוות packMe — תודה שעזרת לנו לשפר!',
+        fbThankYouDesc: 'נשלח באופן פרטי לצוות SetAndZip — תודה שעזרת לנו לשפר!',
         fbSendAnotherBtn: 'שלח משוב נוסף',
         fbDoneBtn: 'סגור',
         fbMySubmissionsTitle: 'הפניות שלי',
@@ -3267,6 +3423,8 @@
         kpiSkippedSub: (n) => `${n} סומנו כלא נדרש`,
         noSkippedYet: 'עדיין לא סומנו פריטים כ״לא נדרש לטיול״.',
         tripPackedRatio: (p, r) => `${p}/${r} פריטים נארזו`,
+        tripsHistoryCount: (n) => n === 1 ? 'טיול אחד מאורגן ב-SetAndZip' : `${n} טיולים מאורגנים ב-SetAndZip`,
+        tripReuseBtn: 'שימוש חוזר',
         adminTitle: 'ניהול משתמשים (מנהל מערכת)',
         adminSubtitle: 'הרשמה ציבורית כבויה במצב פיתוח — כאן ניתן ליצור ולנהל חשבונות למשפחה או חברים',
         adminAddUserTitle: 'הוספת משתמש חדש',
@@ -3391,7 +3549,7 @@
         coBannerTitle: 'תזכורת צ׳ק-אאוט מהמלון',
         coBannerOverdueTitle: 'שעת הצ׳ק-אאוט חלפה!',
         coCombinedSuffix: (label) => `+ ${label}`,
-        coNotifTitle: 'packMe — תזכורת צ׳ק-אאוט מהמלון',
+        coNotifTitle: 'SetAndZip — תזכורת צ׳ק-אאוט מהמלון',
         confirmRestartClearCheckout: 'נקה את שעת הצ׳ק-אאוט של המלון הקודם',
         clockSameTzStatus: 'זהה לשעון הבית',
         clockOffsetSummary: (diffLabel) => `הפרש מהבית: ${diffLabel}`,
@@ -3437,9 +3595,9 @@
         laundryAlertsEnabledLabel: 'התראות פעילות ✓',
         laundryAlertsBlockedLabel: 'התראות חסומות בדפדפן',
         laundryAlertsUnsupportedLabel: 'התראות דפדפן לא נתמכות',
-        laundryNotifTitle: 'packMe • זמן איסוף הכביסה עבר!',
-        laundryNotifTodayTitle: 'packMe • איסוף כביסה היום',
-        laundryNotifTomorrowTitle: 'packMe • תזכורת: לאסוף כביסה מחר',
+        laundryNotifTitle: 'SetAndZip • זמן איסוף הכביסה עבר!',
+        laundryNotifTodayTitle: 'SetAndZip • איסוף כביסה היום',
+        laundryNotifTomorrowTitle: 'SetAndZip • תזכורת: לאסוף כביסה מחר',
         laundryToastAlertsOn: 'התראות דפדפן לאיסוף כביסה הופעלו 🔔',
         laundryToastAlertsBlocked: 'ההתראות חסומות בהגדרות הדפדפן — התראות בתוך האתר עדיין פעילות',
         durDays: (d, h) => `${d} י׳ ${h} ש׳`,
@@ -3578,9 +3736,9 @@
 
       ru: {
         dir: 'ltr',
-        pageTitle: 'packMe | Умный список вещей в отпуск',
-        loadingText: 'Загрузка packMe...',
-        authBrandTitle: 'packMe • Список вещей',
+        pageTitle: 'SetAndZip | Умный список вещей в отпуск',
+        loadingText: 'Загрузка SetAndZip...',
+        authBrandTitle: 'SetAndZip • Список вещей',
         authSubtitle: 'Личные шаблоны, готовые наборы (лыжи/пляж/город), облачная синхронизация и статистика',
         devModeBadge: 'Приватный доступ • Режим разработки',
         selectLanguageLabel: 'Язык интерфейса',
@@ -3588,13 +3746,32 @@
         heroBrandTagline: 'Спокойные сборы для семьи и поездок',
         heroHeadline1: 'Сборы без суеты.',
         heroHeadline2: 'Ничего не забыто.',
-        heroSubheadline: 'Распределяйте вещи по членам семьи, ручной клади, покупкам и проверке номера перед выездом — и делитесь живой ссылкой без регистрации.',
-        heroFeat1: 'Списки по членам семьи',
-        heroFeat2: 'Общая ссылка без входа',
-        heroFeat3: 'Список покупок до поездки',
-        heroFeat4: 'Проверка номера при выезде',
+        heroSubheadline: 'Вся семья, покупки к поездке и проверка номера перед выездом — в одном спокойном месте.',
+        heroFeat1: 'Теги для каждого в семье',
+        heroFeat1Sub: 'Фильтр: мама, папа, дети или общее',
+        heroFeat2: 'WhatsApp без регистрации',
+        heroFeat2Sub: 'Живая ссылка с отметками для партнёра',
+        heroFeat3: 'Частичный сбор и количество',
+        heroFeat3Sub: 'Отмечайте 3/5, пока часть вещей сохнет',
+        heroFeat4: 'Покупки связаны с чемоданом',
+        heroFeat4Sub: 'Что ещё купить, а что ждёт укладки',
+        heroFeat5: 'Проверка номера перед выездом',
+        heroFeat5Sub: 'Кровати, розетки, сейф и мини-бар',
+        heroFeat6: 'Шаблоны и заметки «В следующий раз»',
+        heroFeat6Sub: 'Быстрый старт и память о прошлых поездках',
         loginWelcomeTitle: 'С возвращением',
         loginWelcomeSub: 'Войдите, чтобы открыть ваши поездки и списки вещей.',
+        registerWelcomeTitle: 'Создать аккаунт',
+        registerWelcomeSub: 'Начните собирать семейные списки в поездку за пару секунд.',
+        confirmPasswordLabel: 'Подтвердите пароль',
+        confirmPasswordPlaceholder: 'Повторите пароль',
+        passwordMismatchError: 'Пароли не совпадают.',
+        passwordTooShortError: 'Пароль должен содержать минимум 8 символов.',
+        switchToRegisterPrompt: 'Впервые в SetAndZip?',
+        switchToRegisterLink: 'Создать аккаунт',
+        switchToLoginPrompt: 'Уже есть аккаунт?',
+        switchToLoginLink: 'Войти',
+        toastAccountCreated: (n) => `Добро пожаловать в SetAndZip, ${n}! 🎉`,
         rememberDeviceLabel: 'Запомнить устройство',
         forgotPasswordLink: 'Забыли пароль?',
         forgotPasswordToast: 'В приватном режиме администратор может сбросить ваш пароль через панель управления.',
@@ -3611,11 +3788,12 @@
         loginSubmit: 'Войти',
         registerSubmit: 'Создать аккаунт',
         displayNameLabel: 'Имя',
-        displayNamePlaceholder: 'Например: Игорь',
+        displayNamePlaceholder: 'Например: Анна',
         emailLabel: 'Электронная почта',
+        emailPlaceholder: 'name@setandzip.com',
         passwordLabel: 'Пароль',
         passwordMin8Label: 'Пароль (мин. 8 символов)',
-        signupDisabledNote: 'Публичная регистрация отключена. Новые аккаунты создаёт администратор.',
+        signupDisabledNote: 'Регистрация сейчас открыта только по приглашениям.',
         cloudSyncSubtitle: 'Синхронизация • Проверка подключения...',
         cloudSyncConnected: (db) => `Синхронизировано • ${db}`,
         cloudSyncDisconnected: 'Нет связи с сервером',
@@ -3692,9 +3870,18 @@
         bagNone: 'Без сумки',
         bagCarryOn: 'Ручная кладь',
         bagChecked: 'Чемодан в багаж',
-        bagCarStroller: 'Машина / коляска',
+        bagCar: 'Машина',
+        bagStrollerGear: 'Коляска и детские вещи',
         bagMorningOf: 'Утром перед выходом',
         bagUnassigned: 'Без выбранной сумки',
+        manageBagsBtn: 'Управление сумками',
+        bagsModalTitle: 'Чемоданы и сумки в поездке',
+        bagsModalDesc: 'По желанию: дайте имена чемоданам (например, «Чемодан Маи»), чтобы знать, что где лежит. Общие метки продолжают работать.',
+        bagsNamePlaceholder: 'Название (например: Большой чемодан 1, Рюкзак папы...)',
+        bagsPerMemberBtn: 'Чемодан для каждого',
+        bagsEmptyHint: 'Именных сумок пока нет. Добавьте одну или нажмите «Чемодан для каждого».',
+        toastBagsSaved: 'Сумки сохранены ✓',
+        bagPerMemberName: (n) => `Чемодан: ${n}`,
         essentialToggleLabel: 'Главное — нельзя забыть',
         essentialFilterPill: 'Главное',
         morningFilterPill: 'Утром',
@@ -3724,7 +3911,7 @@
         exportCsvExcelBtn: 'Скачать CSV (Excel)',
         toastCsvDownloaded: 'Файл CSV скачан ✓',
         exportNothingToExport: 'Нет позиций для экспорта в текущем виде',
-        printGeneratedLabel: 'Создано в packMe',
+        printGeneratedLabel: 'Создано в SetAndZip',
         csvHeadersChecklist: ['Категория', 'Вещь', 'Статус', 'Собрано', 'Нужно', 'Для кого', 'Сумка / время', 'Обязательно', 'Купить', 'Заметка'],
         csvHeadersToBuy: ['Магазин', 'Товар', 'Статус', 'Кол-во', 'Цена за шт.', 'Итого', 'Валюта', 'Способ покупки', 'Заметка'],
         shareScopeAll: (n) => `Весь список (${n} шт.)`,
@@ -3801,12 +3988,12 @@
         tobuyToastNothingToCopy: 'Всё уже куплено — копировать нечего!',
         fbFabLabel: 'Отзыв',
         fbModalTitle: 'Отправить отзыв',
-        fbModalSubtitle: 'Отправляется приватно команде packMe',
+        fbModalSubtitle: 'Отправляется приватно команде SetAndZip',
         fbTypeLabel: 'Тип обращения',
         fbTypeRating: 'Оценка',
         fbTypeSuggestion: 'Идея',
         fbTypeBug: 'Ошибка',
-        fbRatingPrompt: 'Как вам работа с packMe?',
+        fbRatingPrompt: 'Как вам работа с SetAndZip?',
         fbOptionalTag: '(необязательно)',
         fbRatingWords: { 1: 'Плохо', 2: 'Так себе', 3: 'Хорошо', 4: 'Отлично', 5: 'Супер!' },
         fbMessageLabel: 'Сообщение',
@@ -3816,7 +4003,7 @@
         fbPrivateNote: 'Приватно — видят только админы',
         fbSendBtn: 'Отправить',
         fbThankYouTitle: 'Спасибо! Отзыв отправлен',
-        fbThankYouDesc: 'Отправлено приватно команде packMe — спасибо за помощь!',
+        fbThankYouDesc: 'Отправлено приватно команде SetAndZip — спасибо за помощь!',
         fbSendAnotherBtn: 'Отправить ещё',
         fbDoneBtn: 'Закрыть',
         fbMySubmissionsTitle: 'Мои обращения',
@@ -4020,6 +4207,8 @@
         kpiSkippedSub: (n) => `${n} не понадобилось`,
         noSkippedYet: 'Пока нет вещей со статусом «Не нужно».',
         tripPackedRatio: (p, r) => `Собрано ${p}/${r} вещей`,
+        tripsHistoryCount: (n) => `Поездок в SetAndZip: ${n}`,
+        tripReuseBtn: 'Повторить',
         adminTitle: 'Управление пользователями (Админ)',
         adminSubtitle: 'Публичная регистрация отключена — создавайте и управляйте аккаунтами здесь',
         adminAddUserTitle: 'Добавить пользователя',
@@ -4144,7 +4333,7 @@
         coBannerTitle: 'Скоро выезд из отеля',
         coBannerOverdueTitle: 'Время выезда истекло!',
         coCombinedSuffix: (label) => `+ ${label}`,
-        coNotifTitle: 'packMe — Напоминание о выезде',
+        coNotifTitle: 'SetAndZip — Напоминание о выезде',
         confirmRestartClearCheckout: 'Очистить время выезда предыдущего отеля',
         clockSameTzStatus: 'Совпадает с домашним временем',
         clockOffsetSummary: (diffLabel) => `Разница с домом: ${diffLabel}`,
@@ -4190,9 +4379,9 @@
         laundryAlertsEnabledLabel: 'Уведомления вкл. ✓',
         laundryAlertsBlockedLabel: 'Уведомления заблокированы',
         laundryAlertsUnsupportedLabel: 'Уведомления не поддерживаются',
-        laundryNotifTitle: 'packMe • Пора забрать стирку!',
-        laundryNotifTodayTitle: 'packMe • Забрать стирку сегодня',
-        laundryNotifTomorrowTitle: 'packMe • Напоминание: забрать стирку завтра',
+        laundryNotifTitle: 'SetAndZip • Пора забрать стирку!',
+        laundryNotifTodayTitle: 'SetAndZip • Забрать стирку сегодня',
+        laundryNotifTomorrowTitle: 'SetAndZip • Напоминание: забрать стирку завтра',
         laundryToastAlertsOn: 'Уведомления о заборе стирки включены 🔔',
         laundryToastAlertsBlocked: 'Уведомления заблокированы в браузере — баннеры в приложении всё равно работают',
         durDays: (d, h) => `${d}д ${h}ч`,
@@ -4331,9 +4520,9 @@
 
       en: {
         dir: 'ltr',
-        pageTitle: 'packMe | Smart Vacation Packing Checklist',
-        loadingText: 'Loading packMe...',
-        authBrandTitle: 'packMe • Packing Checklist',
+        pageTitle: 'SetAndZip | Smart Vacation Packing Checklist',
+        loadingText: 'Loading SetAndZip...',
+        authBrandTitle: 'SetAndZip • Packing Checklist',
         authSubtitle: 'Reusable master templates, ski/beach/city presets, cross-device sync & packing stats',
         devModeBadge: 'Private Access • Development Mode',
         selectLanguageLabel: 'Language',
@@ -4341,13 +4530,32 @@
         heroBrandTagline: 'Calm family & travel packing',
         heroHeadline1: 'Pack calmer.',
         heroHeadline2: 'Leave nothing behind.',
-        heroSubheadline: 'Organize every traveler, carry-on, pre-trip purchase, and hotel room check in one calm place — and share live check-off links with no login needed.',
-        heroFeat1: 'Family & multi-person lists',
-        heroFeat2: 'No-login shared links',
-        heroFeat3: 'Pre-trip To Buy tracker',
-        heroFeat4: 'Hotel Room Check',
+        heroSubheadline: 'Every family member, pre-trip purchase, and checkout room check in one calm place.',
+        heroFeat1: 'Per-person family tags',
+        heroFeat1Sub: 'Filter by Mom, Dad, kids, or shared',
+        heroFeat2: 'No-login WhatsApp share',
+        heroFeat2Sub: 'Live check-off link for your partner',
+        heroFeat3: 'Partial packing & quantities',
+        heroFeat3Sub: 'Mark 3/5 while the rest is in the dryer',
+        heroFeat4: 'Shopping linked to packing',
+        heroFeat4Sub: 'See what to buy vs. ready for the bag',
+        heroFeat5: 'Room check before checkout',
+        heroFeat5Sub: 'Sweep beds, outlets, safe, and minibar',
+        heroFeat6: 'Templates & "Next time" notes',
+        heroFeat6Sub: 'Start fast and save lessons for next trip',
         loginWelcomeTitle: 'Welcome back',
         loginWelcomeSub: 'Sign in to open your packing lists and trips.',
+        registerWelcomeTitle: 'Create your account',
+        registerWelcomeSub: 'Start your family packing lists in seconds.',
+        confirmPasswordLabel: 'Confirm Password',
+        confirmPasswordPlaceholder: 'Re-enter your password',
+        passwordMismatchError: 'Passwords do not match.',
+        passwordTooShortError: 'Password must be at least 8 characters.',
+        switchToRegisterPrompt: 'New to SetAndZip?',
+        switchToRegisterLink: 'Create an account',
+        switchToLoginPrompt: 'Already have an account?',
+        switchToLoginLink: 'Sign in',
+        toastAccountCreated: (n) => `Welcome to SetAndZip, ${n}! 🎉`,
         rememberDeviceLabel: 'Remember this device',
         forgotPasswordLink: 'Forgot password?',
         forgotPasswordToast: 'In private mode, an administrator can reset your password from the Ops Console.',
@@ -4364,11 +4572,12 @@
         loginSubmit: 'Sign In',
         registerSubmit: 'Create Account',
         displayNameLabel: 'Display Name',
-        displayNamePlaceholder: 'e.g. Igor',
+        displayNamePlaceholder: 'e.g. Maya',
         emailLabel: 'Email Address',
+        emailPlaceholder: 'name@setandzip.com',
         passwordLabel: 'Password',
         passwordMin8Label: 'Password (8+ chars)',
-        signupDisabledNote: 'Public signup is disabled. New users are created by an administrator.',
+        signupDisabledNote: 'Registration is currently invite-only.',
         cloudSyncSubtitle: 'Cloud Synced • Checking connection...',
         cloudSyncConnected: (db) => `Cloud Synced • Connected to ${db}`,
         cloudSyncDisconnected: 'Offline • Unable to reach API server',
@@ -4445,9 +4654,18 @@
         bagNone: 'No bag tag',
         bagCarryOn: 'Carry-on / Daypack',
         bagChecked: 'Checked Suitcase',
-        bagCarStroller: 'Car / Stroller',
+        bagCar: 'Car',
+        bagStrollerGear: 'Stroller / Gear',
         bagMorningOf: 'Morning Of',
         bagUnassigned: 'Unassigned Bag',
+        manageBagsBtn: 'Manage bags',
+        bagsModalTitle: 'Suitcases & bags on this trip',
+        bagsModalDesc: 'Optional: name your bags (e.g. "Maya\'s suitcase") to know what is where. The general tags keep working.',
+        bagsNamePlaceholder: 'Name (e.g., Big suitcase 1, Dad\'s backpack...)',
+        bagsPerMemberBtn: 'A suitcase per family member',
+        bagsEmptyHint: 'No named bags yet. Add one or tap "A suitcase per family member".',
+        toastBagsSaved: 'Bags saved ✓',
+        bagPerMemberName: (n) => `${n}\'s suitcase`,
         essentialToggleLabel: "Can't leave without (Essential)",
         essentialFilterPill: "Can't leave without",
         morningFilterPill: 'Morning Of',
@@ -4477,7 +4695,7 @@
         exportCsvExcelBtn: 'Download CSV (Excel)',
         toastCsvDownloaded: 'CSV downloaded ✓',
         exportNothingToExport: 'No items to export in the current view',
-        printGeneratedLabel: 'Generated with packMe',
+        printGeneratedLabel: 'Generated with SetAndZip',
         csvHeadersChecklist: ['Category', 'Item', 'Status', 'Packed Qty', 'Required Qty', 'Traveler', 'Bag / Timing', 'Essential', 'To Buy', 'Note'],
         csvHeadersToBuy: ['Store', 'Item', 'Status', 'Qty', 'Unit Price', 'Total', 'Currency', 'Channel', 'Note'],
         shareScopeAll: (n) => `Full list (${n} items)`,
@@ -4554,12 +4772,12 @@
         tobuyToastNothingToCopy: 'Everything is already bought — nothing left to copy!',
         fbFabLabel: 'Feedback',
         fbModalTitle: 'Send Feedback',
-        fbModalSubtitle: 'Sent privately to the packMe team',
+        fbModalSubtitle: 'Sent privately to the SetAndZip team',
         fbTypeLabel: 'Feedback Type',
         fbTypeRating: 'Rating',
         fbTypeSuggestion: 'Suggestion',
         fbTypeBug: 'Bug',
-        fbRatingPrompt: 'How is packMe working for you?',
+        fbRatingPrompt: 'How is SetAndZip working for you?',
         fbOptionalTag: '(optional)',
         fbRatingWords: { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Great', 5: 'Awesome' },
         fbMessageLabel: 'Message',
@@ -4569,7 +4787,7 @@
         fbPrivateNote: 'Private — visible only to admins',
         fbSendBtn: 'Send Feedback',
         fbThankYouTitle: 'Sent privately — thank you!',
-        fbThankYouDesc: 'Sent privately to the packMe team — thank you for helping us improve!',
+        fbThankYouDesc: 'Sent privately to the SetAndZip team — thank you for helping us improve!',
         fbSendAnotherBtn: 'Send Another',
         fbDoneBtn: 'Close',
         fbMySubmissionsTitle: 'My Submissions',
@@ -4739,7 +4957,7 @@
         itemsCountWord: (n) => `${n} items`,
         noMastersYet: 'You have no personal master lists yet. Clone a curated template or create one!',
         presetsTitle: 'Pre-Defined Template Library (Smart Composer)',
-        presetsSubtitle: 'Pick an activity + traveler profile — packMe composes a deduplicated list you can save to My Lists and customize',
+        presetsSubtitle: 'Pick an activity + traveler profile — SetAndZip composes a deduplicated list you can save to My Lists and customize',
         presetStep1: 'Choose Trip Activity',
         presetStep2: 'Tailor to Traveler Profile (Composable Layers)',
         presetStep3: 'Preview & Save to My Personal Lists',
@@ -4776,6 +4994,8 @@
         kpiSkippedSub: (n) => `${n} skipped`,
         noSkippedYet: 'No items have been marked as not needed yet.',
         tripPackedRatio: (p, r) => `${p}/${r} items packed`,
+        tripsHistoryCount: (n) => n === 1 ? '1 trip organized with SetAndZip' : `${n} trips organized with SetAndZip`,
+        tripReuseBtn: 'Reuse',
         adminTitle: 'User Management (Admin)',
         adminSubtitle: 'Public signup is disabled in dev mode — create and manage accounts here',
         adminAddUserTitle: 'Add New User',
@@ -4900,7 +5120,7 @@
         coBannerTitle: 'Hotel Checkout Approaching',
         coBannerOverdueTitle: 'Hotel Checkout Overdue!',
         coCombinedSuffix: (label) => `+ ${label}`,
-        coNotifTitle: 'packMe — Hotel Checkout Reminder',
+        coNotifTitle: 'SetAndZip — Hotel Checkout Reminder',
         confirmRestartClearCheckout: 'Clear previous hotel checkout time',
         clockSameTzStatus: 'Same timezone as Home',
         clockOffsetSummary: (diffLabel) => `Offset from Home: ${diffLabel}`,
@@ -4946,9 +5166,9 @@
         laundryAlertsEnabledLabel: 'Alerts Enabled ✓',
         laundryAlertsBlockedLabel: 'Browser Alerts Blocked',
         laundryAlertsUnsupportedLabel: 'Notifications Unsupported',
-        laundryNotifTitle: 'packMe • Laundry Pickup Overdue!',
-        laundryNotifTodayTitle: 'packMe • Pickup Laundry Today',
-        laundryNotifTomorrowTitle: 'packMe • Pickup Laundry Tomorrow',
+        laundryNotifTitle: 'SetAndZip • Laundry Pickup Overdue!',
+        laundryNotifTodayTitle: 'SetAndZip • Pickup Laundry Today',
+        laundryNotifTomorrowTitle: 'SetAndZip • Pickup Laundry Tomorrow',
         laundryToastAlertsOn: 'Browser alerts enabled for laundry pickup 🔔',
         laundryToastAlertsBlocked: 'Browser notifications are blocked — in-app overdue alerts still work',
         durDays: (d, h) => `${d}d ${h}h`,
@@ -5096,8 +5316,8 @@
       baby_gear: { id: 'baby_gear', lazy: true, icon: 'fa-baby-carriage', emoji: '🍼', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300' }
     };
 
-    if (typeof window !== 'undefined' && window.PACKME_I18N_EXTRA) {
-      Object.assign(I18N, window.PACKME_I18N_EXTRA);
+    if (typeof window !== 'undefined' && window.SETANDZIP_I18N_EXTRA) {
+      Object.assign(I18N, window.SETANDZIP_I18N_EXTRA);
     }
 
     const LANG_STORAGE_KEY = 'packme_lang';
@@ -5215,11 +5435,24 @@
     }
 
     function populateBagSelects() {
+      const namedBags = getTripBags();
       document.querySelectorAll('select.bag-select').forEach(sel => {
         const prev = sel.value;
         sel.innerHTML = `<option value="">${escapeHtml(t('bagNone'))}</option>` +
-          BAG_ORDER.map(b => `<option value="${b}">${escapeHtml(getBagLabel(b))}</option>`).join('');
-        if (prev && BAG_META[prev]) sel.value = prev;
+          BAG_ORDER.map(b => `<option value="${b}">${escapeHtml(getBagLabel(b))}</option>`).join('') +
+          (namedBags.length ? `<optgroup label="${escapeHtml(t('bagsModalTitle'))}">${namedBags.map(nb => `<option value="bag:${escapeHtml(nb.id)}">${escapeHtml(nb.name)}</option>`).join('')}</optgroup>` : '') +
+          `<option value="__manage__">+ ${escapeHtml(t('manageBagsBtn'))}</option>`;
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+        sel.dataset.prev = sel.value;
+        sel.onfocus = () => { sel.dataset.prev = sel.value; };
+        sel.onchange = () => {
+          if (sel.value === '__manage__') {
+            sel.value = sel.dataset.prev || '';
+            openBagsModal();
+          } else {
+            sel.dataset.prev = sel.value;
+          }
+        };
       });
     }
 
@@ -5265,7 +5498,6 @@
         if (currentSection === 'tobuy') renderToBuySection();
         if (currentSection === 'masters') renderMastersSection();
         if (currentSection === 'presets') loadPresetsCatalog();
-        if (currentSection === 'stats') loadStats();
         const sweepModal = document.getElementById('checkout-sweep-modal');
         if (sweepModal && !sweepModal.classList.contains('hidden')) renderCheckoutSweep();
       }
@@ -5284,7 +5516,7 @@
      * 2. APPLICATION STATE & API CLIENT
      ********************************************************************/
     let currentUser = null;
-    let allowPublicSignup = false;
+    let allowPublicSignup = true;
     let authMode = 'login';
 
     let trips = [];
@@ -5327,12 +5559,13 @@
       '#B8522E', '#2F5D46', '#2563EB', '#9333EA',
       '#D97706', '#0D9488', '#DB2777', '#475569'
     ];
-    const BAG_ORDER = ['morning_of', 'carry_on', 'checked', 'car_stroller'];
+    const BAG_ORDER = ['morning_of', 'carry_on', 'checked', 'car', 'stroller_gear'];
     const BAG_META = {
       morning_of:  { icon: 'fa-sun',              i18nKey: 'bagMorningOf',   tone: 'bg-amber-500/12 text-[#B45309] dark:text-[#FBBF24] border-amber-500/30' },
       carry_on:    { icon: 'fa-bag-shopping',     i18nKey: 'bagCarryOn',     tone: 'bg-sky-500/10 text-[#0369A1] dark:text-[#38BDF8] border-sky-500/25' },
       checked:     { icon: 'fa-suitcase-rolling', i18nKey: 'bagChecked',     tone: 'bg-indigo-500/10 text-[#4338CA] dark:text-[#A5B4FC] border-indigo-500/25' },
-      car_stroller:{ icon: 'fa-baby-carriage',    i18nKey: 'bagCarStroller', tone: 'bg-emerald-500/10 text-[#264D3A] dark:text-[#6EE7B7] border-emerald-500/25' },
+      car:         { icon: 'fa-car',              i18nKey: 'bagCar',         tone: 'bg-emerald-500/10 text-[#264D3A] dark:text-[#6EE7B7] border-emerald-500/25' },
+      stroller_gear:{ icon: 'fa-baby-carriage',   i18nKey: 'bagStrollerGear', tone: 'bg-teal-500/10 text-[#0F766E] dark:text-[#5EEAD4] border-teal-500/25' },
     };
 
     function getTripSessionKey(tripId) {
@@ -5393,12 +5626,50 @@
       return found ? found.color : TRAVELER_PALETTE[0];
     }
 
+    function getTripBags() {
+      return (activeTrip && Array.isArray(activeTrip.bags)) ? activeTrip.bags : [];
+    }
+    function getItemNamedBag(item) {
+      if (!item || !item.bag_id) return null;
+      return getTripBags().find(b => b.id === item.bag_id) || null;
+    }
+    function getItemBagLabel(item) {
+      const nb = getItemNamedBag(item);
+      if (nb) return nb.name;
+      return (item && item.bag_type && BAG_META[item.bag_type]) ? t(BAG_META[item.bag_type].i18nKey) : '';
+    }
+    function bagSelectValueForItem(item) {
+      return getItemNamedBag(item) ? `bag:${item.bag_id}` : ((item && item.bag_type) || '');
+    }
+    function parseBagSelectValue(v) {
+      if (v && v.startsWith('bag:')) {
+        const nb = getTripBags().find(b => b.id === v.slice(4));
+        if (nb) return { bag_type: nb.type, bag_id: nb.id };
+      }
+      return { bag_type: (v && v !== '__manage__') ? v : null, bag_id: null };
+    }
+
     function getBagLabel(bagType) {
       const m = BAG_META[bagType];
       return m ? t(m.i18nKey) : t('bagUnassigned');
     }
     let collapsedCategories = {};
+    let groupDoneMemory = {};
     let justAddedItemIds = new Set();
+
+    function resolveGroupCollapsed(groupKey, isDone, forceOpenForFilter = false) {
+      const prevDone = groupDoneMemory[groupKey];
+      if (prevDone !== undefined && prevDone !== Boolean(isDone)) {
+        // Auto-collapse when reaching 100%, or auto-expand when dropping below 100%
+        delete collapsedCategories[groupKey];
+      }
+      groupDoneMemory[groupKey] = Boolean(isDone);
+      if (collapsedCategories[groupKey] !== undefined) {
+        return Boolean(collapsedCategories[groupKey]);
+      }
+      if (forceOpenForFilter) return false;
+      return Boolean(isDone);
+    }
     let justAddedClearTimer = null;
 
     function buildCategoryBreakdownText(addedItems) {
@@ -5510,7 +5781,7 @@
           {
             state: 'packed', essential: true, bag: true,
             text: { he: 'דרכונים + ביטוח נסיעות', ru: 'Паспорта и страховка', en: 'Passports + travel insurance', fr: 'Passeports + assurance voyage', es: 'Pasaportes + seguro de viaje' },
-            note: { he: 'בתיק יד בלבד', ru: 'Только в ручной клади', en: 'Carry-on pocket', fr: 'Poche cabine uniquement', es: 'Solo equipaje de mano' }
+            note: { he: 'לבדוק תוקף חצי שנה', ru: 'Проверить срок 6 мес.', en: 'Check 6-month validity', fr: 'Vérifier validité 6 mois', es: 'Revisar validez 6 meses' }
           },
           {
             state: 'partial', qty: '3/5', traveler: { he: 'מאיה', ru: 'Майя', en: 'Maya', fr: 'Maya', es: 'Maya' }, travelerColor: '#B8522E',
@@ -5574,7 +5845,7 @@
           {
             state: 'packed', essential: true, bag: true,
             text: { he: 'מטען נייד (Power Bank)', ru: 'Пауэрбанк + кабель', en: 'Portable power bank', fr: 'Batterie externe (Power Bank)', es: 'Batería externa (Power Bank)' },
-            note: { he: 'רק בתיק יד בטיסה', ru: 'Только в ручной клади', en: 'Cabin bag only', fr: 'Bagage cabine uniquement', es: 'Solo equipaje de mano' }
+            note: { he: 'להוסיף כבל טעינה קצר', ru: 'Взять короткий кабель', en: 'Pack short USB-C cable', fr: 'Ajouter câble court', es: 'Incluir cable corto' }
           },
           {
             state: 'bought',
@@ -5634,7 +5905,7 @@
           isToBuy ? 'mc-row--tobuy' : (isBought ? 'mc-row--bought' : '')
         ].filter(Boolean).join(' ');
 
-        let boxHtml = `<span class="w-[18px] h-[18px] rounded-[5px] border border-[var(--border-strong)] dark:border-white/30 shrink-0"></span>`;
+        let boxHtml = `<span class="w-[18px] h-[18px] rounded-full border-[1.5px] border-[var(--border-strong)] dark:border-white/35 flex items-center justify-center shrink-0"></span>`;
         if (isPacked) {
           boxHtml = `<span class="w-[18px] h-[18px] rounded-full bg-[var(--accent-done)] border border-[var(--accent-done)] text-white dark:text-[#0E1014] flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[9px]"></i></span>`;
         } else if (isPartial) {
@@ -5692,9 +5963,9 @@
       }).join('');
     }
 
-    function toggleLoginPasswordVisibility() {
-      const inp = document.getElementById('auth-password');
-      const eye = document.getElementById('auth-password-eye');
+    function toggleLoginPasswordVisibility(inputId = 'auth-password', eyeId = 'auth-password-eye') {
+      const inp = document.getElementById(inputId);
+      const eye = document.getElementById(eyeId);
       if (!inp || !eye) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
@@ -5738,11 +6009,17 @@
       authEl.classList.add('grid');
 
       const tabs = document.getElementById('auth-mode-tabs');
+      const switchPrompt = document.getElementById('signup-switch-prompt');
       const note = document.getElementById('signup-disabled-note');
       if (allowPublicSignup) {
-        tabs.classList.remove('hidden'); tabs.classList.add('grid'); note.classList.add('hidden');
+        tabs.classList.remove('hidden'); tabs.classList.add('grid');
+        if (switchPrompt) switchPrompt.classList.remove('hidden');
+        note.classList.add('hidden');
       } else {
-        tabs.classList.add('hidden'); note.classList.remove('hidden');
+        authMode = 'login';
+        tabs.classList.add('hidden'); tabs.classList.remove('grid');
+        if (switchPrompt) switchPrompt.classList.add('hidden');
+        note.classList.remove('hidden');
       }
       updateThemeIcon();
       applyLanguageToDOM();
@@ -5750,25 +6027,54 @@
     }
 
     function setAuthMode(mode) {
+      if (mode === 'register' && !allowPublicSignup) mode = 'login';
       authMode = mode;
       const nameField = document.getElementById('register-name-field');
       const nameInput = document.getElementById('auth-display-name');
+      const confirmField = document.getElementById('register-confirm-field');
+      const confirmInput = document.getElementById('auth-password-confirm');
+      const pwInput = document.getElementById('auth-password');
+      const pwLabel = document.getElementById('auth-password-label');
+      const loginOpts = document.getElementById('login-options-row');
+      const welcomeTitle = document.getElementById('auth-welcome-title');
+      const welcomeSub = document.getElementById('auth-welcome-sub');
+      const switchText = document.getElementById('signup-switch-text');
+      const switchBtn = document.getElementById('signup-switch-btn');
       const submitLabel = document.getElementById('auth-submit-label');
       const tabLogin = document.getElementById('auth-tab-login');
       const tabReg = document.getElementById('auth-tab-register');
 
-      if (mode === 'register') {
-        nameField.classList.remove('hidden'); nameInput.required = true;
-        submitLabel.textContent = t('registerSubmit');
-        tabReg.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs';
-        tabLogin.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]';
-      } else {
-        nameField.classList.add('hidden'); nameInput.required = false;
-        submitLabel.textContent = t('loginSubmit');
-        tabLogin.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs';
-        tabReg.className = 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)]';
+      const isReg = mode === 'register';
+      if (nameField) nameField.classList.toggle('hidden', !isReg);
+      if (nameInput) nameInput.required = isReg;
+      if (confirmField) confirmField.classList.toggle('hidden', !isReg);
+      if (confirmInput) {
+        confirmInput.required = isReg;
+        if (!isReg) confirmInput.value = '';
       }
-      document.getElementById('auth-error').classList.add('hidden');
+      if (loginOpts) loginOpts.classList.toggle('hidden', isReg);
+      if (pwInput) {
+        pwInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+        if (isReg) pwInput.setAttribute('minlength', '8');
+        else pwInput.removeAttribute('minlength');
+      }
+      if (pwLabel) pwLabel.textContent = t(isReg ? 'passwordMin8Label' : 'passwordLabel');
+      if (welcomeTitle) welcomeTitle.textContent = t(isReg ? 'registerWelcomeTitle' : 'loginWelcomeTitle');
+      if (welcomeSub) welcomeSub.textContent = t(isReg ? 'registerWelcomeSub' : 'loginWelcomeSub');
+      if (switchText) switchText.textContent = t(isReg ? 'switchToLoginPrompt' : 'switchToRegisterPrompt');
+      if (switchBtn) switchBtn.textContent = t(isReg ? 'switchToLoginLink' : 'switchToRegisterLink');
+      if (submitLabel) submitLabel.textContent = t(isReg ? 'registerSubmit' : 'loginSubmit');
+
+      if (tabReg && tabLogin) {
+        tabReg.className = isReg
+          ? 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+          : 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors';
+        tabLogin.className = !isReg
+          ? 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+          : 'py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors';
+      }
+      const errBox = document.getElementById('auth-error');
+      if (errBox) errBox.classList.add('hidden');
     }
 
     async function handleAuthSubmit(e) {
@@ -5780,10 +6086,22 @@
       try {
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-password').value;
+        const wasRegister = authMode === 'register';
         let user;
-        if (authMode === 'register') {
+        if (wasRegister) {
           const display_name = document.getElementById('auth-display-name').value.trim();
-          user = await apiRequest('/api/auth/register', { method: 'POST', body: { email, password, display_name } });
+          const confirmPw = document.getElementById('auth-password-confirm')?.value || '';
+          if (password.length < 8) {
+            throw new Error(t('passwordTooShortError'));
+          }
+          if (password !== confirmPw) {
+            throw new Error(t('passwordMismatchError'));
+          }
+          const isDark = document.documentElement.classList.contains('dark');
+          user = await apiRequest('/api/auth/register', {
+            method: 'POST',
+            body: { email, password, display_name, lang: currentLang, dark_mode: isDark }
+          });
         } else {
           const rememberEl = document.getElementById('auth-remember-me');
           const remember_me = rememberEl ? !!rememberEl.checked : true;
@@ -5795,15 +6113,17 @@
           adminPortalPath = meStatus.admin_portal_path || null;
         } catch (_) { adminPortalPath = null; }
         const chosenOnLogin = currentLang;
-        applyUserPreferences(currentUser.preferences || {}, userPickedLangOnLogin ? chosenOnLogin : null);
-        if (userPickedLangOnLogin || (currentUser.preferences && currentUser.preferences.language !== currentLang)) {
+        applyUserPreferences(currentUser.preferences || {}, (wasRegister || userPickedLangOnLogin) ? chosenOnLogin : null);
+        if (!wasRegister && (userPickedLangOnLogin || (currentUser.preferences && currentUser.preferences.language !== currentLang))) {
           await persistPreferences({ language: currentLang });
         }
         userPickedLangOnLogin = false;
 
         document.getElementById('auth-password').value = '';
+        const confirmInp = document.getElementById('auth-password-confirm');
+        if (confirmInp) confirmInp.value = '';
         await enterAuthenticatedApp();
-        showToast(t('toastWelcome', currentUser.display_name));
+        showToast(t(wasRegister ? 'toastAccountCreated' : 'toastWelcome', currentUser.display_name));
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
@@ -5870,8 +6190,9 @@
      * 4. SECTION NAVIGATION
      ********************************************************************/
     function switchSection(section) {
+      if (section === 'stats') section = 'masters';
       currentSection = section;
-      ['checklist', 'tobuy', 'masters', 'presets', 'stats'].forEach(s => {
+      ['checklist', 'tobuy', 'masters', 'presets'].forEach(s => {
         const el = document.getElementById(`section-${s}`);
         const nav = document.getElementById(`nav-${s}`);
         if (!el || !nav) return;
@@ -5888,9 +6209,8 @@
       if (tripBar) tripBar.classList.toggle('hidden', section !== 'checklist' && section !== 'tobuy');
 
       if (section === 'tobuy') { renderToBuySection(); updateAllClocks(); }
-      if (section === 'masters') loadMasterLists().then(renderMastersSection);
+      if (section === 'masters') loadMasterLists().then(() => { renderMastersSection(); loadPruningNudges(); });
       if (section === 'presets') loadPresetsCatalog();
-      if (section === 'stats') loadStats();
     }
 
     /********************************************************************
@@ -5907,6 +6227,7 @@
     }
 
     function renderMastersSection() {
+      renderTripsHistory();
       const grid = document.getElementById('masters-grid');
       const editorCard = document.getElementById('master-editor-card');
 
@@ -6405,6 +6726,8 @@
       items = detail.items || [];
       laundryBatches = detail.laundry_batches || [];
       shoppingItems = detail.shopping_items || [];
+      collapsedCategories = {};
+      groupDoneMemory = {};
       restoreTripSessionState(tripId);
       wasCompleteLastRender = (detail.progress.active_required > 0 && detail.progress.packed === detail.progress.active_required);
       renderTripSelector();
@@ -6781,17 +7104,22 @@
           const req = subset.filter(i => i.status !== 'skipped').length;
           const pk = subset.filter(i => i.status === 'packed').length;
           const isAct = activeTravelerFilter === key;
-          const isDone = req > 0 && pk === req;
+          const isDone = key !== 'all' && req > 0 && pk === req;
           const cls = isAct
             ? 'mc-pill-active'
-            : 'bg-[var(--bg-surface)] text-[var(--text-body)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]';
+            : isDone
+              ? 'mc-pill-done'
+              : 'bg-[var(--bg-surface)] text-[var(--text-body)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]';
+          const doneCheckHtml = isDone
+            ? `<i class="fa-solid fa-check text-[9px] ${isAct ? 'opacity-90' : 'text-[#2F5D46] dark:text-[#4ADE80]'} shrink-0"></i>`
+            : '';
           const countHtml = key !== 'all' && req > 0
-            ? `<span class="font-mono text-[10px] ${isAct ? 'opacity-85' : isDone ? 'text-[var(--accent-done)] font-bold' : 'text-[var(--text-muted)]'} tabular-nums">${pk}/${req}</span>`
+            ? `<span class="font-mono text-[10px] ${isAct ? 'opacity-90' : isDone ? 'font-bold opacity-95' : 'text-[var(--text-muted)]'} tabular-nums">${pk}/${req}</span>`
             : '';
           const dotHtml = dotColor
             ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${isAct ? 'currentColor' : dotColor}"></span>`
             : '';
-          return `<button type="button" onclick="setTravelerFilter('${escapeHtml(key).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors inline-flex items-center gap-1.5 ${cls}">${dotHtml}<span dir="auto">${escapeHtml(label)}</span>${countHtml}</button>`;
+          return `<button type="button" onclick="setTravelerFilter('${escapeHtml(key).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors inline-flex items-center gap-1.5 ${cls}">${dotHtml}<span dir="auto">${escapeHtml(label)}</span>${countHtml}${doneCheckHtml}</button>`;
         };
         leftHtml += mkChip('all', t('travelerAll'), null, outbound);
         leftHtml += mkChip('__shared__', t('travelerShared'), '#676C66', outbound.filter(i => !i.traveler));
@@ -6848,21 +7176,19 @@
         const isActive = activeCategoryChip === cat.id;
 
         const cls = isActive
-          ? 'mc-pill-active'
-          : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
-        const dotCls = isActive
-          ? 'bg-current opacity-70'
+          ? 'mc-pill-active font-semibold'
           : isCatDone
-            ? 'bg-[#22C55E]'
-            : catItems.length === 0
-              ? 'bg-[var(--text-faint)]'
-              : 'bg-[#F59E0B]';
+            ? 'mc-pill-done font-semibold'
+            : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] font-medium';
+        const indicatorHtml = isCatDone
+          ? `<i class="fa-solid fa-circle-check text-[11px] ${isActive ? 'text-current opacity-90' : 'text-[#2F5D46] dark:text-[#4ADE80]'} shrink-0"></i>`
+          : `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-current opacity-70' : catRequired === 0 ? 'bg-[var(--text-faint)]' : 'bg-[#F59E0B]'}"></span>`;
 
         html += `
-          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap border transition-colors inline-flex items-center gap-1 ${cls}">
-            <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap border transition-colors inline-flex items-center gap-1.5 ${cls}">
+            ${indicatorHtml}
             <span dir="auto">${escapeHtml(cat.name)}</span>
-            <span class="font-mono text-[10px] opacity-75 tabular-nums">${catPacked}/${catRequired}</span>
+            <span class="font-mono text-[10px] ${isCatDone && !isActive ? 'font-bold opacity-95' : 'opacity-75'} tabular-nums">${catPacked}/${catRequired}</span>
           </button>
         `;
       });
@@ -6942,7 +7268,7 @@
 
       const bagMeta = item.bag_type && BAG_META[item.bag_type] ? BAG_META[item.bag_type] : null;
       const bagPillHtml = bagMeta
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${bagMeta.tone}"><i class="fa-solid ${bagMeta.icon} text-[9px]"></i><span>${escapeHtml(t(bagMeta.i18nKey))}</span></span>`
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${bagMeta.tone}"><i class="fa-solid ${bagMeta.icon} text-[9px]"></i><span dir="auto">${escapeHtml(getItemBagLabel(item))}</span></span>`
         : '';
 
       const noteStickerHtml = displayNote
@@ -7035,6 +7361,23 @@
         return;
       }
 
+      const hasActiveSearchOrStatus = Boolean((searchQuery && searchQuery.trim()) || currentFilter === 'packed' || currentFilter === 'skipped');
+      const renderGroupTrailing = (packedCount, reqCount, isDone, isCollapsed) => {
+        const pct = reqCount > 0 ? Math.round((packedCount / reqCount) * 100) : 0;
+        const barHtml = reqCount > 0 ? `
+          <div class="hidden sm:block w-16 h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.10] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#2F5D46] dark:bg-[#22C55E]' : 'bg-[#B8522E] dark:bg-[#F59E0B]'}" style="width:${pct}%"></div>
+          </div>
+          <span class="font-mono text-[11px] tabular-nums ${isDone ? 'font-bold text-[#1B432F] dark:text-[#4ADE80]' : 'font-medium text-[var(--text-muted)]'}">${pct}%</span>
+        ` : '';
+        return `
+          <div class="flex items-center gap-2.5 shrink-0">
+            ${barHtml}
+            <i class="fa-solid fa-chevron-down text-[10px] ${isDone ? 'text-[#2F5D46] dark:text-[#4ADE80]' : 'text-[var(--text-faint)]'} transition-transform duration-150 ${isCollapsed ? (currentLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+          </div>
+        `;
+      };
+
       if (currentView === 'categorized') {
         let html = '';
         getAllCategoryIds(filtered).forEach(cid => {
@@ -7047,18 +7390,21 @@
           const skippedCat = allCat.filter(i => i.status === 'skipped').length;
           const reqCat = Math.max(0, allCat.length - skippedCat);
           const isCatDone = reqCat > 0 && packedCat === reqCat;
-          const isCollapsed = !!collapsedCategories[cat.id];
+          const hasJustAdded = catFiltered.some(i => justAddedItemIds.has(i.id));
+          const forceOpen = hasActiveSearchOrStatus || activeCategoryChip === cat.id || hasJustAdded;
+          const isCollapsed = resolveGroupCollapsed(cat.id, isCatDone, forceOpen);
 
           html += `
-            <div class="mc-card overflow-hidden">
-              <div onclick="toggleCategoryCollapse('${cat.id}')" class="flex items-center justify-between gap-3 px-4 py-2.5 bg-[var(--bg-surface-elevated)] ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none">
+            <div class="mc-card ${isCatDone ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+              <div onclick="toggleCategoryCollapse('${escapeHtml(cat.id).replace(/'/g, "\\'")}', ${isCollapsed})" aria-expanded="${!isCollapsed}" class="flex items-center justify-between gap-3 px-4 py-2.5 ${isCatDone ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-hover)]'} ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none transition-colors">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <h2 class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">${escapeHtml(cat.name)}</h2>
+                  ${isCatDone ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0 shadow-xs"><i class="fa-solid fa-check text-[10px]"></i></span>` : ''}
+                  <h2 dir="auto" class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight ${isCatDone ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'}">${escapeHtml(cat.name)}</h2>
                   <span class="text-[var(--text-faint)]">·</span>
-                  <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums ${isCatDone ? 'bg-[var(--accent-done-bg)] text-[#15803D] dark:text-[#4ADE80]' : 'bg-white/5 dark:bg-white/[0.06] text-[var(--text-muted)]'}">${packedCat}/${reqCat}</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isCatDone ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${packedCat}/${reqCat}</span>
                   ${skippedCat > 0 ? `<span class="text-[11px] text-[var(--text-faint)] tabular-nums">${escapeHtml(t('catSkippedLabel', skippedCat))}</span>` : ''}
                 </div>
-                <i class="fa-solid fa-chevron-down text-[10px] text-[var(--text-faint)] transition-transform duration-150 ${isCollapsed ? (currentLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+                ${renderGroupTrailing(packedCat, reqCat, isCatDone, isCollapsed)}
               </div>
               <div class="${isCollapsed ? 'hidden' : 'divide-y divide-[var(--border-hairline)]'}">${catFiltered.map(item => renderItemRow(item, false)).join('')}</div>
             </div>
@@ -7075,20 +7421,25 @@
           if (grpFiltered.length === 0) return;
           const allGrp = getOutboundItems().filter(i => g.key === '__shared__' ? !i.traveler : i.traveler === g.key);
           const pk = allGrp.filter(i => i.status === 'packed').length;
-          const req = Math.max(0, allGrp.length - allGrp.filter(i => i.status === 'skipped').length);
+          const skippedGrp = allGrp.filter(i => i.status === 'skipped').length;
+          const req = Math.max(0, allGrp.length - skippedGrp);
           const isDone = req > 0 && pk === req;
           const cKey = `person_${g.key}`;
-          const isCollapsed = !!collapsedCategories[cKey];
+          const hasJustAdded = grpFiltered.some(i => justAddedItemIds.has(i.id));
+          const forceOpen = hasActiveSearchOrStatus || activeTravelerFilter === g.key || hasJustAdded;
+          const isCollapsed = resolveGroupCollapsed(cKey, isDone, forceOpen);
           html += `
-            <div class="mc-card overflow-hidden">
-              <div onclick="toggleCategoryCollapse('${escapeHtml(cKey).replace(/'/g, "\'")}')" class="flex items-center justify-between gap-3 px-4 py-2.5 bg-[var(--bg-surface-elevated)] ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none">
+            <div class="mc-card ${isDone ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+              <div onclick="toggleCategoryCollapse('${escapeHtml(cKey).replace(/'/g, "\\'")}', ${isCollapsed})" aria-expanded="${!isCollapsed}" class="flex items-center justify-between gap-3 px-4 py-2.5 ${isDone ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-hover)]'} ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none transition-colors">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  ${isDone ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>` : ''}
                   <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${g.color}"></span>
-                  <h2 dir="auto" class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">${escapeHtml(g.label)}</h2>
+                  <h2 dir="auto" class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight ${isDone ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'}">${escapeHtml(g.label)}</h2>
                   <span class="text-[var(--text-faint)]">·</span>
-                  <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums ${isDone ? 'bg-[var(--accent-done-bg)] text-[var(--status-packed-text)]' : 'bg-[var(--border-hairline)] text-[var(--text-muted)]'}">${pk}/${req}</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isDone ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${pk}/${req}</span>
+                  ${skippedGrp > 0 ? `<span class="text-[11px] text-[var(--text-faint)] tabular-nums">${escapeHtml(t('catSkippedLabel', skippedGrp))}</span>` : ''}
                 </div>
-                <i class="fa-solid fa-chevron-down text-[10px] text-[var(--text-faint)] transition-transform duration-150 ${isCollapsed ? (currentLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+                ${renderGroupTrailing(pk, req, isDone, isCollapsed)}
               </div>
               <div class="${isCollapsed ? 'hidden' : 'divide-y divide-[var(--border-hairline)]'}">${grpFiltered.map(item => renderItemRow(item, true)).join('')}</div>
             </div>
@@ -7096,28 +7447,44 @@
         });
         container.innerHTML = html;
       } else if (currentView === 'bag') {
-        const bagGroups = BAG_ORDER.map(b => ({ key: b, label: getBagLabel(b), icon: BAG_META[b].icon }))
-          .concat([{ key: '__none__', label: t('bagUnassigned'), icon: 'fa-box-open' }]);
-        let html = '';
+        const bagGroups = [];
+        BAG_ORDER.forEach(b => {
+          getTripBags().filter(nb => nb.type === b).forEach(nb => {
+            bagGroups.push({ key: `bag:${nb.id}`, bagId: nb.id, label: nb.name, icon: BAG_META[b].icon });
+          });
+          bagGroups.push({ key: b, label: getBagLabel(b), icon: BAG_META[b].icon });
+        });
+        bagGroups.push({ key: '__none__', label: t('bagUnassigned'), icon: 'fa-box-open' });
+        const inBagGroup = (i, g) => g.bagId
+          ? i.bag_id === g.bagId
+          : (g.key === '__none__' ? !i.bag_type : (i.bag_type === g.key && !getItemNamedBag(i)));
+        let html = `<div class="flex justify-end"><button type="button" onclick="openBagsModal()" class="mc-btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5"><i class="fa-solid fa-suitcase-rolling text-[10px]"></i><span>${escapeHtml(t('manageBagsBtn'))}</span></button></div>`;
         bagGroups.forEach(g => {
-          const grpFiltered = filtered.filter(i => g.key === '__none__' ? !i.bag_type : i.bag_type === g.key);
+          const grpFiltered = filtered.filter(i => inBagGroup(i, g));
           if (grpFiltered.length === 0) return;
-          const allGrp = getOutboundItems().filter(i => g.key === '__none__' ? !i.bag_type : i.bag_type === g.key);
+          const allGrp = getOutboundItems().filter(i => inBagGroup(i, g));
           const pk = allGrp.filter(i => i.status === 'packed').length;
-          const req = Math.max(0, allGrp.length - allGrp.filter(i => i.status === 'skipped').length);
+          const skippedGrp = allGrp.filter(i => i.status === 'skipped').length;
+          const req = Math.max(0, allGrp.length - skippedGrp);
           const isDone = req > 0 && pk === req;
           const cKey = `bag_${g.key}`;
-          const isCollapsed = !!collapsedCategories[cKey];
+          const hasJustAdded = grpFiltered.some(i => justAddedItemIds.has(i.id));
+          const forceOpen = hasActiveSearchOrStatus || (morningOnly && g.key === 'morning_of') || hasJustAdded;
+          const isCollapsed = resolveGroupCollapsed(cKey, isDone, forceOpen);
           html += `
-            <div class="mc-card overflow-hidden">
-              <div onclick="toggleCategoryCollapse('${cKey}')" class="flex items-center justify-between gap-3 px-4 py-2.5 bg-[var(--bg-surface-elevated)] ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none">
+            <div class="mc-card ${isDone ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+              <div onclick="toggleCategoryCollapse('${cKey}', ${isCollapsed})" aria-expanded="${!isCollapsed}" class="flex items-center justify-between gap-3 px-4 py-2.5 ${isDone ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-hover)]'} ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} cursor-pointer select-none transition-colors">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <i class="fa-solid ${g.icon} text-xs ${g.key === 'morning_of' ? 'text-amber-500' : 'text-[var(--text-muted)]'}"></i>
-                  <h2 class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">${escapeHtml(g.label)}</h2>
+                  ${isDone
+                    ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>`
+                    : `<i class="fa-solid ${g.icon} text-xs ${g.key === 'morning_of' ? 'text-amber-500' : 'text-[var(--text-muted)]'}"></i>`
+                  }
+                  <h2 class="nordic-serif text-[14px] sm:text-[15px] font-semibold tracking-tight ${isDone ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'}">${escapeHtml(g.label)}</h2>
                   <span class="text-[var(--text-faint)]">·</span>
-                  <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums ${isDone ? 'bg-[var(--accent-done-bg)] text-[var(--status-packed-text)]' : 'bg-[var(--border-hairline)] text-[var(--text-muted)]'}">${pk}/${req}</span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isDone ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${pk}/${req}</span>
+                  ${skippedGrp > 0 ? `<span class="text-[11px] text-[var(--text-faint)] tabular-nums">${escapeHtml(t('catSkippedLabel', skippedGrp))}</span>` : ''}
                 </div>
-                <i class="fa-solid fa-chevron-down text-[10px] text-[var(--text-faint)] transition-transform duration-150 ${isCollapsed ? (currentLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+                ${renderGroupTrailing(pk, req, isDone, isCollapsed)}
               </div>
               <div class="${isCollapsed ? 'hidden' : 'divide-y divide-[var(--border-hairline)]'}">${grpFiltered.map(item => renderItemRow(item, true)).join('')}</div>
             </div>
@@ -8050,7 +8417,7 @@
       }
       if (typeof navigator.share === 'function') {
         try {
-          const sharePayload = { title: activeTrip ? activeTrip.title : 'packMe', text };
+          const sharePayload = { title: activeTrip ? activeTrip.title : 'SetAndZip', text };
           if (shareUrl) sharePayload.url = shareUrl;
           await navigator.share(sharePayload);
           return;
@@ -8287,7 +8654,7 @@
       const addToBuy = !!(toBuyCb && toBuyCb.checked);
       const qtyRequired = Math.max(1, Math.min(99, parseInt(qtyInput?.value || '1', 10) || 1));
       const travelerVal = (travInput && travInput.value) ? travInput.value : null;
-      const bagVal = (bagInput && bagInput.value) ? bagInput.value : null;
+      const bagParsed = parseBagSelectValue(bagInput ? bagInput.value : '');
       const isEssential = !!(essCb && essCb.checked);
 
       try {
@@ -8301,7 +8668,8 @@
             errand_tag: addToBuy ? 'to_buy' : null,
             traveler: travelerVal,
             qty_required: qtyRequired,
-            bag_type: bagVal,
+            bag_type: bagParsed.bag_type,
+            bag_id: bagParsed.bag_id,
             is_essential: isEssential,
             sync_to_master: syncToMaster
           }
@@ -8440,7 +8808,7 @@
       const travEl = document.getElementById('edit-item-traveler');
       if (travEl) travEl.value = item.traveler || '';
       const bagEl = document.getElementById('edit-item-bag');
-      if (bagEl) bagEl.value = item.bag_type || '';
+      if (bagEl) { bagEl.value = bagSelectValueForItem(item); bagEl.dataset.prev = bagEl.value; }
       const reqEl = document.getElementById('edit-item-qty-req');
       const pkEl = document.getElementById('edit-item-qty-packed');
       const reqVal = Math.max(1, item.qty_required || 1);
@@ -8498,7 +8866,7 @@
         const rawQtyPk = Math.max(0, Math.min(qtyReqVal, parseInt(document.getElementById('edit-item-qty-packed')?.value || '0', 10) || 0));
         const finalQtyPk = nextStatus === 'packed' ? qtyReqVal : nextStatus === 'skipped' ? 0 : rawQtyPk;
         const nextTraveler = document.getElementById('edit-item-traveler')?.value || null;
-        const nextBag = document.getElementById('edit-item-bag')?.value || null;
+        const nextBagSel = parseBagSelectValue(document.getElementById('edit-item-bag')?.value || '');
         const nextEssential = Boolean(document.getElementById('edit-item-essential')?.checked);
 
         const updated = await apiRequest(`/api/items/${id}`, {
@@ -8511,7 +8879,8 @@
             traveler: nextTraveler,
             qty_required: qtyReqVal,
             qty_packed: finalQtyPk,
-            bag_type: nextBag,
+            bag_type: nextBagSel.bag_type,
+            bag_id: nextBagSel.bag_id,
             is_essential: nextEssential,
             note: document.getElementById('edit-item-note').value.trim()
           }
@@ -11143,84 +11512,78 @@
     /********************************************************************
      * 10. STATS DASHBOARD & BEHAVIORAL PRUNING
      ********************************************************************/
-    async function loadStats() {
+    let pruningNudges = [];
+
+    function renderTripsHistory() {
+      const card = document.getElementById('masters-trips-card');
+      const listEl = document.getElementById('masters-trips-list');
+      const countEl = document.getElementById('masters-trips-count');
+      if (!card || !listEl) return;
+      if (!trips || !trips.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = t('tripsHistoryCount', trips.length);
+      const sorted = [...trips].sort((a, b) => (a.status === 'archived') - (b.status === 'archived'));
+      listEl.innerHTML = sorted.map(tr => {
+        const pk = tr.progress ? tr.progress.packed : 0;
+        const req = tr.progress ? tr.progress.active_required : 0;
+        const pct = tr.progress ? tr.progress.readiness_percent : 0;
+        const isDone = req > 0 && pk === req;
+        const noteHtml = tr.next_time_note
+          ? `<div dir="auto" class="mt-1.5 flex items-start gap-1.5 text-[11px] text-[var(--text-muted)]"><i class="fa-regular fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i><span class="line-clamp-2 whitespace-pre-line">${escapeHtml(tr.next_time_note)}</span></div>`
+          : '';
+        return `
+          <div class="rounded-xl border ${isDone ? 'border-[#9ECDB2] dark:border-[#22C55E]/40 bg-[var(--accent-done-bg)]' : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)]'} p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-sm text-[var(--text-primary)] flex flex-wrap items-center gap-2">
+                  <span dir="auto">${escapeHtml(tr.title)}</span>
+                  ${tr.status === 'archived' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-hairline)]">${escapeHtml(t('archivedTag'))}</span>` : ''}
+                </div>
+                <div dir="auto" class="text-[11px] text-[var(--text-muted)] mt-0.5">${tr.destination ? escapeHtml(tr.destination) + ' · ' : ''}${escapeHtml(t('tripPackedRatio', pk, req))}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono text-sm font-bold tabular-nums ${isDone ? 'text-[var(--accent-done)]' : 'text-[var(--text-primary)]'}">${isDone ? '<i class="fa-solid fa-check text-[11px] me-1"></i>' : ''}${pct}%</span>
+                <button type="button" onclick="openTripFromHistory('${tr.id}')" class="mc-btn-ghost px-2.5 py-1.5 rounded-lg text-xs font-semibold">${escapeHtml(t('shareOpenBtn'))}</button>
+                <button type="button" onclick="reuseTripFromHistory('${tr.id}')" class="mc-cta px-2.5 py-1.5 rounded-lg text-xs font-bold">${escapeHtml(t('tripReuseBtn'))}</button>
+              </div>
+            </div>
+            ${noteHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openTripFromHistory(tripId) {
+      try { await selectTrip(tripId); switchSection('checklist'); } catch (err) { showToast(err.message); }
+    }
+
+    function reuseTripFromHistory(tripId) {
+      openTripModal('create');
+      const sel = document.getElementById('trip-source-select');
+      if (sel) sel.value = `clone:${tripId}`;
+    }
+
+    async function loadPruningNudges() {
+      const card = document.getElementById('masters-pruning-card');
+      const listEl = document.getElementById('masters-pruning-list');
+      if (!card || !listEl) return;
       try {
-        const [stats, latestTrips] = await Promise.all([apiRequest('/api/stats'), apiRequest('/api/trips')]);
-        trips = latestTrips;
+        const stats = await apiRequest('/api/stats');
+        pruningNudges = (stats.pruning_suggestions || []).filter(p => p.master_list_id && p.skip_count >= 2);
+      } catch (_) { pruningNudges = []; }
+      if (!pruningNudges.length) { card.classList.add('hidden'); listEl.innerHTML = ''; return; }
+      card.classList.remove('hidden');
+      listEl.innerHTML = pruningNudges.map((p, i) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-surface)] px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-xs">
+          <span dir="auto" class="font-medium text-[var(--text-body)]">${escapeHtml(t('pruningHintLine', getLocalizedTextByRaw(p.text), p.skip_count, p.master_list_title))}</span>
+          <button type="button" onclick="applyPruningNudge(${i})" class="mc-btn-ghost px-3 py-1 rounded-lg font-semibold shrink-0">${escapeHtml(t('pruneFromMasterBtn'))}</button>
+        </div>
+      `).join('');
+    }
 
-        // Behavioral Pruning Suggestions
-        const pruneCard = document.getElementById('stats-pruning-card');
-        if (stats.pruning_suggestions && stats.pruning_suggestions.length > 0) {
-          pruneCard.classList.remove('hidden');
-          document.getElementById('stats-pruning-list').innerHTML = stats.pruning_suggestions.map(p => {
-            const locText = getLocalizedTextByRaw(p.text);
-            return `
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-white/80 dark:bg-slate-900/70 px-3.5 py-2.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50 text-xs">
-                <span class="font-medium text-slate-800 dark:text-slate-100">${escapeHtml(t('pruningHintLine', locText, p.skip_count, p.master_list_title))}</span>
-                ${p.master_list_id ? `<button onclick='pruneItemFromMaster(${JSON.stringify(p.master_list_id)}, ${JSON.stringify(p.text)})' class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0">${escapeHtml(t('pruneFromMasterBtn'))}</button>` : ''}
-              </div>
-            `;
-          }).join('');
-        } else {
-          pruneCard.classList.add('hidden');
-        }
-
-        document.getElementById('stats-kpi-grid').innerHTML = [
-          { label: t('kpiTrips'), val: stats.total_trips, sub: t('kpiCompletedSub', stats.completed_trips), icon: 'fa-suitcase-rolling', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/60' },
-          { label: t('kpiReadiness'), val: `${stats.average_readiness_percent}%`, sub: t('kpiActiveSub', stats.total_master_lists), icon: 'fa-gauge-high', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60' },
-          { label: t('kpiPacked'), val: stats.total_items_packed, sub: t('kpiPendingSub', stats.total_items_pending), icon: 'fa-circle-check', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60' },
-          { label: t('kpiActions'), val: stats.total_packing_actions, sub: t('kpiSkippedSub', stats.total_items_skipped), icon: 'fa-bolt', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/60' }
-        ].map(k => `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <div class="w-9 h-9 rounded-xl ${k.color} flex items-center justify-center mb-2.5"><i class="fa-solid ${k.icon}"></i></div>
-            <div class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">${k.val}</div>
-            <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(k.label)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(k.sub)}</div>
-          </div>
-        `).join('');
-
-        document.getElementById('stats-categories').innerHTML = stats.category_breakdown.map(c => {
-          const meta = getCategoryMeta(c.category);
-          return `
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><i class="fa-solid ${meta.icon} text-teal-600"></i> ${escapeHtml(meta.name)}</span>
-                <span class="text-slate-500 tabular-nums">${c.packed}/${Math.max(0, c.total - c.skipped)} (${c.readiness_percent}%)</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full transition-all" style="width: ${c.readiness_percent}%"></div></div>
-            </div>
-          `;
-        }).join('');
-
-        const skippedEl = document.getElementById('stats-top-skipped');
-        if (!stats.top_skipped_items.length) {
-          skippedEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noSkippedYet'))}</p>`;
-        } else {
-          skippedEl.innerHTML = stats.top_skipped_items.map(s => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-              <span dir="auto" class="font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(getLocalizedTextByRaw(s.text))}</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold tabular-nums shrink-0">${s.skip_count}×</span>
-            </div>
-          `).join('');
-        }
-
-        const chevIcon = currentLang === 'he' ? 'fa-chevron-left' : 'fa-chevron-right';
-        document.getElementById('stats-trips-list').innerHTML = trips.map(tr => `
-          <div onclick="switchSection('checklist'); selectTrip('${tr.id}')" class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:border-teal-400 cursor-pointer transition-colors">
-            <div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <span dir="auto">${escapeHtml(tr.title)}</span>
-                ${tr.status === 'archived' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(t('archivedTag'))}</span>` : ''}
-              </div>
-              <div dir="auto" class="text-[11px] text-slate-500">${tr.destination ? escapeHtml(tr.destination) + ' • ' : ''}${escapeHtml(t('tripPackedRatio', tr.progress.packed, tr.progress.active_required))}</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-teal-600 dark:text-teal-400 tabular-nums">${tr.progress.readiness_percent}%</span>
-              <i class="fa-solid ${chevIcon} text-xs text-slate-400"></i>
-            </div>
-          </div>
-        `).join('');
-      } catch (err) { showToast(err.message); }
+    function applyPruningNudge(i) {
+      const p = pruningNudges[i];
+      if (p) pruneItemFromMaster(p.master_list_id, p.text);
     }
 
     async function pruneItemFromMaster(masterId, itemText) {
@@ -11229,7 +11592,9 @@
           method: 'POST',
           body: { master_list_id: masterId, item_text: itemText }
         });
-        await Promise.all([loadMasterLists(), loadStats()]);
+        await loadMasterLists();
+        renderMastersSection();
+        await loadPruningNudges();
         showToast(t('toastPruned'));
       } catch (err) { showToast(err.message); }
     }
@@ -11259,7 +11624,11 @@
     function setFilter(filter) { currentFilter = filter; renderChecklist(); }
     function setViewMode(mode) { currentView = mode; persistPreferences({ current_view: mode }); renderChecklist(); }
     function setCategoryChip(catId) { activeCategoryChip = catId; saveTripSessionState(); renderChecklist(); }
-    function toggleCategoryCollapse(catId) { collapsedCategories[catId] = !collapsedCategories[catId]; renderChecklist(); }
+    function toggleCategoryCollapse(catId, currentlyCollapsed = null) {
+      const cur = currentlyCollapsed !== null ? Boolean(currentlyCollapsed) : Boolean(collapsedCategories[catId]);
+      collapsedCategories[catId] = !cur;
+      renderChecklist();
+    }
 
     function handleSearch(val) {
       searchQuery = val;
@@ -11667,6 +12036,96 @@
       const max = Math.max(1, parseInt(reqEl.value || '1', 10) || 1);
       pkEl.max = String(max);
       if ((parseInt(pkEl.value || '0', 10) || 0) > max) pkEl.value = String(max);
+    }
+
+    // --- Manage Bags Modal (optional named suitcases per trip) ---
+    let bagsDraft = [];
+    const BAG_MODAL_TYPES = ['checked', 'carry_on', 'car', 'stroller_gear'];
+
+    function newBagId() {
+      return 'b' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+    }
+
+    function openBagsModal() {
+      if (!activeTrip) return;
+      bagsDraft = getTripBags().map(b => ({ ...b }));
+      const typeSel = document.getElementById('bags-new-type');
+      if (typeSel) typeSel.innerHTML = BAG_MODAL_TYPES.map(b => `<option value="${b}">${escapeHtml(getBagLabel(b))}</option>`).join('');
+      renderBagsDraft();
+      const modal = document.getElementById('bags-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.getElementById('bags-new-name')?.focus();
+    }
+
+    function closeBagsModal() {
+      const modal = document.getElementById('bags-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function renderBagsDraft() {
+      const listEl = document.getElementById('bags-draft-list');
+      if (!listEl) return;
+      if (!bagsDraft.length) {
+        listEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] text-center py-4">${escapeHtml(t('bagsEmptyHint'))}</div>`;
+        return;
+      }
+      listEl.innerHTML = bagsDraft.map((b, i) => `
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+          <i class="fa-solid ${BAG_META[b.type] ? BAG_META[b.type].icon : 'fa-suitcase-rolling'} text-xs text-[var(--text-muted)] shrink-0"></i>
+          <input dir="auto" type="text" maxlength="50" value="${escapeHtml(b.name)}" oninput="renameBagDraft(${i}, this.value)" class="flex-1 min-w-0 bg-transparent text-sm font-semibold text-[var(--text-primary)] focus:outline-none" />
+          <select onchange="setBagDraftType(${i}, this.value)" class="px-1.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11px] text-[var(--text-primary)] focus:outline-none">
+            ${BAG_MODAL_TYPES.map(bt => `<option value="${bt}" ${bt === b.type ? 'selected' : ''}>${escapeHtml(getBagLabel(bt))}</option>`).join('')}
+          </select>
+          <button type="button" onclick="removeBagDraft(${i})" class="w-7 h-7 rounded-lg text-[var(--text-faint)] hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addBagDraft() {
+      const inp = document.getElementById('bags-new-name');
+      const typeSel = document.getElementById('bags-new-type');
+      const name = (inp ? inp.value : '').trim();
+      if (!name) return;
+      if (bagsDraft.some(b => b.name.toLowerCase() === name.toLowerCase())) { if (inp) inp.value = ''; return; }
+      bagsDraft.push({ id: newBagId(), name, type: typeSel ? typeSel.value : 'checked' });
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderBagsDraft();
+    }
+
+    function addPerMemberBagsDraft() {
+      const members = getTripTravelers();
+      if (!members.length) { showToast(t('familyEmptyHint')); return; }
+      members.forEach(m => {
+        const name = t('bagPerMemberName', m.name);
+        if (!bagsDraft.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+          bagsDraft.push({ id: newBagId(), name, type: 'checked' });
+        }
+      });
+      renderBagsDraft();
+    }
+
+    function renameBagDraft(i, val) { if (bagsDraft[i]) bagsDraft[i].name = val; }
+    function setBagDraftType(i, val) { if (bagsDraft[i]) bagsDraft[i].type = val; }
+    function removeBagDraft(i) { bagsDraft.splice(i, 1); renderBagsDraft(); }
+
+    async function saveBagsModal() {
+      if (!activeTrip) return;
+      const clean = bagsDraft.map(b => ({ id: b.id, name: (b.name || '').trim(), type: b.type })).filter(b => b.name);
+      try {
+        const updated = await apiRequest(`/api/trips/${activeTrip.id}`, { method: 'PATCH', body: { bags: clean } });
+        activeTrip.bags = updated.bags || clean;
+        const typeById = Object.fromEntries(activeTrip.bags.map(b => [b.id, b.type]));
+        items.forEach(it => {
+          if (it.bag_id && !typeById[it.bag_id]) it.bag_id = null;
+          else if (it.bag_id) it.bag_type = typeById[it.bag_id];
+        });
+        populateBagSelects();
+        renderChecklist();
+        closeBagsModal();
+        showToast(t('toastBagsSaved'));
+      } catch (err) {
+        showToast(t('toastSaveError', err.message));
+      }
     }
 
     // --- Manage Family Modal (Reusable Household Family Profile) ---
@@ -12144,8 +12603,8 @@
     }
 
     function safeExportSlug(raw) {
-      const cleaned = String(raw || 'packme').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 48);
-      return cleaned || 'packme';
+      const cleaned = String(raw || 'setandzip').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 48);
+      return cleaned || 'setandzip';
     }
 
     function exportChecklistCsv() {
@@ -12157,7 +12616,7 @@
         const statusLbl = it.status === 'packed' ? t('mcStatusPacked') : (it.status === 'skipped' ? t('mcStatusSkipped') : t('mcStatusToPack'));
         const qtyReq = Math.max(1, it.qty_required || 1);
         const qtyPk = it.status === 'packed' ? qtyReq : Math.max(0, Math.min(qtyReq, it.qty_packed || 0));
-        const bagLbl = (it.bag_type && BAG_META[it.bag_type]) ? t(BAG_META[it.bag_type].i18nKey) : '';
+        const bagLbl = getItemBagLabel(it);
         const shop = getShoppingItemForTripItem(it.id);
         const shopLbl = (shop && shop.status === 'to_buy') ? t('errandToBuy') : ((shop && shop.status === 'bought') ? t('boughtReadyToPackBadge') : '');
         return [
@@ -12175,7 +12634,7 @@
       });
       const dateStr = new Date().toISOString().slice(0, 10);
       const slug = safeExportSlug(activeTrip ? activeTrip.title : 'checklist');
-      triggerCsvDownload(`packMe_${slug}_${dateStr}.csv`, headers, rows);
+      triggerCsvDownload(`SetAndZip_${slug}_${dateStr}.csv`, headers, rows);
     }
 
     function exportToBuyCsv() {
@@ -12210,7 +12669,7 @@
       });
       const dateStr = new Date().toISOString().slice(0, 10);
       const slug = safeExportSlug(activeTrip ? activeTrip.title : 'tobuy');
-      triggerCsvDownload(`packMe_${slug}_to-buy_${dateStr}.csv`, headers, rows);
+      triggerCsvDownload(`SetAndZip_${slug}_to-buy_${dateStr}.csv`, headers, rows);
     }
 
     function printChecklistSheet() {
@@ -12236,7 +12695,7 @@
           const qtyReq = Math.max(1, it.qty_required || 1);
           const qtyPk = isPacked ? qtyReq : Math.max(0, Math.min(qtyReq, it.qty_packed || 0));
           const qtyTag = qtyReq > 1 ? `<span class="print-tag">${qtyPk > 0 && !isPacked ? `${qtyPk}/${qtyReq}` : `×${qtyReq}`}</span>` : '';
-          const bagTag = (it.bag_type && BAG_META[it.bag_type]) ? `<span class="print-tag print-tag--bag">${escapeHtml(t(BAG_META[it.bag_type].i18nKey))}</span>` : '';
+          const bagTag = getItemBagLabel(it) ? `<span class="print-tag print-tag--bag">${escapeHtml(getItemBagLabel(it))}</span>` : '';
           const shop = getShoppingItemForTripItem(it.id);
           const shopTag = (!isPacked && shop && shop.status === 'to_buy') ? `<span class="print-tag print-tag--warn">${escapeHtml(t('errandToBuy'))}</span>` : '';
           const tColor = it.traveler ? getTravelerColor(it.traveler) : '';
@@ -12273,7 +12732,7 @@
       sheet.innerHTML = `
         <div style="border-bottom:2px solid #2F5D46;padding-bottom:10px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
           <div>
-            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">packMe<span style="color:#2F5D46;">.</span></div>
+            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">SetAndZip<span style="color:#B8522E;">.</span></div>
             <h1 dir="auto" style="font-family:'Fraunces','Heebo',serif;font-size:20px;font-weight:700;margin:2px 0 0;color:#1F2421;">${escapeHtml(tripTitle)}${scopeLabel ? ` · ${escapeHtml(scopeLabel)}` : ''}</h1>
             ${depMeta ? `<div style="font-size:11px;color:#676C66;margin-top:2px;">${escapeHtml(depMeta)}</div>` : ''}
           </div>
@@ -12351,7 +12810,7 @@
       sheet.innerHTML = `
         <div style="border-bottom:2px solid #2F5D46;padding-bottom:10px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
           <div>
-            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">packMe<span style="color:#2F5D46;">.</span></div>
+            <div dir="ltr" style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:15px;color:#1F2421;">SetAndZip<span style="color:#B8522E;">.</span></div>
             <h1 dir="auto" style="font-family:'Fraunces','Heebo',serif;font-size:20px;font-weight:700;margin:2px 0 0;color:#1F2421;">${escapeHtml(t('navToBuy'))} · ${escapeHtml(tripTitle)}</h1>
           </div>
           <div style="text-align:end;">
@@ -12412,7 +12871,7 @@
     async function shareChecklistNative() {
       const text = buildFilteredChecklistText();
       const scope = getActiveShareScopeLabel();
-      const title = scope ? `${scope} — ${activeTrip ? activeTrip.title : 'packMe'}` : (activeTrip ? activeTrip.title : 'packMe');
+      const title = scope ? `${scope} — ${activeTrip ? activeTrip.title : 'SetAndZip'}` : (activeTrip ? activeTrip.title : 'SetAndZip');
       let url = null;
       try { url = await createChecklistShareUrl(); } catch (_) {}
       if (typeof navigator.share === 'function') {

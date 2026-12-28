@@ -1,6 +1,6 @@
 variable "project_name" {
   type        = string
-  default     = "packme"
+  default     = "setandzip"
   description = "Short project identifier used for resource naming."
 }
 

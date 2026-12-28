@@ -62,7 +62,7 @@ jobs:
     needs: detect-env
     runs-on: ubuntu-latest
     concurrency:
-      group: terraform-packme-${{ needs.detect-env.outputs.env }}
+      group: terraform-setandzip-${{ needs.detect-env.outputs.env }}
       cancel-in-progress: false
     defaults:
       run:
@@ -93,7 +93,7 @@ jobs:
         run: |
           terraform init \
             -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
-            -backend-config="key=packme/${TARGET_ENV}/terraform.tfstate"
+            -backend-config="key=setandzip/${TARGET_ENV}/terraform.tfstate"
 
       - name: Terraform Validate
         run: terraform validate
@@ -151,7 +151,7 @@ jobs:
     environment: ${{ needs.detect-env.outputs.env }}
     runs-on: ubuntu-latest
     concurrency:
-      group: terraform-packme-${{ needs.detect-env.outputs.env }}
+      group: terraform-setandzip-${{ needs.detect-env.outputs.env }}
       cancel-in-progress: false
     defaults:
       run:
@@ -179,7 +179,7 @@ jobs:
         run: |
           terraform init \
             -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
-            -backend-config="key=packme/${TARGET_ENV}/terraform.tfstate"
+            -backend-config="key=setandzip/${TARGET_ENV}/terraform.tfstate"
 
       - name: Download Terraform Plan Artifact
         uses: actions/download-artifact@v4

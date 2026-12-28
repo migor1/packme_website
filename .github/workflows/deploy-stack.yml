@@ -90,11 +90,11 @@ jobs:
     environment: ${{ needs.detect-env.outputs.env }}
     runs-on: ubuntu-latest
     concurrency:
-      group: deploy-packme-${{ needs.detect-env.outputs.env }}
+      group: deploy-setandzip-${{ needs.detect-env.outputs.env }}
       cancel-in-progress: false
     env:
       TARGET_ENV: ${{ needs.detect-env.outputs.env }}
-      SSM_PREFIX: /packme/${{ needs.detect-env.outputs.env }}
+      SSM_PREFIX: /setandzip/${{ needs.detect-env.outputs.env }}
 
     steps:
       - name: Checkout repository
@@ -151,14 +151,14 @@ jobs:
             '{
               commands: [
                 "set -euo pipefail",
-                "mkdir -p /opt/packme/deploy/tailscale /opt/packme/deploy/scripts",
-                ("echo " + $compose + " | base64 -d > /opt/packme/deploy/docker-compose.yml"),
-                ("echo " + $caddy + " | base64 -d > /opt/packme/deploy/Caddyfile"),
-                ("echo " + $ts + " | base64 -d > /opt/packme/deploy/tailscale/serve.json"),
-                ("echo " + $backup + " | base64 -d > /opt/packme/deploy/scripts/backup_pg.sh"),
-                ("echo " + $deploy + " | base64 -d > /opt/packme/deploy/scripts/deploy_ec2.sh"),
-                "chmod +x /opt/packme/deploy/scripts/backup_pg.sh /opt/packme/deploy/scripts/deploy_ec2.sh",
-                ("/opt/packme/deploy/scripts/deploy_ec2.sh " + $img + " " + $region + " " + $prefix)
+                "mkdir -p /opt/setandzip/deploy/tailscale /opt/setandzip/deploy/scripts",
+                ("echo " + $compose + " | base64 -d > /opt/setandzip/deploy/docker-compose.yml"),
+                ("echo " + $caddy + " | base64 -d > /opt/setandzip/deploy/Caddyfile"),
+                ("echo " + $ts + " | base64 -d > /opt/setandzip/deploy/tailscale/serve.json"),
+                ("echo " + $backup + " | base64 -d > /opt/setandzip/deploy/scripts/backup_pg.sh"),
+                ("echo " + $deploy + " | base64 -d > /opt/setandzip/deploy/scripts/deploy_ec2.sh"),
+                "chmod +x /opt/setandzip/deploy/scripts/backup_pg.sh /opt/setandzip/deploy/scripts/deploy_ec2.sh",
+                ("/opt/setandzip/deploy/scripts/deploy_ec2.sh " + $img + " " + $region + " " + $prefix)
               ]
             }' > /tmp/ssm-params.json
 
@@ -166,7 +166,7 @@ jobs:
             --region "$AWS_REGION" \
             --instance-ids "$INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
-            --comment "Deploy packMe (${TARGET_ENV}) ${GITHUB_SHA::7}" \
+            --comment "Deploy SetAndZip (${TARGET_ENV}) ${GITHUB_SHA::7}" \
             --parameters file:///tmp/ssm-params.json \
             --query "Command.CommandId" \
             --output text)"

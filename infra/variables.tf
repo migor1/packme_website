@@ -1,6 +1,6 @@
 variable "project_name" {
   type        = string
-  default     = "packme"
+  default     = "setandzip"
   description = "Short project identifier used for naming AWS resources."
 }
 
@@ -35,7 +35,7 @@ variable "github_deploy_branch" {
 
 variable "allow_public_signup" {
   type        = string
-  default     = "false"
+  default     = "true"
   description = "Initial SSM value for ALLOW_PUBLIC_SIGNUP ('false' for private dev, flip to 'true' when opening prod)."
 }
 
@@ -77,7 +77,7 @@ variable "backup_retention_days" {
 
 variable "tailscale_hostname" {
   type        = string
-  default     = "packme-dev"
+  default     = "setandzip-dev"
   description = "Tailscale node hostname (reachable at https://<hostname>.<your-tailnet>.ts.net)."
 }
 

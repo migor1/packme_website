@@ -52,7 +52,7 @@ resource "aws_iam_role_policy" "ec2_app_least_privilege" {
         Resource = [aws_ecr_repository.app.arn]
       },
       {
-        Sid    = "ReadPackMeSSMParameters"
+        Sid    = "ReadSetAndZipSSMParameters"
         Effect = "Allow"
         Action = [
           "ssm:GetParameter",
@@ -150,7 +150,7 @@ resource "aws_iam_role_policy" "gha_deploy_permissions" {
         Resource = [aws_ecr_repository.app.arn]
       },
       {
-        Sid    = "SSMSendCommandToPackMeEC2"
+        Sid    = "SSMSendCommandToSetAndZipEC2"
         Effect = "Allow"
         Action = ["ssm:SendCommand"]
         Resource = [

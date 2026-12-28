@@ -1,10 +1,12 @@
-const CACHE_NAME = 'packme-static-v68';
+const CACHE_NAME = 'setandzip-static-v8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/i18n-extra.js',
   '/manifest.webmanifest',
   '/icons/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
   '/icons/logo.svg'
 ];
 
@@ -29,20 +31,20 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Never cache API calls or non-GET requests (always hit live backend)
-  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/s/')) {
     return;
   }
 
-  // Network-first strategy for HTML/static shell so deployments propagate immediately
+  // Network-first strategy with graceful offline fallback
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response && response.status === 200 && url.origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        if (response.ok && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+      .catch(() => caches.match(request))
   );
 });

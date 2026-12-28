@@ -6,14 +6,14 @@ set -euo pipefail
 
 IMAGE_URI="${1:?Usage: deploy_ec2.sh <image_uri> <aws_region> <ssm_prefix>}"
 AWS_REGION="${2:-il-central-1}"
-SSM_PREFIX="${3:-/packme/dev}"
+SSM_PREFIX="${3:-/setandzip/dev}"
 
-APP_DIR="/opt/packme"
+APP_DIR="/opt/setandzip"
 DEPLOY_DIR="${APP_DIR}/deploy"
 ENV_FILE="${APP_DIR}/.env"
 
 echo "[deploy] Refreshing secrets from AWS SSM Parameter Store (${SSM_PREFIX})..."
-/usr/local/bin/packme-sync-env.sh "${AWS_REGION}" "${SSM_PREFIX}"
+/usr/local/bin/setandzip-sync-env.sh "${AWS_REGION}" "${SSM_PREFIX}"
 
 # Update BACKEND_IMAGE in .env
 if grep -q '^BACKEND_IMAGE=' "${ENV_FILE}"; then

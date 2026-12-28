@@ -4,7 +4,7 @@
 # Deployed automatically from the `dev` branch.
 # ==============================================================================
 
-project_name             = "packme"
+project_name             = "setandzip"
 environment              = "dev"
 aws_region               = "il-central-1"
 github_repo              = "migor1/packme_website"
@@ -18,6 +18,6 @@ root_volume_size_gb      = 15
 pgdata_volume_size_gb    = 10
 backup_retention_days    = 14
 
-tailscale_hostname       = "packme-dev"
-allow_public_signup      = "false"
+tailscale_hostname       = "setandzip-dev"
+allow_public_signup      = "true"
 monthly_budget_limit_usd = "15"

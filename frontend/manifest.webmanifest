@@ -1,19 +1,29 @@
 {
-  "name": "packMe | רשימת אריזה לחופשה",
-  "short_name": "packMe",
-  "description": "אפליקציית רשימת אריזה חכמה לחופשה ב-3 מצבים עם סנכרון מלא וסטטיסטיקות",
+  "name": "SetAndZip — Family & Travel Packing Lists",
+  "short_name": "SetAndZip",
+  "description": "Calm family & travel packing checklists with multi-person lists, pre-trip shopping, hotel room checks, and live no-login share links.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F7F9",
-  "theme_color": "#003459",
-  "dir": "rtl",
-  "lang": "he",
+  "background_color": "#FAF8F4",
+  "theme_color": "#B8522E",
   "icons": [
     {
       "src": "/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

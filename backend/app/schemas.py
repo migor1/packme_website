@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 ItemStatus = Literal["pending", "packed", "skipped"]
 ItemCategory = Annotated[str, Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")]
-BagType = Literal["carry_on", "checked", "car_stroller", "morning_of"]
+BagType = Literal["carry_on", "checked", "car", "stroller_gear", "morning_of"]
 ErrandTag = Literal["to_buy", "laundry"]
 LaundrySourceType = Literal["hotel", "external"]
 LaundryPaymentStatus = Literal["paid", "room_folio", "pay_on_pickup"]
@@ -31,6 +31,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     display_name: str = Field(min_length=1, max_length=120)
+    lang: LanguageCode = "he"
+    dark_mode: bool = False
 
 
 class ChangePasswordRequest(BaseModel):
@@ -41,6 +43,12 @@ class ChangePasswordRequest(BaseModel):
 class TravelerProfile(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     color: str = Field(default="#2F5D46", max_length=24)
+
+
+class BagProfile(BaseModel):
+    id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
+    name: str = Field(min_length=1, max_length=60)
+    type: BagType = "checked"
 
 
 class CustomCategoryDef(BaseModel):
@@ -216,6 +224,7 @@ class ChecklistItemCreate(BaseModel):
     qty_required: int = Field(default=1, ge=1, le=99)
     qty_packed: int = Field(default=0, ge=0, le=99)
     bag_type: BagType | None = None
+    bag_id: str | None = Field(default=None, max_length=40)
     is_essential: bool = False
     sync_to_master: bool = False
 
@@ -234,6 +243,7 @@ class ChecklistItemUpdate(BaseModel):
     qty_required: int | None = Field(default=None, ge=1, le=99)
     qty_packed: int | None = Field(default=None, ge=0, le=99)
     bag_type: BagType | None = None
+    bag_id: str | None = Field(default=None, max_length=40)
     is_essential: bool | None = None
     note: str | None = Field(default=None, max_length=500)
 
@@ -254,6 +264,7 @@ class ChecklistItemResponse(BaseModel):
     qty_required: int = 1
     qty_packed: int = 0
     bag_type: str | None = None
+    bag_id: str | None = None
     is_essential: bool = False
     note: str
     updated_at: datetime
@@ -292,6 +303,7 @@ class TripUpdate(BaseModel):
     start_date: date | None = None
     end_date: date | None = None
     travelers: list[TravelerProfile] | None = None
+    bags: list[BagProfile] | None = None
     next_time_note: str | None = Field(default=None, max_length=1500)
     sync_next_time_to_master: bool = False
     status: TripStatus | None = None
@@ -319,6 +331,7 @@ class TripSummaryResponse(BaseModel):
     start_date: date | None
     end_date: date | None
     travelers: list[dict] = Field(default_factory=list)
+    bags: list[dict] = Field(default_factory=list)
     next_time_note: str = ""
     status: str
     created_at: datetime
@@ -682,6 +695,7 @@ class SharedTripPayloadResponse(BaseModel):
     allow_edit: bool
     expires_at: datetime
     travelers: list[dict] = Field(default_factory=list)
+    bags: list[dict] = Field(default_factory=list)
     custom_categories: list[dict] = Field(default_factory=list)
     items: list[ChecklistItemResponse] = Field(default_factory=list)
     shopping_items: list[ShoppingItemResponse] = Field(default_factory=list)

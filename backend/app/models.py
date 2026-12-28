@@ -114,6 +114,7 @@ class Trip(Base):
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     travelers: Mapped[list] = mapped_column(JSONType, nullable=False, default=list)
+    bags: Mapped[list] = mapped_column(JSONType, nullable=False, default=list)  # optional named bags [{id,name,type}]
     next_time_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # 'active' | 'archived'
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
@@ -166,7 +167,8 @@ class ChecklistItem(Base):
     traveler: Mapped[str | None] = mapped_column(String(60), nullable=True, default=None)
     qty_required: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     qty_packed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    bag_type: Mapped[str | None] = mapped_column(String(24), nullable=True, default=None)  # 'carry_on' | 'checked' | 'car_stroller' | 'morning_of'
+    bag_type: Mapped[str | None] = mapped_column(String(24), nullable=True, default=None)  # 'carry_on' | 'checked' | 'car' | 'stroller_gear' | 'morning_of'
+    bag_id: Mapped[str | None] = mapped_column(String(40), nullable=True, default=None)  # optional named trip bag
     is_essential: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

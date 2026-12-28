@@ -11,14 +11,14 @@ services:
       - "-c"
       - "work_mem=4MB"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-packme}
-      POSTGRES_USER: ${POSTGRES_USER:-packme}
+      POSTGRES_DB: ${POSTGRES_DB:-setandzip}
+      POSTGRES_USER: ${POSTGRES_USER:-setandzip}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - /mnt/pgdata/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-packme} -d ${POSTGRES_DB:-packme}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-setandzip} -d ${POSTGRES_DB:-setandzip}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -32,12 +32,12 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-packme}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-packme}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-setandzip}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-setandzip}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-10080}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       COOKIE_SAMESITE: lax
-      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-false}
+      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-true}
       APP_ENV: ${APP_ENV:-development}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
@@ -64,7 +64,7 @@ services:
     image: tailscale/tailscale:stable
     profiles: ["tailscale"]
     restart: unless-stopped
-    hostname: ${TS_HOSTNAME:-packme-dev}
+    hostname: ${TS_HOSTNAME:-setandzip-dev}
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:-}
       TS_STATE_DIR: /var/lib/tailscale

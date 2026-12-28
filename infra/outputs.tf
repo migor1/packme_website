@@ -1,10 +1,10 @@
 output "ec2_instance_id" {
-  description = "PackMe EC2 instance ID (use for GitHub variable EC2_INSTANCE_ID and SSM port forwarding)."
+  description = "SetAndZip EC2 instance ID (use for GitHub variable EC2_INSTANCE_ID and SSM port forwarding)."
   value       = aws_instance.app.id
 }
 
 output "ecr_repository_url" {
-  description = "Private Amazon ECR repository URL for PackMe container images."
+  description = "Private Amazon ECR repository URL for SetAndZip container images."
   value       = aws_ecr_repository.app.repository_url
 }
 
@@ -29,12 +29,12 @@ output "gha_deploy_role_arn" {
 }
 
 output "ssm_parameter_prefix" {
-  description = "AWS SSM Parameter Store path prefix for PackMe secrets."
+  description = "AWS SSM Parameter Store path prefix for SetAndZip secrets."
   value       = local.ssm_prefix
 }
 
 output "ssm_port_forward_command" {
-  description = "Fallback zero-public-port command to access PackMe locally at http://localhost:8080 via AWS SSM."
+  description = "Fallback zero-public-port command to access SetAndZip locally at http://localhost:8080 via AWS SSM."
   value       = "aws ssm start-session --region ${var.aws_region} --target ${aws_instance.app.id} --document-name AWS-StartPortForwardingSession --parameters '{\"portNumber\":[\"8080\"],\"localPortNumber\":[\"8080\"]}'"
 }
 

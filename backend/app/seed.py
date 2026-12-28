@@ -60,14 +60,50 @@ def seed_default_items_for_trip(db: Session, trip: Trip) -> list[ChecklistItem]:
     return created
 
 
+STARTER_WORKSPACE_STRINGS: dict[str, dict[str, str]] = {
+    "he": {
+        "master_title": "רשימת חופשה בסיסית",
+        "master_desc": "רשימת פתיחה כללית — ניתן לערוך או לשכפל תבניות נוספות מספריית התבניות.",
+        "trip_title": "החופשה הבאה שלי",
+    },
+    "en": {
+        "master_title": "All-Around Vacation Starter",
+        "master_desc": "General starter packing list — customize freely or clone more templates anytime.",
+        "trip_title": "My Next Vacation",
+    },
+    "ru": {
+        "master_title": "Базовый список для отпуска",
+        "master_desc": "Универсальный стартовый шаблон — редактируйте или клонируйте другие шаблоны.",
+        "trip_title": "Мой следующий отпуск",
+    },
+    "fr": {
+        "master_title": "Liste vacances polyvalente",
+        "master_desc": "Modèle de départ équilibré — personnalisez-le ou clonez d’autres listes.",
+        "trip_title": "Mes prochaines vacances",
+    },
+    "es": {
+        "master_title": "Lista base de vacaciones",
+        "master_desc": "Plantilla general de inicio — personalízala o clona más plantillas.",
+        "trip_title": "Mis próximas vacaciones",
+    },
+}
+
+
 def create_starter_workspace_for_user(
-    db: Session, user: User, *, use_owner_personal_list: bool = False
+    db: Session,
+    user: User,
+    *,
+    use_owner_personal_list: bool = False,
+    lang: str = "he",
 ) -> tuple[MasterList, Trip]:
     """Create a user's initial Personal Master List + linked starter Active Trip.
 
     - For the initial Admin owner (`use_owner_personal_list=True`), seeds their private 43-item list.
-    - For all other users, seeds a clean, neutral All-Around Vacation starter list.
+    - For all other users, seeds a clean, neutral All-Around Vacation starter list in their chosen language.
     """
+    safe_lang = lang if lang in STARTER_WORKSPACE_STRINGS else "he"
+    pack = STARTER_WORKSPACE_STRINGS[safe_lang]
+
     if use_owner_personal_list:
         master = MasterList(
             user_id=user.id,
@@ -77,15 +113,17 @@ def create_starter_workspace_for_user(
             profile_tags={"gender": "any", "age_group": "adult", "with_kids": False},
         )
         items_source = PERSONAL_OWNER_43_ITEMS
+        trip_title = "החופשה הבאה שלי"
     else:
         master = MasterList(
             user_id=user.id,
-            title="רשימת חופשה בסיסית",
-            description="רשימת פתיחה כללית — ניתן לערוך או לשכפל תבניות נוספות מספריית התבניות.",
+            title=pack["master_title"],
+            description=pack["master_desc"],
             activity_tag="general_vacation",
             profile_tags={"gender": "any", "age_group": "adult", "with_kids": False},
         )
-        items_source = compose_preset_items(activity="general_vacation", lang="he")
+        items_source = compose_preset_items(activity="general_vacation", lang=safe_lang)
+        trip_title = pack["trip_title"]
 
     db.add(master)
     db.flush()
@@ -106,7 +144,7 @@ def create_starter_workspace_for_user(
     trip = Trip(
         user_id=user.id,
         source_master_list_id=master.id,
-        title="החופשה הבאה שלי",
+        title=trip_title,
         destination="",
         status="active",
     )
@@ -133,12 +171,23 @@ def create_starter_workspace_for_user(
 def bootstrap_admin_user(db: Session) -> User | None:
     """Create initial Admin account with their private 43-item Master List & starter trip."""
     settings = get_settings()
+    target_email = settings.admin_email.strip().lower()
     user_count = db.scalar(select(func.count()).select_from(User))
     if user_count and user_count > 0:
+        # Seamless brand migration: upgrade legacy default admin@packme.dev -> admin@setandzip.dev
+        if target_email == "admin@setandzip.dev":
+            existing_target = db.scalar(select(User).where(User.email == target_email))
+            if not existing_target:
+                legacy_admin = db.scalar(select(User).where(User.email == "admin@packme.dev", User.role == "admin"))
+                if legacy_admin:
+                    legacy_admin.email = target_email
+                    db.commit()
+                    db.refresh(legacy_admin)
+                    return legacy_admin
         return None
 
     admin = User(
-        email=settings.admin_email.strip().lower(),
+        email=target_email,
         password_hash=hash_password(settings.admin_password),
         display_name=settings.admin_display_name.strip() or "Admin",
         role="admin",

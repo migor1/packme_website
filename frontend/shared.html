@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
-  <title>packMe — Shared List</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SetAndZip" />
+  <meta property="og:title" content="SetAndZip — Shared Packing List" />
+  <meta property="og:description" content="Tap to check off &amp; update items live · No account needed" />
+  <meta property="og:image" content="__OG_IMAGE_URL__" />
+  <title>SetAndZip — Shared List</title>
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +125,28 @@
     html.dark .mc-row--bought {
       background-color: rgba(34, 197, 94, 0.06);
     }
+    .mc-card--done {
+      border-color: #9ECDB2;
+      border-inline-start: 3px solid #2F5D46;
+    }
+    html.dark .mc-card--done {
+      border-color: rgba(34, 197, 94, 0.38);
+      border-inline-start: 3px solid #22C55E;
+    }
+    .mc-card-header--done {
+      background-color: #EEF6F1;
+      border-bottom-color: rgba(47, 93, 70, 0.18);
+    }
+    .mc-card-header--done:hover {
+      background-color: #E3F0E8;
+    }
+    html.dark .mc-card-header--done {
+      background-color: rgba(34, 197, 94, 0.09);
+      border-bottom-color: rgba(34, 197, 94, 0.22);
+    }
+    html.dark .mc-card-header--done:hover {
+      background-color: rgba(34, 197, 94, 0.14);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -127,7 +155,10 @@
   <header class="sticky top-0 z-30 border-b border-[var(--border-hairline)] backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span dir="ltr" class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">packMe<span class="text-[var(--accent-done)]">.</span></span>
+        <span dir="ltr" class="inline-flex items-center gap-2 shrink-0">
+          <img src="/icons/icon.svg" alt="" class="w-6 h-6 rounded-md shrink-0" />
+          <span class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">SetAndZip<span class="text-[#B8522E]">.</span></span>
+        </span>
         <span id="shared-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-hairline)] truncate"></span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -216,7 +247,7 @@
         sharedBadge: 'רשימה משותפת',
         tobuyBadge: 'רשימת קניות משותפת',
         errTitle: 'הקישור אינו פעיל או שפג תוקפו',
-        errDesc: 'בקשו מבעל הטיול לשלוח קישור חדש מעמוד השיתוף ב-packMe.',
+        errDesc: 'בקשו מבעל הטיול לשלוח קישור חדש מעמוד השיתוף ב-SetAndZip.',
         errTempTitle: 'לא ניתן לטעון את הרשימה כרגע',
         errTempDesc: 'אירעה שגיאה זמנית. לחצו על כפתור הרענון למעלה כדי לנסות שוב.',
         liveEditHint: 'ללא צורך בהתחברות — כל סימון נשמר ומסונכרן מיידית',
@@ -236,7 +267,7 @@
         boughtReadyPill: 'נקנה · ממתין לאריזה',
         confirmPackUnbought: (name) => `"${name}" עדיין מסומן לקנייה.\nלסמן כ״נקנה ונארז״?`,
         cats: { clothing: 'ביגוד והנעלה', electronics: 'אלקטרוניקה וגאדג׳טים', toiletries: 'טואלטיקה, בריאות והיגיינה', flight: 'טיסה, אביזרים ושונות', ski_gear: 'ציוד סקי ושלג', beach_gear: 'ציוד חוף ובריכה', baby_gear: 'ציוד תינוקות וילדים' },
-        bags: { carry_on: 'תיק יד', checked: 'מזוודה', car_stroller: 'רכב / עגלה', morning_of: 'בוקר היציאה' },
+        bags: { carry_on: 'תיק יד', checked: 'מזוודה', car: 'רכב', stroller_gear: 'עגלה וציוד', morning_of: 'בוקר היציאה' },
         stores: { 'Pharmacy': 'בית מרקחת / פארם', 'Electronics': 'אלקטרוניקה', 'Outdoor & Gear': 'ציוד טיולים', 'Supermarket': 'סופרמרקט', 'Clothing': 'ביגוד והנעלה', 'Baby & Kids': 'תינוקות וילדים', 'General': 'כללי' },
       },
       ru: {
@@ -245,7 +276,7 @@
         sharedBadge: 'Общий список',
         tobuyBadge: 'Список покупок',
         errTitle: 'Ссылка недействительна или устарела',
-        errDesc: 'Попросите владельца поездки отправить новую ссылку из packMe.',
+        errDesc: 'Попросите владельца поездки отправить новую ссылку из SetAndZip.',
         errTempTitle: 'Не удалось загрузить список',
         errTempDesc: 'Временная ошибка. Нажмите кнопку обновления сверху, чтобы попробовать снова.',
         liveEditHint: 'Вход не нужен — отметки сразу синхронизируются',
@@ -265,7 +296,7 @@
         boughtReadyPill: 'Куплено · ещё не в сумке',
         confirmPackUnbought: (name) => `«${name}» ещё в списке покупок.\nОтметить как «Куплено и собрано»?`,
         cats: { clothing: 'Одежда и обувь', electronics: 'Электроника', toiletries: 'Гигиена и здоровье', flight: 'Перелёт и аксессуары', ski_gear: 'Лыжное снаряжение', beach_gear: 'Пляжное снаряжение', baby_gear: 'Детские вещи и уход' },
-        bags: { carry_on: 'Ручная кладь', checked: 'Чемодан', car_stroller: 'Машина / коляска', morning_of: 'Утром' },
+        bags: { carry_on: 'Ручная кладь', checked: 'Чемодан', car: 'Машина', stroller_gear: 'Коляска и вещи', morning_of: 'Утром' },
         stores: { 'Pharmacy': 'Аптека', 'Electronics': 'Электроника', 'Outdoor & Gear': 'Туризм и спорт', 'Supermarket': 'Супермаркет', 'Clothing': 'Одежда', 'Baby & Kids': 'Дети и малыши', 'General': 'Общее' },
       },
       en: {
@@ -274,7 +305,7 @@
         sharedBadge: 'Shared List',
         tobuyBadge: 'Shared Shopping List',
         errTitle: 'This share link has expired or been revoked',
-        errDesc: 'Ask the trip owner to share a fresh link from packMe.',
+        errDesc: 'Ask the trip owner to share a fresh link from SetAndZip.',
         errTempTitle: 'Could not load this list right now',
         errTempDesc: 'Something went wrong temporarily. Tap the refresh button above to try again.',
         liveEditHint: 'No login needed — changes sync live automatically',
@@ -294,7 +325,7 @@
         boughtReadyPill: 'Bought · ready to pack',
         confirmPackUnbought: (name) => `"${name}" is still on the To Buy list.\nMark it as Bought & Packed?`,
         cats: { clothing: 'Clothing & Footwear', electronics: 'Electronics & Gadgets', toiletries: 'Toiletries & Health', flight: 'Flight & Accessories', ski_gear: 'Ski & Snow Gear', beach_gear: 'Beach & Pool Gear', baby_gear: 'Baby & Kids Gear' },
-        bags: { carry_on: 'Carry-on', checked: 'Checked', car_stroller: 'Car / Stroller', morning_of: 'Morning Of' },
+        bags: { carry_on: 'Carry-on', checked: 'Checked', car: 'Car', stroller_gear: 'Stroller / Gear', morning_of: 'Morning Of' },
         stores: { 'Pharmacy': 'Pharmacy', 'Electronics': 'Electronics', 'Outdoor & Gear': 'Outdoor & Gear', 'Supermarket': 'Supermarket', 'Clothing': 'Clothing', 'Baby & Kids': 'Baby & Kids', 'General': 'General' },
       },
       fr: {
@@ -303,7 +334,7 @@
         sharedBadge: 'Liste partagée',
         tobuyBadge: 'Liste d’achats partagée',
         errTitle: 'Ce lien de partage a expiré ou été révoqué',
-        errDesc: 'Demandez au propriétaire du voyage d’envoyer un nouveau lien depuis packMe.',
+        errDesc: 'Demandez au propriétaire du voyage d’envoyer un nouveau lien depuis SetAndZip.',
         errTempTitle: 'Impossible de charger cette liste',
         errTempDesc: 'Erreur temporaire. Touchez le bouton d’actualisation ci-dessus pour réessayer.',
         liveEditHint: 'Sans inscription — chaque coche est synchronisée en direct',
@@ -323,7 +354,7 @@
         boughtReadyPill: 'Acheté · prêt à ranger',
         confirmPackUnbought: (name) => `« ${name} » est encore sur la liste d’achats.\nLe marquer comme Acheté et Prêt ?`,
         cats: { clothing: 'Vêtements & chaussures', electronics: 'Électronique & chargeurs', toiletries: 'Toilette & santé', flight: 'Vol & accessoires', ski_gear: 'Matériel de ski & neige', beach_gear: 'Équipement plage & piscine', baby_gear: 'Affaires bébé & enfants' },
-        bags: { carry_on: 'Cabine', checked: 'Valise', car_stroller: 'Voiture / poussette', morning_of: 'Matin du départ' },
+        bags: { carry_on: 'Cabine', checked: 'Valise', car: 'Voiture', stroller_gear: 'Poussette / matériel', morning_of: 'Matin du départ' },
         stores: { 'Pharmacy': 'Pharmacie', 'Electronics': 'Électronique', 'Outdoor & Gear': 'Sport & plein air', 'Supermarket': 'Supermarché', 'Clothing': 'Vêtements', 'Baby & Kids': 'Bébé & enfants', 'General': 'Général' },
       },
       es: {
@@ -332,7 +363,7 @@
         sharedBadge: 'Lista compartida',
         tobuyBadge: 'Lista de compras compartida',
         errTitle: 'Este enlace ha caducado o fue revocado',
-        errDesc: 'Pide al propietario del viaje que envíe un nuevo enlace desde packMe.',
+        errDesc: 'Pide al propietario del viaje que envíe un nuevo enlace desde SetAndZip.',
         errTempTitle: 'No se pudo cargar la lista',
         errTempDesc: 'Ocurrió un error temporal. Pulsa el botón de actualizar arriba para reintentar.',
         liveEditHint: 'Sin registro — los cambios se sincronizan al instante',
@@ -352,7 +383,7 @@
         boughtReadyPill: 'Comprado · listo para empacar',
         confirmPackUnbought: (name) => `«${name}» sigue en la lista de compras.\n¿Marcarlo como Comprado y Empacado?`,
         cats: { clothing: 'Ropa y calzado', electronics: 'Electrónica y cargadores', toiletries: 'Aseo y salud', flight: 'Vuelo y accesorios', ski_gear: 'Equipo de esquí y nieve', beach_gear: 'Equipo de playa y piscina', baby_gear: 'Bebé y niños' },
-        bags: { carry_on: 'Mano', checked: 'Maleta', car_stroller: 'Coche / carrito', morning_of: 'Mañana de salida' },
+        bags: { carry_on: 'Mano', checked: 'Maleta', car: 'Coche', stroller_gear: 'Carrito / equipo', morning_of: 'Mañana de salida' },
         stores: { 'Pharmacy': 'Farmacia', 'Electronics': 'Electrónica', 'Outdoor & Gear': 'Deporte y aire libre', 'Supermarket': 'Supermercado', 'Clothing': 'Ropa', 'Baby & Kids': 'Bebé y niños', 'General': 'General' },
       }
     };
@@ -553,6 +584,22 @@
       renderSharedView();
     }
 
+    let guestCollapsedGroups = {};
+    let guestGroupDoneMemory = {};
+    function resolveGuestGroupCollapsed(gKey, isDone) {
+      const prev = guestGroupDoneMemory[gKey];
+      if (prev !== undefined && prev !== Boolean(isDone)) {
+        delete guestCollapsedGroups[gKey];
+      }
+      guestGroupDoneMemory[gKey] = Boolean(isDone);
+      if (guestCollapsedGroups[gKey] !== undefined) return Boolean(guestCollapsedGroups[gKey]);
+      return Boolean(isDone);
+    }
+    function toggleGuestGroupCollapse(gKey, currentlyCollapsed) {
+      guestCollapsedGroups[gKey] = !currentlyCollapsed;
+      renderSharedView();
+    }
+
     function saveInlineChecklistEdit(e, id) {
       e.preventDefault();
       const qtyReq = Math.max(1, Math.min(99, parseInt(document.getElementById(`edit-qty-${id}`)?.value || '1', 10) || 1));
@@ -572,7 +619,7 @@
     function renderSharedView() {
       if (!sharedData) return;
       const isToBuy = sharedData.scope_type === 'tobuy';
-      document.title = `${sharedData.label || sharedData.trip_title} — packMe`;
+      document.title = `${sharedData.label || sharedData.trip_title} — SetAndZip`;
       document.getElementById('shared-mode-badge').textContent = isToBuy ? gt('tobuyBadge') : gt('sharedBadge');
       document.getElementById('shared-subtitle').textContent = sharedData.destination
         ? `${sharedData.trip_title} · ${sharedData.destination}`
@@ -607,13 +654,28 @@
         });
         container.innerHTML = Object.entries(byStore).map(([st, list]) => {
           const storeLabel = (gt('stores') && gt('stores')[st]) || st;
+          const stDoneCount = list.filter(x => x.status === 'bought').length;
+          const isStDone = list.length > 0 && stDoneCount === list.length;
+          const stPct = list.length > 0 ? Math.round((stDoneCount / list.length) * 100) : 0;
+          const gKey = `store_${st}`;
+          const isCollapsed = resolveGuestGroupCollapsed(gKey, isStDone);
           return `
-            <div class="mc-card overflow-hidden">
-              <div class="px-4 py-2.5 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-hairline)] flex items-center justify-between">
-                <h2 class="nordic-serif text-sm font-semibold text-[var(--text-primary)]">${esc(storeLabel)}</h2>
-                <span class="font-mono text-[11px] text-[var(--text-muted)]">${list.filter(x => x.status === 'bought').length}/${list.length}</span>
+            <div class="mc-card ${isStDone ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+              <div onclick="toggleGuestGroupCollapse('${esc(gKey).replace(/'/g, "\\'")}', ${isCollapsed})" class="px-4 py-2.5 ${isStDone ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-hover)]'} ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} flex items-center justify-between gap-3 cursor-pointer select-none transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${isStDone ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>` : ''}
+                  <h2 dir="auto" class="nordic-serif text-sm font-semibold ${isStDone ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'} truncate">${esc(storeLabel)}</h2>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isStDone ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${stDoneCount}/${list.length}</span>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <div class="hidden sm:block w-16 h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.10] overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300 ${isStDone ? 'bg-[#2F5D46] dark:bg-[#22C55E]' : 'bg-[#B8522E] dark:bg-[#F59E0B]'}" style="width:${stPct}%"></div>
+                  </div>
+                  <span class="font-mono text-[11px] tabular-nums ${isStDone ? 'font-bold text-[#1B432F] dark:text-[#4ADE80]' : 'font-medium text-[var(--text-muted)]'}">${stPct}%</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] ${isStDone ? 'text-[#2F5D46] dark:text-[#4ADE80]' : 'text-[var(--text-faint)]'} transition-transform duration-150 ${isCollapsed ? (guestLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+                </div>
               </div>
-              <div class="divide-y divide-[var(--border-hairline)]">
+              <div class="${isCollapsed ? 'hidden' : 'divide-y divide-[var(--border-hairline)]'}">
                 ${list.map(si => {
                   const isBought = si.status === 'bought';
                   const isEditing = openEditId === si.id;
@@ -694,20 +756,35 @@
         const list = groups[cid];
         const catName = (gt('cats') && gt('cats')[cid]) || customCatNames[cid] || cid;
         const catDone = list.filter(i => i.status === 'packed').length;
+        const isCatComplete = list.length > 0 && catDone === list.length;
+        const catPct = list.length > 0 ? Math.round((catDone / list.length) * 100) : 0;
+        const gKey = `cat_${cid}`;
+        const isCollapsed = resolveGuestGroupCollapsed(gKey, isCatComplete);
         return `
-          <div class="mc-card overflow-hidden">
-            <div class="px-4 py-2.5 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-hairline)] flex items-center justify-between">
-              <h2 class="nordic-serif text-sm font-semibold text-[var(--text-primary)]">${esc(catName)}</h2>
-              <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded ${catDone === list.length ? 'bg-[var(--accent-done-bg)] text-[var(--status-packed-text)]' : 'text-[var(--text-muted)]'}">${catDone}/${list.length}</span>
+          <div class="mc-card ${isCatComplete ? 'mc-card--done' : ''} overflow-hidden transition-colors">
+            <div onclick="toggleGuestGroupCollapse('${esc(gKey).replace(/'/g, "\\'")}', ${isCollapsed})" class="px-4 py-2.5 ${isCatComplete ? 'mc-card-header--done' : 'bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-hover)]'} ${isCollapsed ? '' : 'border-b border-[var(--border-hairline)]'} flex items-center justify-between gap-3 cursor-pointer select-none transition-colors">
+              <div class="flex items-center gap-2 min-w-0">
+                ${isCatComplete ? `<span class="w-5 h-5 rounded-full bg-[#2F5D46] dark:bg-[#22C55E] text-white dark:text-[#0E1014] inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>` : ''}
+                <h2 dir="auto" class="nordic-serif text-sm font-semibold ${isCatComplete ? 'text-[#1B432F] dark:text-[#DCFCE7]' : 'text-[var(--text-primary)]'} truncate">${esc(catName)}</h2>
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isCatComplete ? 'bg-[#DCECE2] dark:bg-[#22C55E]/20 text-[#1B432F] dark:text-[#86EFAC] border border-[#9ECDB2] dark:border-[#22C55E]/40' : 'bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-muted)]'}">${catDone}/${list.length}</span>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="hidden sm:block w-16 h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.10] overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isCatComplete ? 'bg-[#2F5D46] dark:bg-[#22C55E]' : 'bg-[#B8522E] dark:bg-[#F59E0B]'}" style="width:${catPct}%"></div>
+                </div>
+                <span class="font-mono text-[11px] tabular-nums ${isCatComplete ? 'font-bold text-[#1B432F] dark:text-[#4ADE80]' : 'font-medium text-[var(--text-muted)]'}">${catPct}%</span>
+                <i class="fa-solid fa-chevron-down text-[10px] ${isCatComplete ? 'text-[#2F5D46] dark:text-[#4ADE80]' : 'text-[var(--text-faint)]'} transition-transform duration-150 ${isCollapsed ? (guestLang === 'he' ? 'rotate-90' : '-rotate-90') : 'rotate-0'}"></i>
+              </div>
             </div>
-            <div class="divide-y divide-[var(--border-hairline)]">
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-[var(--border-hairline)]'}">
               ${list.map(item => {
                 const isPacked = item.status === 'packed';
                 const qtyReq = Math.max(1, item.qty_required || 1);
                 const qtyPk = isPacked ? qtyReq : Math.max(0, Math.min(qtyReq, item.qty_packed || 0));
                 const isPartial = !isPacked && qtyReq > 1 && qtyPk > 0;
                 const isEditing = openEditId === item.id;
-                const bagLbl = item.bag_type && gt('bags')[item.bag_type] ? gt('bags')[item.bag_type] : '';
+                const namedBag = item.bag_id ? (sharedData.bags || []).find(b => b.id === item.bag_id) : null;
+                const bagLbl = namedBag ? namedBag.name : (item.bag_type && gt('bags')[item.bag_type] ? gt('bags')[item.bag_type] : '');
                 const linkedShop = getLinkedShopForItem(item.id);
                 const isToBuy = !isPacked && ((linkedShop && linkedShop.status === 'to_buy') || (!linkedShop && item.errand_tag === 'to_buy'));
                 const isBoughtUnpacked = !isPacked && linkedShop && linkedShop.status === 'bought';

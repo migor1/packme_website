@@ -38,7 +38,7 @@ resource "aws_ssm_parameter" "admin_portal_slug" {
 
 resource "aws_ssm_parameter" "postgres_password" {
   name        = "${local.ssm_prefix}/POSTGRES_PASSWORD"
-  description = "PostgreSQL 17 database password for PackMe"
+  description = "PostgreSQL 17 database password for SetAndZip"
   type        = "SecureString"
   value       = random_password.postgres_password.result
 
@@ -49,7 +49,7 @@ resource "aws_ssm_parameter" "postgres_password" {
 
 resource "aws_ssm_parameter" "jwt_secret" {
   name        = "${local.ssm_prefix}/JWT_SECRET"
-  description = "HMAC signing secret for PackMe JWT session cookies"
+  description = "HMAC signing secret for SetAndZip JWT session cookies"
   type        = "SecureString"
   value       = random_password.jwt_secret.result
 
@@ -62,7 +62,7 @@ resource "aws_ssm_parameter" "admin_email" {
   name        = "${local.ssm_prefix}/ADMIN_EMAIL"
   description = "Initial admin account email (update via AWS CLI/Console before first deploy)"
   type        = "SecureString"
-  value       = "admin@packme.dev"
+  value       = "admin@setandzip.dev"
 
   lifecycle {
     ignore_changes = [value]

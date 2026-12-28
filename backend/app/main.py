@@ -8,7 +8,7 @@ import time
 import uuid
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
@@ -139,6 +139,8 @@ async def lifespan(_app: FastAPI):
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN bag_type VARCHAR(24)"))
             if "is_essential" not in cols:
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN is_essential BOOLEAN NOT NULL DEFAULT 0"))
+            if "bag_id" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN bag_id VARCHAR(40)"))
             lb_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(laundry_batches)")).fetchall()}
             if lb_cols and "expected_timezone" not in lb_cols:
                 conn.execute(
@@ -163,6 +165,8 @@ async def lifespan(_app: FastAPI):
                 conn.execute(text("ALTER TABLE trips ADD COLUMN travelers JSON NOT NULL DEFAULT '[]'"))
             if tr_cols and "next_time_note" not in tr_cols:
                 conn.execute(text("ALTER TABLE trips ADD COLUMN next_time_note TEXT NOT NULL DEFAULT ''"))
+            if tr_cols and "bags" not in tr_cols:
+                conn.execute(text("ALTER TABLE trips ADD COLUMN bags JSON NOT NULL DEFAULT '[]'"))
             ml_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(master_lists)")).fetchall()}
             if ml_cols and "next_time_note" not in ml_cols:
                 conn.execute(text("ALTER TABLE master_lists ADD COLUMN next_time_note TEXT NOT NULL DEFAULT ''"))
@@ -177,7 +181,7 @@ async def lifespan(_app: FastAPI):
 _initial_settings = get_settings()
 _is_prod = _initial_settings.app_env == "prod"
 app = FastAPI(
-    title="packMe Packing Checklist API",
+    title="SetAndZip Packing Checklist API",
     version="2.2.0",
     lifespan=lifespan,
     docs_url=None if _is_prod else "/docs",
@@ -260,6 +264,7 @@ def serialize_trip_summary(trip: Trip) -> TripSummaryResponse:
         start_date=trip.start_date,
         end_date=trip.end_date,
         travelers=list(trip.travelers or []),
+        bags=list(trip.bags or []),
         next_time_note=trip.next_time_note or "",
         status=trip.status,
         created_at=trip.created_at,
@@ -458,7 +463,7 @@ def health_check(db: Session = Depends(get_db)):
         db_engine = dialect.upper()
     return {
         "status": "ok",
-        "service": "packme-api",
+        "service": "setandzip-api",
         "db_connected": True,
         "db_engine": db_engine,
         "app_env": settings.app_env,
@@ -509,31 +514,63 @@ def auth_login(payload: LoginRequest, response: Response, db: Session = Depends(
     return UserResponse.model_validate(user)
 
 
+_REGISTER_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_REGISTER_RATE_LIMIT = 5
+_REGISTER_RATE_WINDOW_SECS = 900  # 5 registrations per IP per 15 minutes
+
+
+def _enforce_register_rate_limit(key: str) -> None:
+    now = time.monotonic()
+    bucket = _REGISTER_RATE_BUCKETS[key]
+    while bucket and (now - bucket[0]) > _REGISTER_RATE_WINDOW_SECS:
+        bucket.popleft()
+    if len(bucket) >= _REGISTER_RATE_LIMIT:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many signup attempts. Please try again in a few minutes.",
+        )
+    bucket.append(now)
+
+
 @app.post("/api/auth/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def auth_register(payload: RegisterRequest, response: Response, db: Session = Depends(get_db)):
+def auth_register(
+    payload: RegisterRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
     settings = get_settings()
     if not settings.allow_public_signup:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Public signup is disabled in development mode.",
+            detail="Public signup is currently disabled.",
         )
+
+    client_ip = request.client.host if request.client else "unknown"
+    _enforce_register_rate_limit(f"ip:{client_ip}")
 
     email = payload.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
 
+    chosen_lang = payload.lang or "he"
     user = User(
         email=email,
         password_hash=hash_password(payload.password),
         display_name=payload.display_name.strip(),
         role="user",
         is_active=True,
-        preferences={"dark_mode": False, "sound_enabled": True, "current_view": "categorized", "language": "he"},
+        preferences={
+            "dark_mode": bool(payload.dark_mode),
+            "sound_enabled": True,
+            "current_view": "categorized",
+            "language": chosen_lang,
+        },
         last_login_at=utcnow(),
     )
     db.add(user)
     db.flush()
-    create_starter_workspace_for_user(db, user)
+    create_starter_workspace_for_user(db, user, lang=chosen_lang)
     db.commit()
     db.refresh(user)
 
@@ -1496,6 +1533,8 @@ def create_trip(
         trip.source_master_list_id = source_trip.source_master_list_id
         if payload.travelers is None and source_trip.travelers:
             trip.travelers = list(source_trip.travelers)
+        if source_trip.bags:
+            trip.bags = [dict(b) for b in source_trip.bags]
         for src in source_trip.items:
             if getattr(src, "is_return_only", False):
                 continue
@@ -1512,6 +1551,7 @@ def create_trip(
                     qty_required=src.qty_required or 1,
                     qty_packed=0,
                     bag_type=src.bag_type,
+                    bag_id=src.bag_id,
                     is_essential=bool(src.is_essential),
                     note=src.note,
                 )
@@ -1564,6 +1604,22 @@ def update_trip(
         trip.end_date = payload.end_date
     if payload.travelers is not None:
         trip.travelers = [{"name": t.name.strip(), "color": t.color.strip()} for t in payload.travelers if t.name.strip()]
+    if payload.bags is not None:
+        clean_bags: list[dict] = []
+        seen_bag_ids: set[str] = set()
+        for b in payload.bags:
+            nm = b.name.strip()
+            if not nm or b.id in seen_bag_ids:
+                continue
+            seen_bag_ids.add(b.id)
+            clean_bags.append({"id": b.id, "name": nm, "type": b.type})
+        trip.bags = clean_bags
+        bag_types = {b["id"]: b["type"] for b in clean_bags}
+        for it in trip.items:
+            if it.bag_id and it.bag_id not in bag_types:
+                it.bag_id = None  # bag deleted -> falls back to its generic bag_type tag
+            elif it.bag_id:
+                it.bag_type = bag_types[it.bag_id]
     if payload.next_time_note is not None:
         trip.next_time_note = payload.next_time_note.strip()
         if payload.sync_next_time_to_master and trip.source_master_list_id:
@@ -1686,6 +1742,7 @@ def create_item(
             qty_required=req,
             qty_packed=req,
             bag_type=payload.bag_type,
+            bag_id=payload.bag_id,
             is_essential=bool(payload.is_essential),
             note=payload.note.strip(),
         )
@@ -1710,6 +1767,7 @@ def create_item(
             qty_required=req,
             qty_packed=packed_q,
             bag_type=payload.bag_type,
+            bag_id=payload.bag_id,
             is_essential=bool(payload.is_essential),
             note=payload.note.strip(),
         )
@@ -1792,6 +1850,7 @@ def bulk_create_items(
             qty_required=req,
             qty_packed=0,
             bag_type=entry.bag_type,
+            bag_id=entry.bag_id,
             is_essential=bool(entry.is_essential),
             note=entry.note.strip(),
         )
@@ -1856,6 +1915,8 @@ def update_item(
         item.traveler = payload.traveler.strip() if payload.traveler else None
     if "bag_type" in payload.model_fields_set:
         item.bag_type = payload.bag_type or None
+    if "bag_id" in payload.model_fields_set:
+        item.bag_id = payload.bag_id or None
     if payload.is_essential is not None:
         item.is_essential = bool(payload.is_essential)
 
@@ -2409,6 +2470,8 @@ def get_user_stats(user: User = Depends(get_current_user), db: Session = Depends
         total_pending += prog.pending
 
         for item in trip.items:
+            if getattr(item, "is_return_only", False):
+                continue
             bucket = category_buckets.setdefault(
                 item.category, {"total": 0, "packed": 0, "skipped": 0, "pending": 0}
             )
@@ -2748,6 +2811,7 @@ def get_shared_trip_view(token: str, response: Response, db: Session = Depends(g
         allow_edit=bool(link.allow_edit),
         expires_at=_as_utc(link.expires_at) or utcnow(),
         travelers=list(trip.travelers or []),
+        bags=list(trip.bags or []),
         custom_categories=list((link.user.preferences or {}).get("custom_categories") or []) if link.user else [],
         items=scoped_items,
         shopping_items=scoped_shops,
@@ -2903,11 +2967,13 @@ if _frontend_dir.exists():
         return FileResponse(_frontend_dir / "index.html")
 
     @app.get("/s/{token}", include_in_schema=False)
-    def serve_shared_guest_page(token: str):
-        """Serve standalone no-login guest check-off page for a shared trip link."""
-        return FileResponse(
-            _frontend_dir / "shared.html",
-            media_type="text/html",
+    def serve_shared_guest_page(token: str, request: Request):
+        """Serve standalone no-login guest check-off page with privacy-masked OG tags."""
+        html = (_frontend_dir / "shared.html").read_text(encoding="utf-8")
+        base_url = str(request.base_url).rstrip("/")
+        html = html.replace("__OG_IMAGE_URL__", f"{base_url}/icons/icon-512.png")
+        return HTMLResponse(
+            content=html,
             headers={
                 "Cache-Control": "no-store, no-cache, must-revalidate",
                 "X-Robots-Tag": "noindex, nofollow, noarchive",

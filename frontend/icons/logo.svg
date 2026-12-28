@@ -1,43 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 112" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 112" fill="none">
   <defs>
-    <linearGradient id="packme-logo-ds" x1="8" y1="6" x2="104" y2="106" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#003459" />
-      <stop offset="100%" stop-color="#007EA7" />
+    <linearGradient id="saz-logo-terracotta" x1="8" y1="6" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C45C35" />
+      <stop offset="100%" stop-color="#A84724" />
     </linearGradient>
   </defs>
 
-  <!-- App Mark -->
+  <!-- App Mark (Terracotta Open Zipper) -->
   <g transform="translate(6, 6) scale(0.1953125)">
-    <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#packme-logo-ds)" />
-    <path
-      d="M196 146 V126 C196 109.431 209.431 96 226 96 H286 C302.569 96 316 109.431 316 126 V146"
-      stroke="#00A8E8"
-      stroke-width="26"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <rect x="116" y="142" width="280" height="258" rx="44" fill="#FFFFFF" />
-    <path
-      d="M162 214 L182 234 L218 196"
-      stroke="#2F855A"
-      stroke-width="24"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <rect x="246" y="206" width="104" height="22" rx="11" fill="#003459" />
-    <rect x="162" y="268" width="188" height="22" rx="11" fill="#007EA7" />
-    <rect x="162" y="328" width="188" height="22" rx="11" fill="#00A8E8" />
+    <rect x="20" y="20" width="472" height="472" rx="116" fill="url(#saz-logo-terracotta)" />
+    <g fill="#FFFFFF">
+      <rect x="148" y="96" width="38" height="16" rx="6" transform="rotate(-18 167 104)" />
+      <rect x="160" y="128" width="38" height="16" rx="6" transform="rotate(-15 179 136)" />
+      <rect x="174" y="160" width="38" height="16" rx="6" transform="rotate(-11 193 168)" />
+      <rect x="190" y="191" width="36" height="16" rx="6" transform="rotate(-7 208 199)" />
+      <rect x="326" y="96" width="38" height="16" rx="6" transform="rotate(18 345 104)" />
+      <rect x="314" y="128" width="38" height="16" rx="6" transform="rotate(15 333 136)" />
+      <rect x="300" y="160" width="38" height="16" rx="6" transform="rotate(11 319 168)" />
+      <rect x="286" y="191" width="36" height="16" rx="6" transform="rotate(7 304 199)" />
+    </g>
+    <path d="M210 218 C210 205 220 196 233 196 H279 C292 196 302 205 302 218 L295 278 C293 292 282 302 268 302 H244 C230 302 219 292 217 278 L210 218 Z" fill="#FFFFFF" />
+    <rect x="236" y="216" width="40" height="58" rx="16" fill="#B54F2B" />
+    <path d="M236 254 C236 244 244 236 256 236 C268 236 276 244 276 254 L288 378 C290 398 275 416 256 416 C237 416 222 398 224 378 L236 254 Z" fill="#FFFFFF" />
+    <ellipse cx="256" cy="368" rx="16" ry="24" fill="#AE4A26" />
+    <rect x="246" y="250" width="20" height="44" rx="10" fill="#B54F2B" />
   </g>
 
-  <!-- Deep Sea Wordmark -->
+  <!-- Wordmark -->
   <text
     x="128"
-    y="75"
-    font-family="Heebo, Rubik, Inter, system-ui, sans-serif"
+    y="76"
+    font-family="Fraunces, Inter, Heebo, Georgia, serif"
     font-size="60"
-    font-weight="800"
+    font-weight="700"
     letter-spacing="-1.5"
   >
-    <tspan fill="#003459">pack</tspan><tspan fill="#007EA7">Me</tspan><tspan fill="#00A8E8">.</tspan>
+    <tspan fill="#1F2421">SetAndZip</tspan><tspan fill="#B8522E">.</tspan>
   </text>
 </svg>

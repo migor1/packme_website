@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec > >(tee /var/log/packme-bootstrap.log | logger -t packme-bootstrap -s 2>/dev/console) 2>&1
+exec > >(tee /var/log/setandzip-bootstrap.log | logger -t setandzip-bootstrap -s 2>/dev/console) 2>&1
 
 AWS_REGION="${aws_region}"
 SSM_PREFIX="${ssm_prefix}"
@@ -21,7 +21,7 @@ if [[ ! -f /swapfile ]]; then
     echo '/swapfile none swap sw 0 0' >> /etc/fstab
   fi
   sysctl -w vm.swappiness=10
-  echo 'vm.swappiness=10' > /etc/sysctl.d/99-packme-swap.conf
+  echo 'vm.swappiness=10' > /etc/sysctl.d/99-setandzip-swap.conf
 fi
 
 echo "[bootstrap] Installing prerequisites (Docker, AWS CLI v2, jq, unzip)..."
@@ -81,22 +81,22 @@ mkdir -p "$${MOUNT_POINT}/postgres"
 chmod 700 "$${MOUNT_POINT}/postgres"
 
 # Create application directory and write deployment configs
-mkdir -p /opt/packme/deploy/tailscale /opt/packme/deploy/scripts
-echo "${compose_b64}" | base64 -d > /opt/packme/deploy/docker-compose.yml
-echo "${caddyfile_b64}" | base64 -d > /opt/packme/deploy/Caddyfile
-echo "${tailscale_serve_b64}" | base64 -d > /opt/packme/deploy/tailscale/serve.json
-echo "${backup_script_b64}" | base64 -d > /opt/packme/deploy/scripts/backup_pg.sh
-echo "${deploy_script_b64}" | base64 -d > /opt/packme/deploy/scripts/deploy_ec2.sh
-chmod +x /opt/packme/deploy/scripts/backup_pg.sh /opt/packme/deploy/scripts/deploy_ec2.sh
+mkdir -p /opt/setandzip/deploy/tailscale /opt/setandzip/deploy/scripts
+echo "${compose_b64}" | base64 -d > /opt/setandzip/deploy/docker-compose.yml
+echo "${caddyfile_b64}" | base64 -d > /opt/setandzip/deploy/Caddyfile
+echo "${tailscale_serve_b64}" | base64 -d > /opt/setandzip/deploy/tailscale/serve.json
+echo "${backup_script_b64}" | base64 -d > /opt/setandzip/deploy/scripts/backup_pg.sh
+echo "${deploy_script_b64}" | base64 -d > /opt/setandzip/deploy/scripts/deploy_ec2.sh
+chmod +x /opt/setandzip/deploy/scripts/backup_pg.sh /opt/setandzip/deploy/scripts/deploy_ec2.sh
 
-# Helper script to pull secrets from SSM Parameter Store into root-owned /opt/packme/.env
-cat <<'EOF' > /usr/local/bin/packme-sync-env.sh
+# Helper script to pull secrets from SSM Parameter Store into root-owned /opt/setandzip/.env
+cat <<'EOF' > /usr/local/bin/setandzip-sync-env.sh
 #!/usr/bin/env bash
 set -euo pipefail
 REGION="$${1:-${aws_region}}"
 PREFIX="$${2:-${ssm_prefix}}"
-ENV_FILE="/opt/packme/.env"
-TMP_FILE="/opt/packme/.env.tmp"
+ENV_FILE="/opt/setandzip/.env"
+TMP_FILE="/opt/setandzip/.env.tmp"
 
 # Preserve existing BACKEND_IMAGE if present
 EXISTING_IMAGE=""
@@ -105,8 +105,8 @@ if [[ -f "$${ENV_FILE}" ]]; then
 fi
 
 {
-  echo "POSTGRES_DB=packme"
-  echo "POSTGRES_USER=packme"
+  echo "POSTGRES_DB=setandzip"
+  echo "POSTGRES_USER=setandzip"
   echo "APP_ENV=${environment}"
   echo "ADMIN_DISPLAY_NAME=Admin"
   echo "TS_HOSTNAME=${tailscale_hostname}"
@@ -127,24 +127,24 @@ aws ssm get-parameters-by-path \
 chmod 600 "$${TMP_FILE}"
 mv "$${TMP_FILE}" "$${ENV_FILE}"
 EOF
-chmod 700 /usr/local/bin/packme-sync-env.sh
+chmod 700 /usr/local/bin/setandzip-sync-env.sh
 
-/usr/local/bin/packme-sync-env.sh "$${AWS_REGION}" "$${SSM_PREFIX}"
+/usr/local/bin/setandzip-sync-env.sh "$${AWS_REGION}" "$${SSM_PREFIX}"
 
 # Register daily automated PostgreSQL backup systemd service & timer (03:15 UTC)
-cat <<'EOF' > /etc/systemd/system/packme-pg-backup.service
+cat <<'EOF' > /etc/systemd/system/setandzip-pg-backup.service
 [Unit]
-Description=PackMe PostgreSQL Encrypted Backup to S3
+Description=SetAndZip PostgreSQL Encrypted Backup to S3
 After=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/opt/packme/deploy/scripts/backup_pg.sh
+ExecStart=/opt/setandzip/deploy/scripts/backup_pg.sh
 EOF
 
-cat <<'EOF' > /etc/systemd/system/packme-pg-backup.timer
+cat <<'EOF' > /etc/systemd/system/setandzip-pg-backup.timer
 [Unit]
-Description=Run PackMe PostgreSQL Backup Daily
+Description=Run SetAndZip PostgreSQL Backup Daily
 
 [Timer]
 OnCalendar=*-*-* 03:15:00 UTC
@@ -156,6 +156,6 @@ WantedBy=timers.target
 EOF
 
 systemctl daemon-reload
-systemctl enable --now packme-pg-backup.timer
+systemctl enable --now setandzip-pg-backup.timer
 
-echo "[bootstrap] PackMe host bootstrap complete! Ready for first GitHub Actions ECR deploy."
+echo "[bootstrap] SetAndZip host bootstrap complete! Ready for first GitHub Actions ECR deploy."

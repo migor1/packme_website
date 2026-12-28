@@ -7,13 +7,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-packme}
-      POSTGRES_USER: ${POSTGRES_USER:-packme}
+      POSTGRES_DB: ${POSTGRES_DB:-setandzip}
+      POSTGRES_USER: ${POSTGRES_USER:-setandzip}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevpassword}
     volumes:
       - local_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-packme} -d ${POSTGRES_DB:-packme}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-setandzip} -d ${POSTGRES_DB:-setandzip}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -29,12 +29,12 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-packme}:${POSTGRES_PASSWORD:-localdevpassword}@db:5432/${POSTGRES_DB:-packme}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-setandzip}:${POSTGRES_PASSWORD:-localdevpassword}@db:5432/${POSTGRES_DB:-setandzip}
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-at-least-32-chars}
       COOKIE_SECURE: "false"
-      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-false}
+      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-true}
       APP_ENV: development
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@packme.dev}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@setandzip.dev}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Admin}
       ADMIN_PORTAL_SLUG: ${ADMIN_PORTAL_SLUG:-ops-k9m4v2x8}
