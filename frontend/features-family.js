@@ -1398,4 +1398,441 @@
   } else {
     initEuDateInputs();
   }
+
+  /* ==========================================================================
+     5. OPTION B PRESET PICKER: 3-TAB GROUP SWITCHER + WRAPPED PILLS (DESKTOP)
+        + COMPACT GROUPED SELECT (MOBILE <640px) + GLOBAL SEARCH + SMART DEFAULTS
+     ========================================================================== */
+  const PICKER_UI_I18N = {
+    he: {
+      tabTrips: 'טיולים',
+      tabEveryday: 'יום-יום',
+      tabMasters: 'הרשימות שלי',
+      emptyMasters: 'עדיין לא שמרתם רשימת מאסטר אישית. ניתן ליצור אחת בטאב ״הרשימות שלי״ לשימוש חוזר בכל טיול.',
+      searchingAll: 'מחפש בכל הרשימות...',
+      allAlreadyAdded: '✓ כל הפריטים ברשימה זו כבר בטיול',
+      mobileLabel: 'בחרו רשימה:',
+      shortNames: {
+        core: 'פריטי חובה', kids: 'ילדים ומשפחה', general_vacation: 'חופשה כללית',
+        ski: 'סקי ושלג', beach: 'חוף ובריכה', city_break: 'חופשה עירונית',
+        business: 'עסקים', hiking: 'טיולים וטרק', road_trip: 'טיול רכב',
+        camping: 'קמפינג', winter_city: 'עיר בחורף', cruise: 'קרוז / שייט',
+        sports_gym: 'ספורט וכושר', baby_toddler: 'תינוק (0–3)', pool_day: 'בריכה',
+        beach_day: 'יום בים', picnic_bbq: 'פיקניק / מנגל', sleepover: 'לינה בחוץ',
+        summer_camp: 'קייטנה', er_gobag: 'תיק מיון', pet_travel: 'עם כלב'
+      }
+    },
+    en: {
+      tabTrips: 'Trips',
+      tabEveryday: 'Everyday',
+      tabMasters: 'My Lists',
+      emptyMasters: 'No saved Master Lists yet. Create one in the "My Lists" tab to reuse your favorite items on any trip.',
+      searchingAll: 'Searching all lists...',
+      allAlreadyAdded: '✓ All items already on trip',
+      mobileLabel: 'Choose list:',
+      shortNames: {
+        core: 'Core Essentials', kids: 'Kids & Family', general_vacation: 'All-Around',
+        ski: 'Ski & Snow', beach: 'Beach & Resort', city_break: 'City Break',
+        business: 'Business', hiking: 'Hiking & Trek', road_trip: 'Road Trip',
+        camping: 'Camping', winter_city: 'Winter City', cruise: 'Cruise',
+        sports_gym: 'Sports & Gym', baby_toddler: 'Baby (0–3)', pool_day: 'Pool Day',
+        beach_day: 'Beach Day', picnic_bbq: 'Picnic / BBQ', sleepover: 'Sleepover',
+        summer_camp: 'Summer Camp', er_gobag: 'ER Go-Bag', pet_travel: 'Pet Travel'
+      }
+    },
+    ru: {
+      tabTrips: 'Поездки',
+      tabEveryday: 'На каждый день',
+      tabMasters: 'Мои списки',
+      emptyMasters: 'Пока нет сохранённых списков. Создайте шаблон во вкладке «Мои списки», чтобы добавлять вещи в 1 клик.',
+      searchingAll: 'Поиск по всем спискам...',
+      allAlreadyAdded: '✓ Все вещи уже в поездке',
+      mobileLabel: 'Выберите список:',
+      shortNames: {
+        core: 'Базовые', kids: 'Дети и семья', general_vacation: 'Отпуск',
+        ski: 'Лыжи и снег', beach: 'Пляж и море', city_break: 'Сити-брейк',
+        business: 'Командировка', hiking: 'Поход', road_trip: 'Автотрип',
+        camping: 'Кемпинг', winter_city: 'Зимний город', cruise: 'Круиз',
+        sports_gym: 'Спорт и зал', baby_toddler: 'Малыш (0–3)', pool_day: 'Бассейн',
+        beach_day: 'На пляж', picnic_bbq: 'Пикник / BBQ', sleepover: 'Ночёвка',
+        summer_camp: 'Лагерь', er_gobag: 'В больницу', pet_travel: 'С питомцем'
+      }
+    },
+    fr: {
+      tabTrips: 'Voyages',
+      tabEveryday: 'Quotidien',
+      tabMasters: 'Mes listes',
+      emptyMasters: 'Aucune liste modèle enregistrée. Créez-en une dans « Mes listes » pour réutiliser vos favoris.',
+      searchingAll: 'Recherche dans toutes les listes...',
+      allAlreadyAdded: '✓ Tous les articles sont déjà ajoutés',
+      mobileLabel: 'Choisir une liste :',
+      shortNames: {
+        core: 'Essentiels', kids: 'Enfants & famille', general_vacation: 'Vacances',
+        ski: 'Ski & neige', beach: 'Plage & resort', city_break: 'City-break',
+        business: 'Voyage pro', hiking: 'Randonnée', road_trip: 'Road trip',
+        camping: 'Camping', winter_city: 'Ville hiver', cruise: 'Croisière',
+        sports_gym: 'Sport & gym', baby_toddler: 'Bébé (0–3)', pool_day: 'Piscine',
+        beach_day: 'Journée plage', picnic_bbq: 'Pique-nique', sleepover: 'Soirée pyjama',
+        summer_camp: 'Colonie', er_gobag: 'Sac urgences', pet_travel: 'Avec animal'
+      }
+    },
+    es: {
+      tabTrips: 'Viajes',
+      tabEveryday: 'Día a día',
+      tabMasters: 'Mis listas',
+      emptyMasters: 'Aún no tienes listas maestras. Crea una en «Mis listas» para reutilizar tus favoritos en cada viaje.',
+      searchingAll: 'Buscando en todas las listas...',
+      allAlreadyAdded: '✓ Todos los artículos ya están en el viaje',
+      mobileLabel: 'Elegir lista:',
+      shortNames: {
+        core: 'Básicos', kids: 'Niños y familia', general_vacation: 'Vacaciones',
+        ski: 'Esquí y nieve', beach: 'Playa y resort', city_break: 'Escapada',
+        business: 'Negocios', hiking: 'Senderismo', road_trip: 'En coche',
+        camping: 'Camping', winter_city: 'Invierno', cruise: 'Crucero',
+        sports_gym: 'Deporte y gym', baby_toddler: 'Bebé (0–3)', pool_day: 'Piscina',
+        beach_day: 'Día de playa', picnic_bbq: 'Picnic / BBQ', sleepover: 'Noche fuera',
+        summer_camp: 'Campamento', er_gobag: 'Urgencias', pet_travel: 'Con mascota'
+      }
+    }
+  };
+
+  let activePresetPickerGroup = 'trip'; // 'trip' | 'everyday' | 'masters'
+
+  function getPickerUiPack() {
+    const lang = (typeof currentLang !== 'undefined' && PICKER_UI_I18N[currentLang]) ? currentLang : 'en';
+    return PICKER_UI_I18N[lang];
+  }
+
+  function getShortPresetName(src) {
+    if (!src) return '';
+    if (String(src.id || '').startsWith('master:')) return src.name;
+    const pack = getPickerUiPack();
+    return (pack.shortNames && pack.shortNames[src.id]) || src.name;
+  }
+
+  function getPickerGroupForSource(srcId) {
+    if (!srcId) return 'trip';
+    if (srcId.startsWith('master:')) return 'masters';
+    const grp = (presetLibraryGroups || []).find(g => g.id === srcId);
+    return (grp && grp.group === 'everyday') ? 'everyday' : 'trip';
+  }
+
+  function countRemainingForSource(srcId) {
+    if (srcId.startsWith('master:')) {
+      const mlId = srcId.slice(7);
+      const ml = (masterLists || []).find(m => m.id === mlId);
+      const loaded = (activeMasterList && activeMasterList.id === mlId)
+        ? activeMasterList.items
+        : (ml && ml._cachedItems);
+      if (!Array.isArray(loaded)) return null; // unknown until loaded
+      return loaded.filter(it => !isAlreadyInCurrentTrip(it.preset_key, getLocalizedItemText(it))).length;
+    }
+    const itemsList = getPresetPickerSourceItems(srcId);
+    return itemsList.filter(it => !isAlreadyInCurrentTrip(it.preset_key, it.text)).length;
+  }
+
+  function getGroupedPickerPills() {
+    const trips = [];
+    const everyday = [];
+    const masters = [];
+    (presetLibraryGroups || []).forEach(g => {
+      const entry = {
+        id: g.id,
+        icon: g.icon,
+        name: getShortPresetName(g),
+        remaining: countRemainingForSource(g.id),
+      };
+      if (g.group === 'everyday') everyday.push(entry);
+      else trips.push(entry);
+    });
+    (masterLists || []).forEach(ml => {
+      const id = `master:${ml.id}`;
+      masters.push({
+        id,
+        icon: 'fa-folder-open',
+        name: getLocalizedMasterTitle(ml),
+        remaining: countRemainingForSource(id),
+      });
+    });
+    return { trips, everyday, masters };
+  }
+
+  function pickFirstWithRemaining(list) {
+    if (!list || !list.length) return null;
+    const withRem = list.find(p => p.remaining === null || p.remaining > 0);
+    return (withRem || list[0]).id;
+  }
+
+  window.selectPresetPickerGroup = function (groupKey) {
+    activePresetPickerGroup = groupKey;
+    const { trips, everyday, masters } = getGroupedPickerPills();
+    const list = groupKey === 'everyday' ? everyday : groupKey === 'masters' ? masters : trips;
+    // Clear search when user deliberately switches group tab so they see that group's items
+    const searchEl = document.getElementById('preset-picker-search');
+    if (searchEl && searchEl.value.trim()) searchEl.value = '';
+    if (!list.some(p => p.id === activePresetPickerSource)) {
+      activePresetPickerSource = pickFirstWithRemaining(list) || (groupKey === 'masters' ? 'master:__empty__' : 'core');
+    }
+    renderPresetPickerSources();
+    renderPresetPickerList();
+  };
+
+  window.selectPresetPickerSource = function (srcId) {
+    activePresetPickerSource = srcId;
+    activePresetPickerGroup = getPickerGroupForSource(srcId);
+    const searchEl = document.getElementById('preset-picker-search');
+    if (searchEl && searchEl.value.trim()) searchEl.value = '';
+    renderPresetPickerSources();
+    renderPresetPickerList();
+  };
+
+  window.openPresetPickerPane = async function () {
+    await ensurePresetLibraryLoaded();
+    let candidate = guessSmartPresetSource();
+    if (activeCategoryChip && activeCategoryChip !== 'all') {
+      const catName = (getCategoryMeta(activeCategoryChip).name || '').toLowerCase();
+      if (/sport|gym|fitness|ספורט|כושר|спорт|фитнес|deporte/.test(catName)) candidate = 'sports_gym';
+      else if (/food|drink|snack|אוכל|שתיי|еда|напит|comida|nourriture/.test(catName)) candidate = 'picnic_bbq';
+    }
+
+    // Smart default: if candidate list is already 100% added to the trip, jump to first list with items left
+    const { trips, everyday, masters } = getGroupedPickerPills();
+    const candRem = countRemainingForSource(candidate);
+    if (candRem === 0) {
+      const allOrdered = [...trips, ...everyday, ...masters];
+      const nextBest = allOrdered.find(p => p.remaining === null || p.remaining > 0);
+      if (nextBest) candidate = nextBest.id;
+    }
+
+    activePresetPickerSource = candidate;
+    activePresetPickerGroup = getPickerGroupForSource(candidate);
+
+    const wrap = document.getElementById('preset-picker-override-cat-wrap');
+    const lbl = document.getElementById('preset-picker-override-cat-label');
+    const cb = document.getElementById('preset-picker-override-cat');
+    if (wrap && lbl && cb) {
+      if (activeCategoryChip && activeCategoryChip !== 'all') {
+        lbl.textContent = t('presetPickerAddIntoCat', getCategoryMeta(activeCategoryChip).name);
+        cb.checked = true;
+        wrap.classList.remove('hidden');
+        wrap.classList.add('inline-flex');
+      } else {
+        cb.checked = false;
+        wrap.classList.add('hidden');
+        wrap.classList.remove('inline-flex');
+      }
+    }
+    renderPresetPickerSources();
+    renderPresetPickerList();
+  };
+
+  window.renderPresetPickerSources = function () {
+    const el = document.getElementById('preset-picker-sources');
+    if (!el) return;
+    const ui = getPickerUiPack();
+    const { trips, everyday, masters } = getGroupedPickerPills();
+    const q = (document.getElementById('preset-picker-search')?.value || '').trim();
+
+    const activeList = activePresetPickerGroup === 'everyday'
+      ? everyday
+      : activePresetPickerGroup === 'masters'
+        ? masters
+        : trips;
+
+    const mkTab = (key, icon, label, count) => {
+      const isAct = activePresetPickerGroup === key && !q;
+      return `
+        <button type="button" onclick="selectPresetPickerGroup('${key}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${isAct ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] shadow-[inset_0_0_0_1px_var(--border-hairline)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}">
+          <i class="fa-solid ${icon} text-[10px] ${isAct ? 'text-[#B8522E] dark:text-[#22C55E]' : 'opacity-70'}"></i>
+          <span>${escapeHtml(label)}</span>
+          <span class="font-mono text-[10px] opacity-70 tabular-nums">(${count})</span>
+        </button>
+      `;
+    };
+
+    const mkPill = (sp) => {
+      const act = !q && activePresetPickerSource === sp.id;
+      const isFullyAdded = sp.remaining === 0;
+      const countBadge = sp.remaining === null
+        ? ''
+        : isFullyAdded
+          ? `<i class="fa-solid fa-check text-[9px] ${act ? 'opacity-90' : 'text-[#2F5D46] dark:text-[#4ADE80]'}"></i>`
+          : `<span class="font-mono text-[10px] ${act ? 'opacity-85' : 'text-[var(--text-faint)]'} tabular-nums">${sp.remaining}</span>`;
+      const toneCls = act
+        ? 'mc-pill-active'
+        : isFullyAdded
+          ? 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] opacity-60 hover:opacity-100 hover:border-[var(--border-strong)]'
+          : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]';
+      return `<button type="button" onclick="selectPresetPickerSource('${escapeHtml(sp.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition-all inline-flex items-center gap-1.5 ${toneCls}"><i class="fa-solid ${escapeHtml(sp.icon || 'fa-list')} text-[10px]"></i><span dir="auto">${escapeHtml(sp.name)}</span>${countBadge}</button>`;
+    };
+
+    const mkOpt = (sp) => {
+      const suffix = sp.remaining === null ? '' : (sp.remaining === 0 ? ' ✓' : ` (${sp.remaining})`);
+      const sel = activePresetPickerSource === sp.id ? ' selected' : '';
+      return `<option value="${escapeHtml(sp.id)}"${sel}>${escapeHtml(sp.name)}${suffix}</option>`;
+    };
+
+    const desktopHtml = `
+      <div class="hidden sm:block space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center bg-[var(--bg-surface)] p-0.5 rounded-lg border border-[var(--border-hairline)] gap-0.5">
+            ${mkTab('trip', 'fa-plane-departure', ui.tabTrips, trips.length)}
+            ${mkTab('everyday', 'fa-sun', ui.tabEveryday, everyday.length)}
+            ${mkTab('masters', 'fa-folder-open', ui.tabMasters, masters.length)}
+          </div>
+          ${q ? `<span class="text-[11px] font-medium text-[#B8522E] dark:text-[#4ADE80] inline-flex items-center gap-1"><i class="fa-solid fa-magnifying-glass text-[9px]"></i><span>${escapeHtml(ui.searchingAll)}</span></span>` : ''}
+        </div>
+        ${!q ? `<div class="flex flex-wrap items-center gap-1.5">${activeList.map(mkPill).join('')}</div>` : ''}
+      </div>
+    `;
+
+    const mobileHtml = `
+      <div class="sm:hidden">
+        <label for="preset-picker-mobile-select" class="sr-only">${escapeHtml(ui.mobileLabel)}</label>
+        <select id="preset-picker-mobile-select" onchange="selectPresetPickerSource(this.value)" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)] [&>option]:bg-white [&>option]:text-[#1F2421] dark:[&>option]:bg-[#15181F] dark:[&>option]:text-[#F8FAFC]">
+          <optgroup label="${escapeHtml(ui.tabTrips)} (${trips.length})">${trips.map(mkOpt).join('')}</optgroup>
+          <optgroup label="${escapeHtml(ui.tabEveryday)} (${everyday.length})">${everyday.map(mkOpt).join('')}</optgroup>
+          ${masters.length ? `<optgroup label="${escapeHtml(ui.tabMasters)} (${masters.length})">${masters.map(mkOpt).join('')}</optgroup>` : ''}
+        </select>
+      </div>
+    `;
+
+    el.innerHTML = mobileHtml + desktopHtml;
+  };
+
+  window.getPresetPickerCurrentPool = function () {
+    const q = (document.getElementById('preset-picker-search')?.value || '').trim().toLowerCase();
+    if (q) {
+      // Global search across ALL 3 tabs (Trips + Everyday + My Lists) with source badge
+      const pool = [];
+      const seen = new Set();
+      (presetLibraryGroups || []).forEach(g => {
+        const srcName = getShortPresetName(g);
+        getPresetPickerSourceItems(g.id).forEach(it => {
+          if (!seen.has(it.uid) && it.search_blob.includes(q)) {
+            seen.add(it.uid);
+            pool.push({ ...it, sourceName: srcName });
+          }
+        });
+      });
+      (masterLists || []).forEach(ml => {
+        const srcId = `master:${ml.id}`;
+        const srcName = getLocalizedMasterTitle(ml);
+        getPresetPickerSourceItems(srcId).forEach(it => {
+          const dedupKey = it.preset_key ? `pk:${it.preset_key}` : it.uid;
+          if (!seen.has(dedupKey) && !seen.has(it.uid) && it.search_blob.includes(q)) {
+            seen.add(it.uid);
+            pool.push({ ...it, sourceName: srcName });
+          }
+        });
+      });
+      return pool;
+    }
+    if (activePresetPickerGroup === 'masters' && (!masterLists || masterLists.length === 0)) {
+      return [];
+    }
+    return getPresetPickerSourceItems(activePresetPickerSource);
+  };
+
+  window.togglePresetPickerItem = function (uid) {
+    if (presetPickerSelectedMap.has(uid)) {
+      presetPickerSelectedMap.delete(uid);
+    } else {
+      let found = getPresetPickerCurrentPool().find(x => x.uid === uid)
+        || getPresetPickerSourceItems(activePresetPickerSource).find(x => x.uid === uid);
+      if (!found) {
+        for (const g of (presetLibraryGroups || [])) {
+          found = getPresetPickerSourceItems(g.id).find(x => x.uid === uid);
+          if (found) break;
+        }
+      }
+      if (!found) {
+        for (const ml of (masterLists || [])) {
+          found = getPresetPickerSourceItems(`master:${ml.id}`).find(x => x.uid === uid);
+          if (found) break;
+        }
+      }
+      if (found) presetPickerSelectedMap.set(uid, found);
+    }
+    renderPresetPickerList();
+  };
+
+  window.renderPresetPickerList = function () {
+    renderPresetPickerSources();
+    const listEl = document.getElementById('preset-picker-list');
+    if (!listEl) return;
+    const ui = getPickerUiPack();
+    const q = (document.getElementById('preset-picker-search')?.value || '').trim();
+    const pool = getPresetPickerCurrentPool();
+
+    if (!q && activePresetPickerGroup === 'masters' && (!masterLists || masterLists.length === 0)) {
+      listEl.innerHTML = `<div class="sm:col-span-2 text-xs text-[var(--text-muted)] text-center py-5 px-4">${escapeHtml(ui.emptyMasters)}</div>`;
+      updatePresetPickerFooter();
+      return;
+    }
+
+    if (!pool.length) {
+      listEl.innerHTML = `<div class="sm:col-span-2 text-xs text-[var(--text-muted)] text-center py-5">${escapeHtml(t('presetPickerNoMatch'))}</div>`;
+    } else {
+      listEl.innerHTML = pool.map(it => {
+        const exists = isAlreadyInCurrentTrip(it.preset_key, it.text);
+        const selected = !exists && presetPickerSelectedMap.has(it.uid);
+        const catName = getCategoryMeta(it.category).name;
+        const srcBadge = (q && it.sourceName)
+          ? `<span class="inline-flex items-center px-1.5 py-0.2 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[9.5px] font-semibold text-[var(--text-muted)] shrink-0">${escapeHtml(it.sourceName)}</span>`
+          : '';
+        return `
+          <button type="button" ${exists ? 'disabled' : ''} onclick="togglePresetPickerItem('${escapeHtml(it.uid).replace(/'/g, "\\'")}')" class="text-start px-2.5 py-2 rounded-lg border transition-colors flex items-start gap-2.5 ${exists ? 'opacity-50 bg-[var(--bg-surface)] border-[var(--border-hairline)] cursor-not-allowed' : selected ? 'bg-[var(--accent-done-bg)] border-[var(--accent-done-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'}">
+            <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 border ${exists ? 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--text-faint)]' : selected ? 'bg-[var(--accent-done)] border-[var(--accent-done)] text-white dark:text-[#0E1014]' : 'border-[#A8A298] dark:border-white/35'}">
+              ${(exists || selected) ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-start justify-between gap-1.5">
+                <span dir="auto" class="block text-xs font-semibold text-[var(--text-primary)] leading-snug break-words">${escapeHtml(it.text)}</span>
+                ${srcBadge}
+              </span>
+              <span class="block text-[10px] text-[var(--text-muted)] mt-0.5">${exists ? escapeHtml(t('presetPickerAlreadyInTrip')) : escapeHtml(catName)}${(!exists && it.note) ? ` · <span dir="auto">${escapeHtml(it.note)}</span>` : ''}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+    updatePresetPickerFooter();
+  };
+
+  window.updatePresetPickerFooter = function () {
+    const ui = getPickerUiPack();
+    const sumEl = document.getElementById('preset-picker-selected-summary');
+    const btnEl = document.getElementById('preset-picker-add-btn');
+    const selAllEl = document.getElementById('preset-picker-select-all-btn');
+    const count = presetPickerSelectedMap.size;
+    const pool = getPresetPickerCurrentPool();
+    const addableTotal = pool.filter(it => !isAlreadyInCurrentTrip(it.preset_key, it.text)).length;
+    const remainingSelectable = pool.filter(
+      it => !isAlreadyInCurrentTrip(it.preset_key, it.text) && !presetPickerSelectedMap.has(it.uid)
+    ).length;
+
+    if (sumEl) {
+      if (count === 0 && pool.length > 0 && addableTotal === 0) {
+        sumEl.textContent = ui.allAlreadyAdded;
+        sumEl.className = 'text-xs font-medium text-[#2F5D46] dark:text-[#4ADE80]';
+      } else {
+        sumEl.textContent = t('presetPickerSelectedCount', count);
+        sumEl.className = 'text-xs text-[var(--text-muted)]';
+      }
+    }
+    if (btnEl) {
+      btnEl.textContent = t('presetPickerAddBtn', count);
+      btnEl.disabled = count === 0;
+    }
+    if (selAllEl) {
+      if (remainingSelectable === 0) {
+        selAllEl.classList.add('hidden');
+      } else {
+        selAllEl.classList.remove('hidden');
+        selAllEl.textContent = t('presetPickerSelectAllBtn', remainingSelectable);
+        selAllEl.disabled = false;
+      }
+    }
+  };
 })();
