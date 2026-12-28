@@ -42,3 +42,13 @@ output "tailscale_expected_url" {
   description = "Private HTTPS URL once TS_AUTHKEY is populated in SSM Parameter Store."
   value       = "https://${var.tailscale_hostname}.<your-tailnet>.ts.net"
 }
+
+output "public_ip" {
+  description = "Static Elastic IPv4 address for SetAndZip (when enable_public_https = true)."
+  value       = var.enable_public_https ? aws_eip.app[0].public_ip : null
+}
+
+output "public_https_url" {
+  description = "Public HTTPS URL served automatically by Caddy with Let's Encrypt TLS."
+  value       = var.enable_public_https ? "https://${local.computed_public_site}" : null
+}

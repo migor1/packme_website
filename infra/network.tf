@@ -75,3 +75,34 @@ resource "aws_security_group" "app_zero_inbound" {
     Name = "${var.project_name}-${var.environment}-zero-inbound-sg"
   }
 }
+
+# Optional Public HTTPS (Caddy automatic Let's Encrypt TLS on 80/443; SSH 22 & Postgres 5432 stay closed)
+resource "aws_eip" "app" {
+  count    = var.enable_public_https ? 1 : 0
+  instance = aws_instance.app.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-eip"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_http" {
+  count             = var.enable_public_https ? 1 : 0
+  security_group_id = aws_security_group.app_zero_inbound.id
+  description       = "HTTP (ACME TLS challenge & redirect to HTTPS via Caddy)"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_https" {
+  count             = var.enable_public_https ? 1 : 0
+  security_group_id = aws_security_group.app_zero_inbound.id
+  description       = "HTTPS (SetAndZip web app via Caddy)"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+}

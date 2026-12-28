@@ -53,11 +53,18 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      PUBLIC_SITE: ${PUBLIC_SITE:-:80}
     ports:
-      # Bound strictly to localhost for zero-public-port AWS SSM Port Forwarding fallback
-      - "127.0.0.1:8080:80"
+      # Public HTTP (ACME TLS + HTTPS redirect) & HTTPS via Caddy
+      - "80:80"
+      - "443:443"
+      # Bound strictly to localhost for deploy healthcheck & SSM Port Forwarding fallback
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
       - internal
 
@@ -84,3 +91,5 @@ networks:
 
 volumes:
   tailscale_state:
+  caddy_data:
+  caddy_config:

@@ -19,5 +19,6 @@ pgdata_volume_size_gb = 10
 backup_retention_days = 14
 
 tailscale_hostname       = "setandzip-dev"
+enable_public_https      = true
 allow_public_signup      = "true"
 monthly_budget_limit_usd = "15"

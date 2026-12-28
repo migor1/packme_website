@@ -7,6 +7,18 @@
 
 locals {
   ssm_prefix = "/${var.project_name}/${var.environment}"
+  computed_public_site = (
+    var.public_domain != "" ? var.public_domain : (
+      var.enable_public_https ? "${var.project_name}-${var.environment}-${replace(aws_eip.app[0].public_ip, ".", "-")}.sslip.io" : ":80"
+    )
+  )
+}
+
+resource "aws_ssm_parameter" "public_site" {
+  name        = "${local.ssm_prefix}/PUBLIC_SITE"
+  description = "Public hostname served by Caddy with automatic Let's Encrypt HTTPS"
+  type        = "String"
+  value       = local.computed_public_site
 }
 
 resource "random_password" "postgres_password" {

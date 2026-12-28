@@ -81,6 +81,18 @@ variable "tailscale_hostname" {
   description = "Tailscale node hostname (reachable at https://<hostname>.<your-tailnet>.ts.net)."
 }
 
+variable "enable_public_https" {
+  type        = bool
+  default     = true
+  description = "Attach an Elastic IP and open ports 80/443 for automatic Let's Encrypt HTTPS via Caddy."
+}
+
+variable "public_domain" {
+  type        = string
+  default     = ""
+  description = "Optional custom DNS domain (e.g. dev.setandzip.com). When empty and enable_public_https=true, defaults to setandzip-<env>-<eip>.sslip.io."
+}
+
 variable "enable_github_deploy_role" {
   type        = bool
   default     = true
