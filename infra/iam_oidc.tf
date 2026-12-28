@@ -112,7 +112,10 @@ resource "aws_iam_role" "gha_deploy" {
           StringLike = {
             "token.actions.githubusercontent.com:sub" = [
               "repo:${var.github_repo}:environment:${var.environment}",
-              "repo:${var.github_repo}:ref:refs/heads/${var.github_deploy_branch}"
+              "repo:${var.github_repo}:ref:refs/heads/${var.github_deploy_branch}",
+              "repo:migor1@58247842/packme_website@1499652605:environment:${var.environment}",
+              "repo:migor1@58247842/packme_website@1499652605:environment:${var.environment}@*",
+              "repo:migor1@58247842/packme_website@1499652605:ref:refs/heads/${var.github_deploy_branch}"
             ]
           }
         }

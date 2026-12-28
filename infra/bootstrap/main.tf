@@ -103,7 +103,15 @@ resource "aws_iam_role" "gha_terraform" {
               "repo:${var.github_repo}:ref:refs/heads/prod",
               "repo:${var.github_repo}:environment:dev",
               "repo:${var.github_repo}:environment:prod",
-              "repo:${var.github_repo}:pull_request"
+              "repo:${var.github_repo}:pull_request",
+              "repo:migor1@58247842/packme_website@1499652605:ref:refs/heads/main",
+              "repo:migor1@58247842/packme_website@1499652605:ref:refs/heads/dev",
+              "repo:migor1@58247842/packme_website@1499652605:ref:refs/heads/prod",
+              "repo:migor1@58247842/packme_website@1499652605:environment:dev",
+              "repo:migor1@58247842/packme_website@1499652605:environment:dev@*",
+              "repo:migor1@58247842/packme_website@1499652605:environment:prod",
+              "repo:migor1@58247842/packme_website@1499652605:environment:prod@*",
+              "repo:migor1@58247842/packme_website@1499652605:pull_request"
             ]
           }
         }
