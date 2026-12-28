@@ -1540,7 +1540,7 @@
 
                 <!-- MODE 2: Pick Multiple Items from Pre-Defined Lists & My Master Lists -->
                 <div id="add-item-presets-pane" class="hidden space-y-2.5">
-                  <div id="preset-picker-sources" class="flex flex-wrap items-center gap-1.5"></div>
+                  <div id="preset-picker-sources" class="space-y-1.5"></div>
                   <div class="flex flex-wrap items-center gap-2">
                     <div class="relative flex-1 min-w-[180px]">
                       <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] text-xs pointer-events-none"></i>
@@ -3474,6 +3474,8 @@
         },
         presetPickerNoMatch: 'לא נמצאו פריטים תואמים ברשימה זו.',
         presetPickerMastersPrefix: 'הרשימה שלי:',
+        presetPickerTripsRowLabel: 'טיולים:',
+        presetPickerEverydayRowLabel: 'יום-יום:',
         customCatModalTitle: 'קטגוריות מותאמות אישית',
         customCatModalDesc: 'הוסיפו קטגוריות משלכם (כמו תינוקות, חוף, סקי או חטיפים) — הן זמינות בכל הטיולים והרשימות שלכם.',
         customCatNamePlaceholder: 'שם קטגוריה (למשל: ציוד תינוק, חוף ובריכה...)',
@@ -3483,7 +3485,7 @@
           { name: 'מסמכים וכרטיסים', icon: 'fa-passport' },
           { name: 'תרופות ועזרה ראשונה', icon: 'fa-kit-medical' },
           { name: 'קמפינג וטיול רכב', icon: 'fa-campground' },
-          { name: 'כושר וספורט', icon: 'fa-dumbbell' },
+          { name: 'צילום ורחפן', icon: 'fa-camera' },
           { name: 'עבודה ולימודים', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `נוספה קטגוריה: "${n}" ✓`,
@@ -3884,7 +3886,8 @@
           ski_gear: { name: 'ציוד סקי ושלג', sub: 'Ski & Snow Gear' },
           beach_gear: { name: 'ציוד חוף ובריכה', sub: 'Beach & Pool Gear' },
           baby_gear: { name: 'ציוד תינוקות וילדים', sub: 'Baby & Kids Gear' },
-          food_drinks: { name: 'אוכל ושתייה', sub: 'Food & Drinks' }
+          food_drinks: { name: 'אוכל ושתייה', sub: 'Food & Drinks' },
+          sports_gear: { name: 'ספורט וכושר', sub: 'Sports & Gym' }
         }
       },
 
@@ -4265,6 +4268,8 @@
         toastBulkAdded: (n, breakdown) => breakdown ? `Добавлено ${n} · ${breakdown}` : `Добавлено позиций: ${n} ✓`,
         presetPickerNoMatch: 'Ничего не найдено в этом списке.',
         presetPickerMastersPrefix: 'Мой список:',
+        presetPickerTripsRowLabel: 'Поездки:',
+        presetPickerEverydayRowLabel: 'На каждый день:',
         customCatModalTitle: 'Свои категории',
         customCatModalDesc: 'Добавьте свои категории (например: Малыш, Пляж, Лыжи, Перекусы) — они работают во всех поездках и списках.',
         customCatNamePlaceholder: 'Название категории (напр.: Пляж и бассейн...)',
@@ -4274,7 +4279,7 @@
           { name: 'Документы и билеты', icon: 'fa-passport' },
           { name: 'Аптечка', icon: 'fa-kit-medical' },
           { name: 'Кемпинг и авто', icon: 'fa-campground' },
-          { name: 'Спорт и фитнес', icon: 'fa-dumbbell' },
+          { name: 'Фото и дрон', icon: 'fa-camera' },
           { name: 'Работа и учёба', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `Категория добавлена: «${n}» ✓`,
@@ -4675,7 +4680,8 @@
           ski_gear: { name: 'Лыжное снаряжение', sub: 'Ski & Snow Gear' },
           beach_gear: { name: 'Пляжное снаряжение', sub: 'Beach & Pool Gear' },
           baby_gear: { name: 'Детские вещи и уход', sub: 'Baby & Kids Gear' },
-          food_drinks: { name: 'Еда и напитки', sub: 'Food & Drinks' }
+          food_drinks: { name: 'Еда и напитки', sub: 'Food & Drinks' },
+          sports_gear: { name: 'Спорт и фитнес', sub: 'Sports & Gym' }
         }
       },
 
@@ -5059,6 +5065,8 @@
         },
         presetPickerNoMatch: 'No matching items in this list.',
         presetPickerMastersPrefix: 'My list:',
+        presetPickerTripsRowLabel: 'Trips:',
+        presetPickerEverydayRowLabel: 'Everyday:',
         customCatModalTitle: 'Custom Categories',
         customCatModalDesc: 'Create your own categories (like Baby Gear, Beach & Pool, Ski, or Kids Snacks) — available across all your trips and lists.',
         customCatNamePlaceholder: 'Category name (e.g., Baby Gear, Beach & Pool...)',
@@ -5068,7 +5076,7 @@
           { name: 'Documents & Tickets', icon: 'fa-passport' },
           { name: 'Meds & First Aid', icon: 'fa-kit-medical' },
           { name: 'Camping & Road Trip', icon: 'fa-campground' },
-          { name: 'Gym & Sports', icon: 'fa-dumbbell' },
+          { name: 'Photography & Drone', icon: 'fa-camera' },
           { name: 'Work & Study', icon: 'fa-briefcase' },
         ],
         toastCustomCatAdded: (n) => `Added category "${n}" ✓`,
@@ -5469,7 +5477,8 @@
           ski_gear: { name: 'Ski & Snow Gear', sub: 'Helmets, Goggles & Slope' },
           beach_gear: { name: 'Beach & Pool Gear', sub: 'Towels, Snorkel & Tote' },
           baby_gear: { name: 'Baby & Kids Gear', sub: 'Wipes, Snacks & Kid Meds' },
-          food_drinks: { name: 'Food & Drinks', sub: 'Snacks, Water & Cooler' }
+          food_drinks: { name: 'Food & Drinks', sub: 'Snacks, Water & Cooler' },
+          sports_gear: { name: 'Sports & Gym', sub: 'Activewear, Shoes & Gear' }
         }
       }
     };
@@ -5482,7 +5491,8 @@
       ski_gear: { id: 'ski_gear', lazy: true, icon: 'fa-person-skiing', emoji: '🎿', badgeClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/60 dark:border-sky-800/60', iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-900/50 dark:text-sky-300' },
       beach_gear: { id: 'beach_gear', lazy: true, icon: 'fa-umbrella-beach', emoji: '🏖️', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300' },
       baby_gear: { id: 'baby_gear', lazy: true, icon: 'fa-baby-carriage', emoji: '🍼', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300' },
-      food_drinks: { id: 'food_drinks', lazy: true, icon: 'fa-utensils', emoji: '🍎', badgeClass: 'bg-lime-50 text-lime-700 dark:bg-lime-950/60 dark:text-lime-300 border-lime-200/60 dark:border-lime-800/60', iconBg: 'bg-lime-100 text-lime-600 dark:bg-lime-900/50 dark:text-lime-300' }
+      food_drinks: { id: 'food_drinks', lazy: true, icon: 'fa-utensils', emoji: '🍎', badgeClass: 'bg-lime-50 text-lime-700 dark:bg-lime-950/60 dark:text-lime-300 border-lime-200/60 dark:border-lime-800/60', iconBg: 'bg-lime-100 text-lime-600 dark:bg-lime-900/50 dark:text-lime-300' },
+      sports_gear: { id: 'sports_gear', lazy: true, icon: 'fa-dumbbell', emoji: '🏋️', badgeClass: 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 border-orange-200/60 dark:border-orange-800/60', iconBg: 'bg-orange-100 text-orange-600 dark:bg-orange-900/50 dark:text-orange-300' }
     };
 
     if (typeof window !== 'undefined' && window.SETANDZIP_I18N_EXTRA) {
@@ -12095,14 +12105,34 @@
     function renderPresetPickerSources() {
       const el = document.getElementById('preset-picker-sources');
       if (!el) return;
-      const pills = presetLibraryGroups.map(g => ({ id: g.id, icon: g.icon, name: g.name }));
-      (masterLists || []).forEach(ml => {
-        pills.push({ id: `master:${ml.id}`, icon: 'fa-folder-open', name: `${t('presetPickerMastersPrefix')} ${getLocalizedMasterTitle(ml)}` });
+      const tripPills = [];
+      const everydayPills = [];
+      presetLibraryGroups.forEach(g => {
+        const pill = { id: g.id, icon: g.icon, name: g.name };
+        if (g.group === 'everyday') everydayPills.push(pill);
+        else tripPills.push(pill);
       });
-      el.innerHTML = pills.map(sp => {
+      (masterLists || []).forEach(ml => {
+        everydayPills.push({ id: `master:${ml.id}`, icon: 'fa-folder-open', name: `${t('presetPickerMastersPrefix')} ${getLocalizedMasterTitle(ml)}` });
+      });
+
+      const mkBtn = (sp) => {
         const act = activePresetPickerSource === sp.id;
-        return `<button type="button" onclick="selectPresetPickerSource('${escapeHtml(sp.id).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors inline-flex items-center gap-1.5 ${act ? 'mc-pill-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}"><i class="fa-solid ${escapeHtml(sp.icon || 'fa-list')} text-[10px]"></i><span dir="auto">${escapeHtml(sp.name)}</span></button>`;
-      }).join('');
+        return `<button type="button" data-picker-src="${escapeHtml(sp.id)}" onclick="selectPresetPickerSource('${escapeHtml(sp.id).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${act ? 'mc-pill-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}"><i class="fa-solid ${escapeHtml(sp.icon || 'fa-list')} text-[10px]"></i><span dir="auto">${escapeHtml(sp.name)}</span></button>`;
+      };
+
+      const renderRow = (label, list) => !list.length ? '' : `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[10px] font-semibold text-[var(--text-faint)] whitespace-nowrap shrink-0">${escapeHtml(label)}</span>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1">${list.map(mkBtn).join('')}</div>
+        </div>
+      `;
+
+      el.innerHTML = renderRow(t('presetPickerTripsRowLabel'), tripPills) + renderRow(t('presetPickerEverydayRowLabel'), everydayPills);
+      const activeBtn = el.querySelector(`[data-picker-src="${CSS.escape(activePresetPickerSource || '')}"]`);
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+      }
     }
 
     function getPresetPickerCurrentPool() {

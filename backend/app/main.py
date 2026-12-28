@@ -339,6 +339,7 @@ def _default_store_for_category(category: str | None) -> str:
         "beach_gear": "Outdoor & Gear",
         "baby_gear": "Baby & Kids",
         "food_drinks": "Supermarket",
+        "sports_gear": "Outdoor & Gear",
     }
     return mapping.get((category or "").lower(), "General")
 

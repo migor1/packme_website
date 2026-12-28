@@ -21,11 +21,19 @@ ActivityId = Literal[
     "city_break",
     "business",
     "hiking",
+    "road_trip",
+    "camping",
+    "winter_city",
+    "cruise",
+    "sports_gym",
+    "baby_toddler",
     "pool_day",
     "beach_day",
+    "picnic_bbq",
     "sleepover",
     "summer_camp",
     "er_gobag",
+    "pet_travel",
 ]
 GenderId = Literal["any", "male", "female"]
 AgeGroupId = Literal["adult", "young", "senior"]

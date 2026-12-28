@@ -76,7 +76,7 @@ def test_full_multi_user_and_master_list_workflow():
         # 5. Composable Preset Library: public catalog excludes owner's private 43-item list
         catalog = client.get("/api/presets/catalog?lang=en").json()
         activity_ids = [a["id"] for a in catalog["activities"]]
-        assert len(activity_ids) == 11
+        assert len(activity_ids) == 19
         assert "general_vacation" in activity_ids
         assert "pool_day" in activity_ids and "er_gobag" in activity_ids
         assert "classic_43" not in activity_ids
@@ -752,13 +752,25 @@ def test_scale_quantities_and_everyday_mini_templates():
         )
         assert login.status_code == 200
 
-        # 1. Verify all 5 everyday mini-templates omit flight core items & translate across all 5 langs
-        everyday_ids = ["pool_day", "beach_day", "sleepover", "summer_camp", "er_gobag"]
+        # 1. Verify all everyday mini-templates omit flight core items & translate across all 5 langs
+        everyday_ids = [
+            "sports_gym",
+            "baby_toddler",
+            "pool_day",
+            "beach_day",
+            "picnic_bbq",
+            "sleepover",
+            "summer_camp",
+            "er_gobag",
+            "pet_travel",
+        ]
         for lang in ("he", "ru", "en", "fr", "es"):
             cat = client.get(f"/api/presets/catalog?lang={lang}").json()
             ev_mods = [a for a in cat["activities"] if a["group"] == "everyday"]
             assert [m["id"] for m in ev_mods] == everyday_ids
             assert all(m["include_core_by_default"] is False for m in ev_mods)
+            trip_ids = {a["id"] for a in cat["activities"] if a["group"] != "everyday"}
+            assert {"road_trip", "camping", "winter_city", "cruise"}.issubset(trip_ids)
 
         pool_preview = client.post("/api/presets/preview", json={"activity": "pool_day", "lang": "fr"}).json()
         pool_keys = {i["preset_key"] for i in pool_preview["items"]}
@@ -880,6 +892,26 @@ def test_food_drinks_category_and_remove_skipped_items():
         # 4. Master List must remain 100% untouched
         ml_after = client.get(f"/api/master-lists/{ml_id}").json()
         assert len(ml_after["items"]) == ml_count_before
+
+        # 5. Sports & Gym preset uses dedicated sports_gear category & library exposes trip/everyday groups
+        gym = client.post("/api/presets/preview", json={"activity": "sports_gym", "lang": "fr"}).json()
+        gym_shoes = next(i for i in gym["items"] if i["preset_key"] == "gym_shoes")
+        assert gym_shoes["category"] == "sports_gear"
+        assert "Baskets" in gym_shoes["text"]
+        lib = client.get("/api/presets/library?lang=en").json()["groups"]
+        by_gid = {g["id"]: g for g in lib}
+        assert by_gid["road_trip"]["group"] == "trip"
+        assert by_gid["sports_gym"]["group"] == "everyday"
+        assert by_gid["pet_travel"]["group"] == "everyday"
+        gym_it = client.post(
+            f"/api/trips/{trip_id}/items",
+            json={"text": "Running shoes", "category": "sports_gear"},
+        ).json()
+        gym_shop = client.post(
+            f"/api/trips/{trip_id}/shopping-items",
+            json={"trip_item_id": gym_it["id"]},
+        ).json()
+        assert gym_shop["store"] == "Outdoor & Gear"
 
 
 

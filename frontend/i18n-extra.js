@@ -381,6 +381,8 @@ window.SETANDZIP_I18N_EXTRA = {
     },
     presetPickerNoMatch: 'Aucun article correspondant dans cette liste.',
     presetPickerMastersPrefix: 'Ma liste :',
+    presetPickerTripsRowLabel: 'Voyages :',
+    presetPickerEverydayRowLabel: 'Quotidien :',
     customCatModalTitle: 'Catégories personnalisées',
     customCatModalDesc: 'Créez vos propres catégories (Bébé, Plage, Ski, Goûters...) disponibles dans tous vos voyages.',
     customCatNamePlaceholder: 'Nom de la catégorie (ex. Bébé, Plage...)',
@@ -390,7 +392,7 @@ window.SETANDZIP_I18N_EXTRA = {
       { name: 'Documents & billets', icon: 'fa-passport' },
       { name: 'Pharmacie & soins', icon: 'fa-kit-medical' },
       { name: 'Camping & route', icon: 'fa-campground' },
-      { name: 'Sport & fitness', icon: 'fa-dumbbell' },
+      { name: 'Photo & drone', icon: 'fa-camera' },
       { name: 'Travail & études', icon: 'fa-briefcase' },
     ],
     toastCustomCatAdded: (n) => `Catégorie « ${n} » ajoutée ✓`,
@@ -791,7 +793,8 @@ window.SETANDZIP_I18N_EXTRA = {
       ski_gear: { name: 'Matériel de ski & neige', sub: 'Casque, masque & pistes' },
       beach_gear: { name: 'Équipement plage & piscine', sub: 'Serviettes, masque & sac' },
       baby_gear: { name: 'Affaires bébé & enfants', sub: 'Lingettes, goûters & soins' },
-      food_drinks: { name: 'Nourriture & boissons', sub: 'Goûters, eau & glacière' }
+      food_drinks: { name: 'Nourriture & boissons', sub: 'Goûters, eau & glacière' },
+      sports_gear: { name: 'Sport & fitness', sub: 'Tenues, baskets & matériel' }
     }
   },
 
@@ -1173,6 +1176,8 @@ window.SETANDZIP_I18N_EXTRA = {
     },
     presetPickerNoMatch: 'No hay artículos coincidentes en esta lista.',
     presetPickerMastersPrefix: 'Mi lista:',
+    presetPickerTripsRowLabel: 'Viajes:',
+    presetPickerEverydayRowLabel: 'Día a día:',
     customCatModalTitle: 'Categorías personalizadas',
     customCatModalDesc: 'Crea tus propias categorías (Bebé, Playa, Esquí, Snacks...) disponibles en todos tus viajes.',
     customCatNamePlaceholder: 'Nombre de categoría (ej. Bebé, Playa...)',
@@ -1182,7 +1187,7 @@ window.SETANDZIP_I18N_EXTRA = {
       { name: 'Documentos y billetes', icon: 'fa-passport' },
       { name: 'Botiquín y salud', icon: 'fa-kit-medical' },
       { name: 'Camping y carretera', icon: 'fa-campground' },
-      { name: 'Deporte y gimnasio', icon: 'fa-dumbbell' },
+      { name: 'Fotografía y dron', icon: 'fa-camera' },
       { name: 'Trabajo y estudio', icon: 'fa-briefcase' },
     ],
     toastCustomCatAdded: (n) => `Categoría «${n}» añadida ✓`,
@@ -1583,7 +1588,8 @@ window.SETANDZIP_I18N_EXTRA = {
       ski_gear: { name: 'Equipo de esquí y nieve', sub: 'Casco, gafas y pistas' },
       beach_gear: { name: 'Equipo de playa y piscina', sub: 'Toallas, snorkel y bolso' },
       baby_gear: { name: 'Bebé y niños', sub: 'Toallitas, snacks y botiquín' },
-      food_drinks: { name: 'Comida y bebidas', sub: 'Snacks, agua y nevera' }
+      food_drinks: { name: 'Comida y bebidas', sub: 'Snacks, agua y nevera' },
+      sports_gear: { name: 'Deporte y gimnasio', sub: 'Ropa deportiva, zapatillas y equipo' }
     }
   }
 };
