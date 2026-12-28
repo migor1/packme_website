@@ -799,6 +799,24 @@ def test_scale_quantities_and_everyday_mini_templates():
         assert by_id[it_skipped["id"]]["qty_required"] == 1
 
 
+def test_dev_indexing_protection_and_absolute_og_tags():
+    with TestClient(app) as client:
+        # Non-prod environments send X-Robots-Tag and disallow crawling in /robots.txt
+        robots = client.get("/robots.txt")
+        assert robots.status_code == 200
+        assert "Disallow: /" in robots.text
+        assert robots.headers.get("x-robots-tag") == "noindex, nofollow"
+
+        # Root HTML rewrites og:image + og:url to absolute HTTPS when behind TLS proxy and includes robots meta
+        root = client.get("/", headers={"x-forwarded-proto": "https"})
+        assert root.status_code == 200
+        assert root.headers.get("x-robots-tag") == "noindex, nofollow"
+        assert '<meta name="robots" content="noindex, nofollow" />' in root.text
+        assert '<meta property="og:image" content="https://testserver/icons/icon-512.png" />' in root.text
+        assert '<meta property="og:url" content="https://testserver/" />' in root.text
+
+
+
 
 
 

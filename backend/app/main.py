@@ -8,7 +8,7 @@ import time
 import uuid
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
@@ -180,15 +180,32 @@ async def lifespan(_app: FastAPI):
 
 
 _initial_settings = get_settings()
-_is_prod = _initial_settings.app_env == "prod"
+_expose_docs = _initial_settings.app_env.lower() in ("local", "development", "test")
 app = FastAPI(
     title="SetAndZip Packing Checklist API",
     version="2.2.0",
     lifespan=lifespan,
-    docs_url=None if _is_prod else "/docs",
-    redoc_url=None if _is_prod else "/redoc",
-    openapi_url=None if _is_prod else "/openapi.json",
+    docs_url="/docs" if _expose_docs else None,
+    redoc_url="/redoc" if _expose_docs else None,
+    openapi_url="/openapi.json" if _expose_docs else None,
 )
+
+
+@app.middleware("http")
+async def add_env_robots_header(request: Request, call_next):
+    response = await call_next(request)
+    if get_settings().app_env.lower() != "prod" and "x-robots-tag" not in response.headers:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def serve_robots_txt():
+    if get_settings().app_env.lower() == "prod":
+        body = "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /s/\n"
+    else:
+        body = "User-agent: *\nDisallow: /\n"
+    return PlainTextResponse(content=body, media_type="text/plain")
 
 
 def _as_utc(dt: datetime | None) -> datetime | None:
@@ -3008,14 +3025,31 @@ if _frontend_dir.exists():
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)
-    def serve_index():
-        return FileResponse(_frontend_dir / "index.html")
+    def serve_index(request: Request):
+        html = (_frontend_dir / "index.html").read_text(encoding="utf-8")
+        base_url = str(request.base_url).rstrip("/")
+        if request.headers.get("x-forwarded-proto") == "https" and base_url.startswith("http://"):
+            base_url = "https://" + base_url[len("http://"):]
+        og_replacement = (
+            f'<meta property="og:url" content="{base_url}/" />\n'
+            f'  <meta property="og:image" content="{base_url}/icons/icon-512.png" />'
+        )
+        html = html.replace('<meta property="og:image" content="/icons/icon-512.png" />', og_replacement, 1)
+        if get_settings().app_env.lower() != "prod":
+            html = html.replace(
+                '<meta name="viewport"',
+                '<meta name="robots" content="noindex, nofollow" />\n  <meta name="viewport"',
+                1,
+            )
+        return HTMLResponse(content=html)
 
     @app.get("/s/{token}", include_in_schema=False)
     def serve_shared_guest_page(token: str, request: Request):
         """Serve standalone no-login guest check-off page with privacy-masked OG tags."""
         html = (_frontend_dir / "shared.html").read_text(encoding="utf-8")
         base_url = str(request.base_url).rstrip("/")
+        if request.headers.get("x-forwarded-proto") == "https" and base_url.startswith("http://"):
+            base_url = "https://" + base_url[len("http://"):]
         html = html.replace("__OG_IMAGE_URL__", f"{base_url}/icons/icon-512.png")
         return HTMLResponse(
             content=html,
