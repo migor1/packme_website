@@ -125,13 +125,13 @@ jobs:
           file: backend/Dockerfile
           platforms: linux/arm64
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.TARGET_ENV }}-${{ github.sha }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.TARGET_ENV }}-${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=${{ env.TARGET_ENV }}
           cache-to: type=gha,mode=max,scope=${{ env.TARGET_ENV }}
 
       - name: Sync deploy configs and trigger zero-SSH deployment via AWS SSM
         env:
-          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.TARGET_ENV }}-${{ github.sha }}
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.TARGET_ENV }}-${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
           INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
         run: |
           COMPOSE_B64="$(base64 -w 0 deploy/docker-compose.yml)"
