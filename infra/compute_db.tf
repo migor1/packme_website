@@ -51,7 +51,13 @@ resource "aws_instance" "app" {
   vpc_security_group_ids      = [aws_security_group.app_zero_inbound.id]
   iam_instance_profile        = aws_iam_instance_profile.ec2_app.name
   associate_public_ip_address = true
+  disable_api_termination     = var.environment == "prod"
   user_data_replace_on_change = false
+
+  lifecycle {
+    # Prevent routine Canonical Ubuntu AMI updates from triggering destructive EC2 replacements
+    ignore_changes = [ami]
+  }
 
   # Enforce IMDSv2 for security hardening
   metadata_options {
@@ -103,4 +109,41 @@ resource "aws_volume_attachment" "pgdata" {
   device_name = "/dev/sdf"
   volume_id   = aws_ebs_volume.pgdata.id
   instance_id = aws_instance.app.id
+}
+
+# --- Free-Tier EC2 Auto-Recovery & Optional Ops Alerts ($0/mo) ---
+
+resource "aws_sns_topic" "ops_alerts" {
+  # checkov:skip=CKV_AWS_26:Standard SNS topic used by CloudWatch Alarms & backup script without $1/mo KMS CMK overhead.
+  count = var.budget_alert_email != "" ? 1 : 0
+  name  = "${var.project_name}-${var.environment}-ops-alerts"
+}
+
+resource "aws_sns_topic_subscription" "ops_alerts_email" {
+  count     = var.budget_alert_email != "" ? 1 : 0
+  topic_arn = aws_sns_topic.ops_alerts[0].arn
+  protocol  = "email"
+  endpoint  = var.budget_alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "ec2_auto_recover" {
+  alarm_name          = "${var.project_name}-${var.environment}-ec2-system-recover"
+  alarm_description   = "Automatically recover EC2 host if underlying AWS hardware fails (Free Tier)"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "StatusCheckFailed_System"
+  namespace           = "AWS/EC2"
+  period              = 60
+  statistic           = "Maximum"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    InstanceId = aws_instance.app.id
+  }
+
+  alarm_actions = concat(
+    ["arn:aws:automate:${var.aws_region}:ec2:recover"],
+    var.budget_alert_email != "" ? [aws_sns_topic.ops_alerts[0].arn] : []
+  )
 }

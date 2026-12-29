@@ -1835,4 +1835,421 @@
       }
     }
   };
+
+  /* ==========================================================================
+     6. STAGE 2 UX: LIVE AUTO-SYNC, OFFLINE STATUS BANNER, & ACCOUNT CONTROLS
+        (Export My Data JSON, Sign Out All Devices, Delete Account Modal)
+     ========================================================================== */
+  const STAGE2_I18N = {
+    he: {
+      offlineBanner: 'אין חיבור לאינטרנט — צפייה בלבד, השינויים יסתנכרנו כשהחיבור יחזור',
+      onlineRestored: 'החיבור חזר — הרשימה עודכנה ✓',
+      exportData: 'ייצוא הנתונים שלי (JSON)',
+      exportStarted: 'קובץ הנתונים הורד ✓',
+      exportFailed: 'שגיאה בייצוא הנתונים',
+      logoutAll: 'התנתקות מכל המכשירים',
+      logoutAllConfirm: 'לנתק את החשבון שלך מכל המכשירים והדפדפנים הפעילים?',
+      logoutAllDone: 'נותקת מכל המכשירים ✓',
+      deleteAccount: 'מחיקת חשבון',
+      deleteTitle: 'מחיקת חשבון לצמיתות',
+      deleteWarn: 'פעולה זו תמחק לצמיתות את כל הטיולים, רשימות המאסטר, הקניות והקישורים המשותפים שלך. לא ניתן לשחזר את המידע.',
+      deletePwdLabel: 'הזינו את הסיסמה הנוכחית לאישור',
+      deletePwdPlaceholder: 'סיסמה נוכחית',
+      deleteConfirmBtn: 'מחק חשבון לצמיתות',
+      cancelBtn: 'ביטול',
+      deleteDone: 'החשבון נמחק לצמיתות',
+      pwdRequired: 'יש להזין את הסיסמה הנוכחית',
+    },
+    en: {
+      offlineBanner: 'You are offline — viewing cached data; changes will sync when back online',
+      onlineRestored: 'Back online — list refreshed ✓',
+      exportData: 'Export my data (JSON)',
+      exportStarted: 'Your data export downloaded ✓',
+      exportFailed: 'Could not export data',
+      logoutAll: 'Sign out all devices',
+      logoutAllConfirm: 'Sign out your account on every active phone and browser?',
+      logoutAllDone: 'Signed out of all devices ✓',
+      deleteAccount: 'Delete account',
+      deleteTitle: 'Permanently delete account',
+      deleteWarn: 'This permanently deletes all your trips, master lists, shopping lists, and shared links. This action cannot be undone.',
+      deletePwdLabel: 'Enter your current password to confirm',
+      deletePwdPlaceholder: 'Current password',
+      deleteConfirmBtn: 'Delete account permanently',
+      cancelBtn: 'Cancel',
+      deleteDone: 'Your account has been deleted',
+      pwdRequired: 'Please enter your current password',
+    },
+    ru: {
+      offlineBanner: 'Вы офлайн — показана сохранённая копия; данные обновятся при появлении сети',
+      onlineRestored: 'Связь восстановлена — список обновлён ✓',
+      exportData: 'Экспорт моих данных (JSON)',
+      exportStarted: 'Файл с данными скачан ✓',
+      exportFailed: 'Не удалось экспортировать данные',
+      logoutAll: 'Выйти со всех устройств',
+      logoutAllConfirm: 'Завершить сеансы на всех активных телефонах и браузерах?',
+      logoutAllDone: 'Выполнен выход со всех устройств ✓',
+      deleteAccount: 'Удалить аккаунт',
+      deleteTitle: 'Удалить аккаунт навсегда',
+      deleteWarn: 'Будут безвозвратно удалены все поездки, шаблоны, списки покупок и общие ссылки. Отменить это действие нельзя.',
+      deletePwdLabel: 'Введите текущий пароль для подтверждения',
+      deletePwdPlaceholder: 'Текущий пароль',
+      deleteConfirmBtn: 'Удалить аккаунт навсегда',
+      cancelBtn: 'Отмена',
+      deleteDone: 'Аккаунт удалён',
+      pwdRequired: 'Введите текущий пароль',
+    },
+    fr: {
+      offlineBanner: 'Mode hors ligne — les changements seront synchronisés dès le retour du réseau',
+      onlineRestored: 'Connexion rétablie — liste actualisée ✓',
+      exportData: 'Exporter mes données (JSON)',
+      exportStarted: 'Export téléchargé ✓',
+      exportFailed: 'Impossible d’exporter vos données',
+      logoutAll: 'Déconnecter tous les appareils',
+      logoutAllConfirm: 'Déconnecter votre compte sur tous les téléphones et navigateurs actifs ?',
+      logoutAllDone: 'Déconnecté de tous les appareils ✓',
+      deleteAccount: 'Supprimer le compte',
+      deleteTitle: 'Supprimer définitivement le compte',
+      deleteWarn: 'Cette action supprime définitivement tous vos voyages, modèles, listes d’achats et liens partagés. Elle est irréversible.',
+      deletePwdLabel: 'Saisissez votre mot de passe actuel pour confirmer',
+      deletePwdPlaceholder: 'Mot de passe actuel',
+      deleteConfirmBtn: 'Supprimer définitivement',
+      cancelBtn: 'Annuler',
+      deleteDone: 'Votre compte a été supprimé',
+      pwdRequired: 'Veuillez saisir votre mot de passe actuel',
+    },
+    es: {
+      offlineBanner: 'Sin conexión — viendo datos guardados; se sincronizará al reconectar',
+      onlineRestored: 'De nuevo en línea — lista actualizada ✓',
+      exportData: 'Exportar mis datos (JSON)',
+      exportStarted: 'Archivo exportado ✓',
+      exportFailed: 'No se pudieron exportar los datos',
+      logoutAll: 'Cerrar sesión en todos los dispositivos',
+      logoutAllConfirm: '¿Cerrar tu sesión en todos los teléfonos y navegadores activos?',
+      logoutAllDone: 'Sesión cerrada en todos los dispositivos ✓',
+      deleteAccount: 'Eliminar cuenta',
+      deleteTitle: 'Eliminar cuenta permanentemente',
+      deleteWarn: 'Esto eliminará permanentemente todos tus viajes, listas maestras, compras y enlaces compartidos. No se puede deshacer.',
+      deletePwdLabel: 'Introduce tu contraseña actual para confirmar',
+      deletePwdPlaceholder: 'Contraseña actual',
+      deleteConfirmBtn: 'Eliminar cuenta permanentemente',
+      cancelBtn: 'Cancelar',
+      deleteDone: 'Tu cuenta ha sido eliminada',
+      pwdRequired: 'Introduce tu contraseña actual',
+    },
+  };
+
+  function s2t(key) {
+    const lang = (typeof currentLang !== 'undefined' && STAGE2_I18N[currentLang]) ? currentLang : 'en';
+    return STAGE2_I18N[lang][key] || STAGE2_I18N.en[key] || key;
+  }
+
+  /* --- 6A. Online / Offline Status Banner --- */
+  function ensureOfflineBannerEl() {
+    let banner = document.getElementById('setandzip-offline-banner');
+    if (banner) return banner;
+    banner = document.createElement('div');
+    banner.id = 'setandzip-offline-banner';
+    banner.className = 'hidden sticky top-0 z-[60] w-full bg-amber-500/15 backdrop-blur-md border-b border-amber-500/35 text-[#92400E] dark:text-[#FCD34D] text-xs font-semibold px-4 py-2 text-center';
+    banner.innerHTML = `<span class="inline-flex items-center gap-2"><i class="fa-solid fa-wifi text-[11px] opacity-80"></i><span id="setandzip-offline-banner-text"></span></span>`;
+    document.body.prepend(banner);
+    return banner;
+  }
+
+  function updateAppOfflineBanner() {
+    const banner = ensureOfflineBannerEl();
+    const txt = document.getElementById('setandzip-offline-banner-text');
+    if (txt) txt.textContent = s2t('offlineBanner');
+    const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    banner.classList.toggle('hidden', !isOffline);
+  }
+
+  /* --- 6B. Gentle Active Trip Live Auto-Sync (visibilitychange + 25s poll) --- */
+  let _activeTripSyncInFlight = false;
+  let _lastActiveTripSyncFp = '';
+
+  function isUserActivelyEditingUI() {
+    // Pause auto-refresh while typing or while any modal/drawer/panel is open
+    const ae = document.activeElement;
+    if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return true;
+    const openModal = document.querySelector('[id$="-modal"]:not(.hidden), #add-item-panel:not(.hidden), #account-menu-popover:not(.hidden)');
+    if (openModal) return true;
+    return false;
+  }
+
+  async function syncActiveTripSilently(forceToast = false) {
+    if (_activeTripSyncInFlight) return;
+    if (typeof currentUser === 'undefined' || !currentUser || typeof activeTrip === 'undefined' || !activeTrip) return;
+    if (document.hidden || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    if (!forceToast && isUserActivelyEditingUI()) return;
+    if (typeof currentSection !== 'undefined' && currentSection !== 'checklist' && currentSection !== 'tobuy') return;
+
+    const targetTripId = activeTrip.id;
+    _activeTripSyncInFlight = true;
+    try {
+      const detail = await apiRequest(`/api/trips/${targetTripId}`);
+      if (!activeTrip || activeTrip.id !== targetTripId) return;
+      const fp = JSON.stringify({
+        updated_at: detail.updated_at,
+        items: (detail.items || []).map(i => [i.id, i.status, i.qty_packed, i.qty_required, i.note, i.errand_tag, i.bag_type, i.bag_id, i.traveler, i.is_essential, i.updated_at]),
+        shopping: (detail.shopping_items || []).map(s => [s.id, s.status, s.quantity, s.spec_note, s.store, s.updated_at]),
+        laundry: (detail.laundry_batches || []).map(l => [l.id, l.status, l.returned_count, l.updated_at]),
+      });
+      if (!_lastActiveTripSyncFp) {
+        _lastActiveTripSyncFp = fp;
+      } else if (fp !== _lastActiveTripSyncFp) {
+        _lastActiveTripSyncFp = fp;
+        activeTrip = detail;
+        items = detail.items || [];
+        laundryBatches = detail.laundry_batches || [];
+        shoppingItems = detail.shopping_items || [];
+        // Keep top trip selector percentage in sync
+        if (Array.isArray(trips)) {
+          const idx = trips.findIndex(tr => tr.id === targetTripId);
+          if (idx !== -1 && detail.progress) trips[idx].progress = detail.progress;
+        }
+        if (typeof renderTripSelector === 'function') renderTripSelector();
+        if (typeof currentSection === 'undefined' || currentSection === 'checklist') {
+          if (typeof renderChecklist === 'function') renderChecklist();
+        }
+        if (typeof renderToBuySection === 'function') renderToBuySection();
+      }
+      if (forceToast && typeof showToast === 'function') {
+        showToast(s2t('onlineRestored'));
+      }
+    } catch (_) {
+      // Silent background poll — never disturb user on transient network errors
+    } finally {
+      _activeTripSyncInFlight = false;
+    }
+  }
+
+  /* --- 6C. Account Menu Additions: Export Data, Sign Out All Devices, Delete Account --- */
+  window.handleExportMyData = async function () {
+    if (typeof closeAccountMenu === 'function') closeAccountMenu();
+    try {
+      const res = await fetch('/api/users/me/export', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'setandzip-my-data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (typeof showToast === 'function') showToast(s2t('exportStarted'));
+    } catch (_) {
+      if (typeof showToast === 'function') showToast(s2t('exportFailed'));
+    }
+  };
+
+  window.handleLogoutAllDevices = async function () {
+    if (typeof closeAccountMenu === 'function') closeAccountMenu();
+    if (!window.confirm(s2t('logoutAllConfirm'))) return;
+    try {
+      await apiRequest('/api/auth/logout-all', { method: 'POST' });
+    } catch (_) {}
+    if (typeof trips !== 'undefined') trips = [];
+    if (typeof activeTrip !== 'undefined') activeTrip = null;
+    if (typeof items !== 'undefined') items = [];
+    if (typeof laundryBatches !== 'undefined') laundryBatches = [];
+    if (typeof shoppingItems !== 'undefined') shoppingItems = [];
+    if (typeof masterLists !== 'undefined') masterLists = [];
+    if (typeof activeMasterList !== 'undefined') activeMasterList = null;
+    if (typeof adminPortalPath !== 'undefined') adminPortalPath = null;
+    if (typeof showAuthScreen === 'function') showAuthScreen();
+    if (typeof showToast === 'function') showToast(s2t('logoutAllDone'));
+  };
+
+  function ensureDeleteAccountModal() {
+    let modal = document.getElementById('delete-account-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'delete-account-modal';
+    modal.className = 'hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] items-center justify-center p-4';
+    modal.addEventListener('click', (e) => { if (e.target === modal) window.closeDeleteAccountModal(); });
+    modal.innerHTML = `
+      <div class="mc-card w-full max-w-md shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 bg-rose-500/[0.06]">
+          <h3 class="nordic-serif text-base font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <span id="del-acc-title"></span>
+          </h3>
+          <button type="button" onclick="closeDeleteAccountModal()" class="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <form onsubmit="submitDeleteAccount(event)" class="p-5 space-y-4">
+          <p id="del-acc-warn" class="text-xs leading-relaxed text-[var(--text-muted)]"></p>
+          <div>
+            <label for="del-acc-password" id="del-acc-pwd-label" class="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"></label>
+            <input id="del-acc-password" type="password" autocomplete="current-password" required class="w-full px-3 py-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-rose-500" />
+          </div>
+          <div id="del-acc-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2"></div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDeleteAccountModal()" id="del-acc-cancel" class="px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"></button>
+            <button type="submit" id="del-acc-submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"></button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  function updateStage2Labels() {
+    updateAppOfflineBanner();
+    const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = s2t(key); };
+    setTxt('acct-export-label', 'exportData');
+    setTxt('acct-logout-all-label', 'logoutAll');
+    setTxt('acct-delete-label', 'deleteAccount');
+    setTxt('del-acc-title', 'deleteTitle');
+    setTxt('del-acc-warn', 'deleteWarn');
+    setTxt('del-acc-pwd-label', 'deletePwdLabel');
+    setTxt('del-acc-cancel', 'cancelBtn');
+    setTxt('del-acc-submit', 'deleteConfirmBtn');
+    const pwdEl = document.getElementById('del-acc-password');
+    if (pwdEl) pwdEl.placeholder = s2t('deletePwdPlaceholder');
+  }
+
+  window.openDeleteAccountModal = function () {
+    if (typeof closeAccountMenu === 'function') closeAccountMenu();
+    const modal = ensureDeleteAccountModal();
+    updateStage2Labels();
+    const pwdEl = document.getElementById('del-acc-password');
+    const errEl = document.getElementById('del-acc-error');
+    if (pwdEl) pwdEl.value = '';
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (pwdEl) setTimeout(() => pwdEl.focus(), 40);
+  };
+
+  window.closeDeleteAccountModal = function () {
+    const modal = document.getElementById('delete-account-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+
+  window.submitDeleteAccount = async function (e) {
+    e.preventDefault();
+    const pwd = (document.getElementById('del-acc-password')?.value || '').trim();
+    const errEl = document.getElementById('del-acc-error');
+    const submitBtn = document.getElementById('del-acc-submit');
+    if (!pwd) {
+      if (errEl) { errEl.textContent = s2t('pwdRequired'); errEl.classList.remove('hidden'); }
+      return;
+    }
+    if (submitBtn) submitBtn.disabled = true;
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      await apiRequest('/api/users/me', {
+        method: 'DELETE',
+        body: { current_password: pwd },
+      });
+      window.closeDeleteAccountModal();
+      if (typeof trips !== 'undefined') trips = [];
+      if (typeof activeTrip !== 'undefined') activeTrip = null;
+      if (typeof items !== 'undefined') items = [];
+      if (typeof laundryBatches !== 'undefined') laundryBatches = [];
+      if (typeof shoppingItems !== 'undefined') shoppingItems = [];
+      if (typeof masterLists !== 'undefined') masterLists = [];
+      if (typeof activeMasterList !== 'undefined') activeMasterList = null;
+      if (typeof adminPortalPath !== 'undefined') adminPortalPath = null;
+      if (typeof showAuthScreen === 'function') showAuthScreen();
+      if (typeof showToast === 'function') showToast(s2t('deleteDone'));
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = (err && err.message) ? err.message : 'Error';
+        errEl.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  };
+
+  function injectAccountMenuStage2Controls() {
+    const pop = document.getElementById('account-menu-popover');
+    if (!pop || document.getElementById('acct-export-btn')) return;
+
+    // Insert Export Data right above the Sign Out divider
+    const divider = pop.querySelector('.border-t');
+    const exportBtn = document.createElement('button');
+    exportBtn.id = 'acct-export-btn';
+    exportBtn.type = 'button';
+    exportBtn.setAttribute('onclick', 'handleExportMyData()');
+    exportBtn.className = 'w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors';
+    exportBtn.innerHTML = `<i class="fa-solid fa-download text-xs text-[var(--text-muted)] w-4"></i><span id="acct-export-label"></span>`;
+
+    const logoutAllBtn = document.createElement('button');
+    logoutAllBtn.id = 'acct-logout-all-btn';
+    logoutAllBtn.type = 'button';
+    logoutAllBtn.setAttribute('onclick', 'handleLogoutAllDevices()');
+    logoutAllBtn.className = 'w-full px-2.5 py-2 rounded-lg text-start text-[var(--text-body)] hover:bg-[var(--bg-surface-hover)] flex items-center gap-2 transition-colors';
+    logoutAllBtn.innerHTML = `<i class="fa-solid fa-shield-halved text-xs text-[var(--text-muted)] w-4"></i><span id="acct-logout-all-label"></span>`;
+
+    const delAccBtn = document.createElement('button');
+    delAccBtn.id = 'acct-delete-btn';
+    delAccBtn.type = 'button';
+    delAccBtn.setAttribute('onclick', 'openDeleteAccountModal()');
+    delAccBtn.className = 'w-full px-2.5 py-2 rounded-lg text-start text-rose-600/85 dark:text-rose-400/85 hover:bg-rose-500/10 flex items-center gap-2 transition-colors text-[11px]';
+    delAccBtn.innerHTML = `<i class="fa-regular fa-trash-can text-xs w-4"></i><span id="acct-delete-label"></span>`;
+
+    if (divider) {
+      pop.insertBefore(exportBtn, divider);
+      pop.insertBefore(logoutAllBtn, divider);
+      pop.appendChild(delAccBtn);
+    } else {
+      pop.appendChild(exportBtn);
+      pop.appendChild(logoutAllBtn);
+      pop.appendChild(delAccBtn);
+    }
+    updateStage2Labels();
+  }
+
+  function initStage2Enhancements() {
+    injectAccountMenuStage2Controls();
+    updateStage2Labels();
+
+    // Hook applyLanguageToDOM so Stage 2 labels translate immediately on language change
+    if (typeof window.applyLanguageToDOM === 'function' && !window.applyLanguageToDOM._s2Wrapped) {
+      const origApplyLang = window.applyLanguageToDOM;
+      window.applyLanguageToDOM = function (...args) {
+        const out = origApplyLang.apply(this, args);
+        updateStage2Labels();
+        return out;
+      };
+      window.applyLanguageToDOM._s2Wrapped = true;
+    }
+
+    // Reset fingerprint whenever user switches active trips
+    if (typeof window.selectTrip === 'function' && !window.selectTrip._s2Wrapped) {
+      const origSelectTrip = window.selectTrip;
+      window.selectTrip = async function (...args) {
+        _lastActiveTripSyncFp = '';
+        return origSelectTrip.apply(this, args);
+      };
+      window.selectTrip._s2Wrapped = true;
+    }
+
+    window.addEventListener('offline', updateAppOfflineBanner);
+    window.addEventListener('online', () => {
+      updateAppOfflineBanner();
+      syncActiveTripSilently(true);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncActiveTripSilently(false);
+    });
+    setInterval(() => {
+      syncActiveTripSilently(false);
+    }, 25000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStage2Enhancements);
+  } else {
+    initStage2Enhancements();
+  }
 })();

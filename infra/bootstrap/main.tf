@@ -150,7 +150,9 @@ resource "aws_iam_role_policy" "gha_terraform_permissions" {
           "s3:*",
           "ssm:*",
           "iam:*",
-          "budgets:*"
+          "budgets:*",
+          "cloudwatch:*",
+          "sns:*"
         ]
         Resource = "*"
       }

@@ -32,6 +32,7 @@ def create_access_token(user: User) -> str:
         "sub": str(user.id),
         "email": user.email,
         "role": user.role,
+        "tv": int(getattr(user, "token_version", 1) or 1),
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=settings.jwt_expire_minutes)).timestamp()),
     }
@@ -96,6 +97,10 @@ def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User |
         return None
     user = db.get(User, user_id)
     if not user or not user.is_active:
+        return None
+    token_ver = int(payload.get("tv", 1) or 1)
+    user_ver = int(getattr(user, "token_version", 1) or 1)
+    if token_ver != user_ver:
         return None
     return user
 

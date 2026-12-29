@@ -81,6 +81,24 @@ resource "aws_iam_role_policy" "ec2_app_least_privilege" {
   })
 }
 
+resource "aws_iam_role_policy" "ec2_ops_alerts_publish" {
+  count = var.budget_alert_email != "" ? 1 : 0
+  name  = "${var.project_name}-${var.environment}-ec2-alerts-policy"
+  role  = aws_iam_role.ec2_app.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "PublishBackupFailureAlerts"
+        Effect   = "Allow"
+        Action   = ["sns:Publish"]
+        Resource = [aws_sns_topic.ops_alerts[0].arn]
+      }
+    ]
+  })
+}
+
 resource "aws_iam_instance_profile" "ec2_app" {
   name = "${var.project_name}-${var.environment}-ec2-profile"
   role = aws_iam_role.ec2_app.name

@@ -60,6 +60,10 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class DeleteAccountRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=256)
+
+
 class TravelerProfile(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     color: str = Field(default="#2F5D46", max_length=24)

@@ -184,6 +184,14 @@
     </div>
   </header>
 
+  <!-- Offline Banner -->
+  <div id="guest-offline-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-[#92400E] dark:text-[#FCD34D] text-xs font-semibold">
+    <div class="max-w-2xl mx-auto px-4 py-2 flex items-center justify-center gap-2">
+      <i class="fa-solid fa-wifi text-[11px] opacity-80"></i>
+      <span id="guest-offline-text"></span>
+    </div>
+  </div>
+
   <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 space-y-4">
     <!-- Loading -->
     <div id="loading-box" class="mc-card p-8 text-center text-sm text-[var(--text-muted)]">
@@ -268,6 +276,8 @@
         cancelBtn: 'ביטול',
         savedToast: 'נשמר ✓',
         refreshedToast: 'הרשימה רועננה ✓',
+        offlineBanner: 'אין חיבור לאינטרנט — המידע יסתנכרן ברגע שתחזור קליטה',
+        onlineBackToast: 'החיבור חזר — מסנכרן רשימה ✓',
         toBuyPill: 'לקנות',
         boughtReadyPill: 'נקנה · ממתין לאריזה',
         confirmPackUnbought: (name) => `"${name}" עדיין מסומן לקנייה.\nלסמן כ״נקנה ונארז״?`,
@@ -297,6 +307,8 @@
         cancelBtn: 'Отмена',
         savedToast: 'Сохранено ✓',
         refreshedToast: 'Обновлено ✓',
+        offlineBanner: 'Нет подключения — список обновится, когда вернётся сеть',
+        onlineBackToast: 'Связь восстановлена — обновляем список ✓',
         toBuyPill: 'Купить',
         boughtReadyPill: 'Куплено · ещё не в сумке',
         confirmPackUnbought: (name) => `«${name}» ещё в списке покупок.\nОтметить как «Куплено и собрано»?`,
@@ -326,6 +338,8 @@
         cancelBtn: 'Cancel',
         savedToast: 'Saved ✓',
         refreshedToast: 'List refreshed ✓',
+        offlineBanner: 'You are offline — changes will sync once back online',
+        onlineBackToast: 'Back online — synced ✓',
         toBuyPill: 'To Buy',
         boughtReadyPill: 'Bought · ready to pack',
         confirmPackUnbought: (name) => `"${name}" is still on the To Buy list.\nMark it as Bought & Packed?`,
@@ -355,6 +369,8 @@
         cancelBtn: 'Annuler',
         savedToast: 'Enregistré ✓',
         refreshedToast: 'Liste actualisée ✓',
+        offlineBanner: 'Hors ligne — synchronisation automatique au retour du réseau',
+        onlineBackToast: 'Connexion rétablie — liste synchronisée ✓',
         toBuyPill: 'À acheter',
         boughtReadyPill: 'Acheté · prêt à ranger',
         confirmPackUnbought: (name) => `« ${name} » est encore sur la liste d’achats.\nLe marquer comme Acheté et Prêt ?`,
@@ -384,6 +400,8 @@
         cancelBtn: 'Cancelar',
         savedToast: 'Guardado ✓',
         refreshedToast: 'Lista actualizada ✓',
+        offlineBanner: 'Sin conexión — se sincronizará cuando vuelva internet',
+        onlineBackToast: 'De nuevo en línea — sincronizado ✓',
         toBuyPill: 'Comprar',
         boughtReadyPill: 'Comprado · listo para empacar',
         confirmPackUnbought: (name) => `«${name}» sigue en la lista de compras.\n¿Marcarlo como Comprado y Empacado?`,
@@ -466,13 +484,40 @@
       return item.note;
     }
 
-    async function loadSharedList(manual = false) {
+    let lastSharedFingerprint = '';
+    let sharedPollInFlight = false;
+
+    function updateGuestOfflineBanner() {
+      const bar = document.getElementById('guest-offline-banner');
+      const txt = document.getElementById('guest-offline-text');
+      if (!bar || !txt) return;
+      const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      txt.textContent = gt('offlineBanner');
+      bar.classList.toggle('hidden', !offline);
+    }
+
+    async function loadSharedList(manual = false, silent = false) {
       if (!TOKEN) { showError(); return; }
+      if (silent && (sharedPollInFlight || document.hidden || openEditId !== null || navigator.onLine === false)) {
+        return;
+      }
+      sharedPollInFlight = true;
       try {
         const res = await fetch(`/api/shared/${encodeURIComponent(TOKEN)}`, { cache: 'no-store' });
-        if (!res.ok) { showError(res.status !== 404); return; }
-        sharedData = await res.json();
-        if (!manual && sharedData.lang && G_I18N[sharedData.lang]) {
+        if (!res.ok) {
+          if (res.status === 404) {
+            showError(false);
+          } else if (!silent || !sharedData) {
+            showError(true);
+          }
+          return;
+        }
+        const fresh = await res.json();
+        const fp = JSON.stringify(fresh);
+        const changed = fp !== lastSharedFingerprint;
+        lastSharedFingerprint = fp;
+        sharedData = fresh;
+        if (!manual && !silent && sharedData.lang && G_I18N[sharedData.lang]) {
           guestLang = sharedData.lang;
         }
         document.documentElement.lang = guestLang;
@@ -481,10 +526,15 @@
         document.getElementById('loading-box').classList.add('hidden');
         document.getElementById('error-box').classList.add('hidden');
         document.getElementById('content-box').classList.remove('hidden');
-        renderSharedView();
+        if (!silent || changed) {
+          renderSharedView();
+        }
         if (manual) showGuestToast(gt('refreshedToast'));
       } catch (_) {
-        showError(true);
+        if (!silent || !sharedData) showError(true);
+      } finally {
+        sharedPollInFlight = false;
+        updateGuestOfflineBanner();
       }
     }
 
@@ -874,7 +924,25 @@
     }
 
     applyGuestTheme();
-    loadSharedList(false);
+    updateGuestOfflineBanner();
+    loadSharedList(false, false);
+
+    // Gentle live auto-sync (visibilitychange + 20s poll while visible & idle)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && sharedData && openEditId === null && navigator.onLine !== false) {
+        loadSharedList(false, true);
+      }
+    });
+    window.addEventListener('online', () => {
+      updateGuestOfflineBanner();
+      loadSharedList(false, false).then(() => showGuestToast(gt('onlineBackToast')));
+    });
+    window.addEventListener('offline', updateGuestOfflineBanner);
+    setInterval(() => {
+      if (!document.hidden && sharedData && openEditId === null && navigator.onLine !== false) {
+        loadSharedList(false, true);
+      }
+    }, 20000);
   </script>
 </body>
 </html>

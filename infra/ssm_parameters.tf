@@ -31,6 +31,12 @@ resource "random_password" "jwt_secret" {
   special = false
 }
 
+resource "random_password" "admin_password" {
+  length           = 20
+  special          = true
+  override_special = "!@#%^&*-_"
+}
+
 resource "random_string" "admin_portal_suffix" {
   length  = 12
   special = false
@@ -88,9 +94,9 @@ resource "aws_ssm_parameter" "admin_email" {
 resource "aws_ssm_parameter" "admin_password" {
   # checkov:skip=CKV_AWS_337:Encrypted with free AWS-managed SSM KMS key to avoid $1/mo CMK overhead.
   name        = "${local.ssm_prefix}/ADMIN_PASSWORD"
-  description = "Initial admin account password (update via AWS CLI/Console before first deploy)"
+  description = "Initial admin account password (auto-generated high-entropy default; rotate out-of-band as desired)"
   type        = "SecureString"
-  value       = "ChangeMeImmediately123!"
+  value       = random_password.admin_password.result
 
   lifecycle {
     ignore_changes = [value]
@@ -111,9 +117,9 @@ resource "aws_ssm_parameter" "ts_authkey" {
 
 resource "aws_ssm_parameter" "cookie_secure" {
   name        = "${local.ssm_prefix}/COOKIE_SECURE"
-  description = "Set true when using Tailscale/HTTPS; set false if testing strictly over HTTP SSM port-forward"
+  description = "Set true when serving over HTTPS (public or Tailscale); set false only for HTTP SSM port-forward"
   type        = "String"
-  value       = var.environment == "prod" ? "true" : "false"
+  value       = (var.enable_public_https || var.environment == "prod") ? "true" : "false"
 
   lifecycle {
     ignore_changes = [value]
@@ -129,4 +135,11 @@ resource "aws_ssm_parameter" "allow_public_signup" {
   lifecycle {
     ignore_changes = [value]
   }
+}
+
+resource "aws_ssm_parameter" "alert_sns_topic_arn" {
+  name        = "${local.ssm_prefix}/ALERT_SNS_TOPIC_ARN"
+  description = "Optional SNS topic ARN for backup failure & host health email alerts"
+  type        = "String"
+  value       = var.budget_alert_email != "" ? aws_sns_topic.ops_alerts[0].arn : "NONE"
 }

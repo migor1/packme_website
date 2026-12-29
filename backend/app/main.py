@@ -2,6 +2,7 @@ from collections import Counter, defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hmac
+import json
 from pathlib import Path
 import secrets
 import time
@@ -10,7 +11,7 @@ import uuid
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth import (
@@ -59,6 +60,7 @@ from app.schemas import (
     ChecklistItemUpdate,
     CreateTripFromMasterRequest,
     DailyActivityPoint,
+    DeleteAccountRequest,
     FeedbackCreate,
     FeedbackMineResponse,
     LaundryBatchCreate,
@@ -121,10 +123,27 @@ CATEGORY_ORDER = ["clothing", "electronics", "toiletries", "flight"]
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if get_settings().database_url.startswith("sqlite"):
+    settings = get_settings()
+    if settings.app_env.lower() not in ("local", "development", "test"):
+        insecure_jwt = (
+            not settings.jwt_secret
+            or len(settings.jwt_secret) < 24
+            or settings.jwt_secret.startswith("dev-only-change-me")
+            or settings.jwt_secret.startswith("change-me")
+        )
+        insecure_admin = settings.admin_password in ("ChangeMe123!", "ChangeMeImmediately123!", "")
+        if insecure_jwt:
+            raise RuntimeError("Refusing to start: JWT_SECRET is missing or uses an insecure default.")
+        if insecure_admin:
+            raise RuntimeError("Refusing to start: ADMIN_PASSWORD uses an insecure default placeholder.")
+
+    if settings.database_url.startswith("sqlite"):
         Base.metadata.create_all(bind=engine)
         # Ensure local preview SQLite tables pick up lightweight additive columns seamlessly
         with engine.begin() as conn:
+            user_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()}
+            if user_cols and "token_version" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1"))
             cols = {row[1] for row in conn.execute(text("PRAGMA table_info(checklist_items)")).fetchall()}
             if "errand_tag" not in cols:
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN errand_tag VARCHAR(20)"))
@@ -471,23 +490,28 @@ def get_owned_master_or_404(db: Session, master_id: uuid.UUID, user: User) -> Ma
 # ==============================================================================
 
 @app.get("/api/health")
-def health_check(db: Session = Depends(get_db)):
+def health_check(
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     db.execute(text("SELECT 1"))
     settings = get_settings()
-    dialect = engine.dialect.name.lower()
-    if "postgres" in dialect:
-        db_engine = "PostgreSQL"
-    elif "sqlite" in dialect:
-        db_engine = "SQLite (Local)"
-    else:
-        db_engine = dialect.upper()
-    return {
+    payload: dict = {
         "status": "ok",
         "service": "setandzip-api",
         "db_connected": True,
-        "db_engine": db_engine,
-        "app_env": settings.app_env,
     }
+    if settings.app_env.lower() in ("local", "development", "test") or (user is not None and user.role == "admin"):
+        dialect = engine.dialect.name.lower()
+        if "postgres" in dialect:
+            db_engine = "PostgreSQL"
+        elif "sqlite" in dialect:
+            db_engine = "SQLite (Local)"
+        else:
+            db_engine = dialect.upper()
+        payload["db_engine"] = db_engine
+        payload["app_env"] = settings.app_env
+    return payload
 
 
 # ==============================================================================
@@ -510,11 +534,56 @@ def auth_me(user: User | None = Depends(get_optional_user)):
     )
 
 
+_LOGIN_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_LOGIN_IP_LIMIT = 12
+_LOGIN_EMAIL_LIMIT = 8
+_LOGIN_RATE_WINDOW_SECS = 900  # 15 minutes
+
+
+def _prune_rate_buckets(buckets: dict[str, deque[float]], window_secs: int, now: float) -> None:
+    if len(buckets) < 256:
+        return
+    stale_keys = [k for k, q in buckets.items() if not q or (now - q[-1]) > window_secs]
+    for k in stale_keys:
+        buckets.pop(k, None)
+
+
+def _check_login_rate_limit(ip_key: str, email_key: str) -> None:
+    now = time.monotonic()
+    _prune_rate_buckets(_LOGIN_RATE_BUCKETS, _LOGIN_RATE_WINDOW_SECS, now)
+    for key, limit in ((ip_key, _LOGIN_IP_LIMIT), (email_key, _LOGIN_EMAIL_LIMIT)):
+        bucket = _LOGIN_RATE_BUCKETS.get(key)
+        if not bucket:
+            continue
+        while bucket and (now - bucket[0]) > _LOGIN_RATE_WINDOW_SECS:
+            bucket.popleft()
+        if not bucket:
+            _LOGIN_RATE_BUCKETS.pop(key, None)
+            continue
+        if len(bucket) >= limit:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many failed login attempts. Please try again in a few minutes.",
+            )
+
+
+def _record_failed_login(ip_key: str, email_key: str) -> None:
+    now = time.monotonic()
+    _LOGIN_RATE_BUCKETS[ip_key].append(now)
+    _LOGIN_RATE_BUCKETS[email_key].append(now)
+
+
 @app.post("/api/auth/login", response_model=UserResponse)
-def auth_login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+def auth_login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+    ip_key = f"ip:{client_ip}"
+    email_key = f"email:{email}"
+    _check_login_rate_limit(ip_key, email_key)
+
     user = db.scalar(select(User).where(User.email == email))
     if not user or not verify_password(payload.password, user.password_hash):
+        _record_failed_login(ip_key, email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -525,6 +594,7 @@ def auth_login(payload: LoginRequest, response: Response, db: Session = Depends(
             detail="Account is disabled. Contact administrator.",
         )
 
+    _LOGIN_RATE_BUCKETS.pop(email_key, None)
     user.last_login_at = utcnow()
     db.commit()
     db.refresh(user)
@@ -541,6 +611,7 @@ _REGISTER_RATE_WINDOW_SECS = 900  # 5 registrations per IP per 15 minutes
 
 def _enforce_register_rate_limit(key: str) -> None:
     now = time.monotonic()
+    _prune_rate_buckets(_REGISTER_RATE_BUCKETS, _REGISTER_RATE_WINDOW_SECS, now)
     bucket = _REGISTER_RATE_BUCKETS[key]
     while bucket and (now - bucket[0]) > _REGISTER_RATE_WINDOW_SECS:
         bucket.popleft()
@@ -605,16 +676,163 @@ def auth_logout(response: Response):
     return {"ok": True}
 
 
+@app.post("/api/auth/logout-all")
+def auth_logout_all(
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user.token_version = int(getattr(user, "token_version", 1) or 1) + 1
+    db.commit()
+    clear_session_cookie(response)
+    return {"ok": True}
+
+
 @app.post("/api/auth/change-password")
 def change_password(
     payload: ChangePasswordRequest,
+    response: Response,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
     user.password_hash = hash_password(payload.new_password)
+    user.token_version = int(getattr(user, "token_version", 1) or 1) + 1
     db.commit()
+    db.refresh(user)
+    # Re-issue a fresh token for this device while revoking all other sessions
+    set_session_cookie(response, create_access_token(user), persistent=True)
+    return {"ok": True}
+
+
+@app.get("/api/users/me/export")
+def export_my_data(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    master_lists = db.scalars(
+        select(MasterList).options(selectinload(MasterList.items)).where(MasterList.user_id == user.id)
+    ).all()
+    trips = db.scalars(
+        select(Trip)
+        .options(
+            selectinload(Trip.items),
+            selectinload(Trip.shopping_items),
+            selectinload(Trip.laundry_batches),
+        )
+        .where(Trip.user_id == user.id)
+    ).all()
+    export_payload = {
+        "exported_at": utcnow().isoformat(),
+        "user": {
+            "email": user.email,
+            "display_name": user.display_name,
+            "role": user.role,
+            "preferences": user.preferences or {},
+            "created_at": user.created_at.isoformat() if user.created_at else None,
+        },
+        "master_lists": [
+            {
+                "id": str(ml.id),
+                "title": ml.title,
+                "description": ml.description,
+                "activity_tag": ml.activity_tag,
+                "next_time_note": ml.next_time_note,
+                "items": [
+                    {
+                        "text": mi.text,
+                        "category": mi.category,
+                        "note": mi.note,
+                        "preset_key": mi.preset_key,
+                    }
+                    for mi in ml.items
+                ],
+            }
+            for ml in master_lists
+        ],
+        "trips": [
+            {
+                "id": str(tr.id),
+                "title": tr.title,
+                "destination": tr.destination,
+                "timezone": tr.timezone,
+                "start_date": tr.start_date.isoformat() if tr.start_date else None,
+                "end_date": tr.end_date.isoformat() if tr.end_date else None,
+                "status": tr.status,
+                "travelers": tr.travelers or [],
+                "bags": tr.bags or [],
+                "next_time_note": tr.next_time_note,
+                "items": [
+                    {
+                        "text": it.text,
+                        "category": it.category,
+                        "status": it.status,
+                        "qty_required": it.qty_required,
+                        "qty_packed": it.qty_packed,
+                        "traveler": it.traveler,
+                        "bag_type": it.bag_type,
+                        "bag_id": it.bag_id,
+                        "is_essential": it.is_essential,
+                        "note": it.note,
+                    }
+                    for it in tr.items
+                ],
+                "shopping_items": [
+                    {
+                        "title": si.title,
+                        "category": si.category,
+                        "store": si.store,
+                        "buy_channel": si.buy_channel,
+                        "quantity": si.quantity,
+                        "est_price": si.est_price,
+                        "currency": si.currency,
+                        "status": si.status,
+                        "spec_note": si.spec_note,
+                    }
+                    for si in tr.shopping_items
+                ],
+            }
+            for tr in trips
+        ],
+    }
+    return Response(
+        content=json.dumps(export_payload, ensure_ascii=False, indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="setandzip-my-data.json"'},
+    )
+
+
+@app.delete("/api/users/me")
+def delete_my_account(
+    payload: DeleteAccountRequest,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+    if user.role == "admin":
+        active_admins = (
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.role == "admin", User.is_active.is_(True), User.id != user.id)
+            )
+            or 0
+        )
+        if active_admins == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot delete the only active administrator account.",
+            )
+    # Explicit child cleanup for SQLite parity (PostgreSQL also enforces ON DELETE CASCADE / SET NULL)
+    db.execute(delete(TripShareLink).where(TripShareLink.user_id == user.id))
+    db.execute(delete(PackingEvent).where(PackingEvent.user_id == user.id))
+    db.execute(update(Feedback).where(Feedback.user_id == user.id).values(user_id=None))
+    db.delete(user)
+    db.commit()
+    clear_session_cookie(response)
     return {"ok": True}
 
 
@@ -891,6 +1109,7 @@ _FEEDBACK_RATE_WINDOW_SECS = 600  # 5 submissions per 10 minutes
 
 def _enforce_feedback_rate_limit(key: str) -> None:
     now = time.monotonic()
+    _prune_rate_buckets(_FEEDBACK_RATE_BUCKETS, _FEEDBACK_RATE_WINDOW_SECS, now)
     bucket = _FEEDBACK_RATE_BUCKETS[key]
     while bucket and (now - bucket[0]) > _FEEDBACK_RATE_WINDOW_SECS:
         bucket.popleft()
@@ -1667,6 +1886,12 @@ def delete_trip(
     db: Session = Depends(get_db),
 ):
     trip = get_owned_trip_or_404(db, trip_id, user)
+    # Detach historical packing events so behavioral skip-nudge insights survive trip deletion
+    events_for_trip = db.scalars(
+        select(PackingEvent).where(PackingEvent.trip_id == trip.id, PackingEvent.user_id == user.id)
+    ).all()
+    for ev in events_for_trip:
+        ev.trip_id = None
     db.delete(trip)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -2517,7 +2742,8 @@ def get_user_stats(user: User = Depends(get_current_user), db: Session = Depends
     total_packed = 0
     total_skipped = 0
     total_pending = 0
-    skipped_counter: Counter[tuple[str, str]] = Counter()
+    skipped_trips_by_item: dict[tuple[str, str], set[str]] = defaultdict(set)
+    skipped_display_text: dict[tuple[str, str], str] = {}
     skipped_master_link: dict[tuple[str, str], tuple[uuid.UUID, str]] = {}
     category_buckets: dict[str, dict[str, int]] = {
         cat: {"total": 0, "packed": 0, "skipped": 0, "pending": 0} for cat in CATEGORY_ORDER
@@ -2526,6 +2752,12 @@ def get_user_stats(user: User = Depends(get_current_user), db: Session = Depends
     master_items_by_ml: dict[uuid.UUID, set[str]] = {
         ml.id: {mi.text.strip().lower() for mi in ml.items} for ml in master_lists
     }
+    master_by_norm_text: dict[str, tuple[uuid.UUID, str]] = {}
+    for ml in master_lists:
+        for mi in ml.items:
+            master_by_norm_text.setdefault(mi.text.strip().lower(), (ml.id, ml.title))
+
+    trips_by_id = {t.id: t for t in trips}
 
     for trip in trips:
         prog = compute_trip_progress(trip.items)
@@ -2547,36 +2779,72 @@ def get_user_stats(user: User = Depends(get_current_user), db: Session = Depends
                 bucket["packed"] += 1
             elif item.status == "skipped":
                 bucket["skipped"] += 1
-                key = (item.text, item.category)
-                skipped_counter[key] += 1
+                norm_text = item.text.strip().lower()
+                norm_key = (norm_text, item.category)
+                skipped_display_text.setdefault(norm_key, item.text)
+                skipped_trips_by_item[norm_key].add(f"trip:{trip.id}")
                 if (
                     trip.source_master_list_id
                     and trip.source_master_list
-                    and item.text.strip().lower() in master_items_by_ml.get(trip.source_master_list_id, set())
+                    and norm_text in master_items_by_ml.get(trip.source_master_list_id, set())
                 ):
-                    skipped_master_link[key] = (trip.source_master_list_id, trip.source_master_list.title)
+                    skipped_master_link[norm_key] = (trip.source_master_list_id, trip.source_master_list.title)
+                elif norm_text in master_by_norm_text:
+                    skipped_master_link.setdefault(norm_key, master_by_norm_text[norm_text])
             else:
                 bucket["pending"] += 1
 
-    avg_readiness = round(sum(readiness_scores) / len(readiness_scores)) if readiness_scores else 0
-    total_packing_actions = (
-        db.scalar(select(func.count()).select_from(PackingEvent).where(PackingEvent.user_id == user.id))
-        or 0
+    # Also evaluate historical PackingEvent transitions so 'Remove skipped' and deleted trips
+    # still contribute accurately to behavioral skip-pruning nudges (latest status per item wins).
+    user_events = db.scalars(
+        select(PackingEvent)
+        .where(PackingEvent.user_id == user.id)
+        .order_by(PackingEvent.created_at.asc(), PackingEvent.id.asc())
+    ).all()
+    latest_event_by_item: dict[tuple[str, str], PackingEvent] = {}
+    for ev in user_events:
+        ev_item_key = (str(ev.trip_id or "deleted"), str(ev.item_id or ev.id))
+        latest_event_by_item[ev_item_key] = ev
+
+    for ev in latest_event_by_item.values():
+        if ev.to_status != "skipped":
+            continue
+        norm_text = ev.item_text.strip().lower()
+        norm_key = (norm_text, ev.category)
+        skipped_display_text.setdefault(norm_key, ev.item_text)
+        trip_bucket_id = f"trip:{ev.trip_id}" if ev.trip_id else f"deleted_item:{ev.item_id or ev.id}"
+        skipped_trips_by_item[norm_key].add(trip_bucket_id)
+        if ev.trip_id and ev.trip_id in trips_by_id:
+            tr_obj = trips_by_id[ev.trip_id]
+            if (
+                tr_obj.source_master_list_id
+                and tr_obj.source_master_list
+                and norm_text in master_items_by_ml.get(tr_obj.source_master_list_id, set())
+            ):
+                skipped_master_link[norm_key] = (tr_obj.source_master_list_id, tr_obj.source_master_list.title)
+        if norm_text in master_by_norm_text:
+            skipped_master_link.setdefault(norm_key, master_by_norm_text[norm_text])
+
+    skipped_counter: Counter[tuple[str, str]] = Counter(
+        {k: len(trip_set) for k, trip_set in skipped_trips_by_item.items() if trip_set}
     )
 
+    avg_readiness = round(sum(readiness_scores) / len(readiness_scores)) if readiness_scores else 0
+    total_packing_actions = len(user_events)
+
     top_skipped = [
-        SkippedItemStat(text=text_val, category=cat_val, skip_count=cnt)
-        for (text_val, cat_val), cnt in skipped_counter.most_common(6)
+        SkippedItemStat(text=skipped_display_text.get((norm_t, cat_val), norm_t), category=cat_val, skip_count=cnt)
+        for (norm_t, cat_val), cnt in skipped_counter.most_common(6)
     ]
 
     # Behavioral Pruning Suggestions: items skipped across >= 2 trips that still exist in a Master List
     pruning_suggestions: list[PruningSuggestion] = []
-    for (text_val, cat_val), cnt in skipped_counter.most_common(5):
+    for (norm_t, cat_val), cnt in skipped_counter.most_common(5):
         if cnt >= 2:
-            ml_info = skipped_master_link.get((text_val, cat_val))
+            ml_info = skipped_master_link.get((norm_t, cat_val))
             pruning_suggestions.append(
                 PruningSuggestion(
-                    text=text_val,
+                    text=skipped_display_text.get((norm_t, cat_val), norm_t),
                     category=cat_val,
                     skip_count=cnt,
                     master_list_id=ml_info[0] if ml_info else None,

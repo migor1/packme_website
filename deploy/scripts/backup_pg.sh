@@ -14,6 +14,20 @@ set -a
 source "${ENV_FILE}"
 set +a
 
+notify_failure() {
+  local exit_code="$?"
+  if [[ -n "${ALERT_SNS_TOPIC_ARN:-}" && "${ALERT_SNS_TOPIC_ARN}" != "NONE" ]]; then
+    aws sns publish \
+      --region "${AWS_DEFAULT_REGION:-il-central-1}" \
+      --topic-arn "${ALERT_SNS_TOPIC_ARN}" \
+      --subject "[SetAndZip ${APP_ENV:-env}] Daily PostgreSQL Backup FAILED" \
+      --message "SetAndZip daily pg_dump backup failed on $(hostname) at $(date -u +%FT%TZ) (exit code ${exit_code}). Check journalctl -u setandzip-pg-backup.service." \
+      >/dev/null 2>&1 || true
+  fi
+}
+
+trap notify_failure ERR
+
 if [[ -z "${BACKUP_S3_BUCKET:-}" ]]; then
   echo "ERROR: BACKUP_S3_BUCKET is not set in ${ENV_FILE}" >&2
   exit 1

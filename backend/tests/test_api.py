@@ -11,14 +11,25 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.database import Base, engine
-from app.main import app
+from app.main import (
+    _FEEDBACK_RATE_BUCKETS,
+    _LOGIN_RATE_BUCKETS,
+    _REGISTER_RATE_BUCKETS,
+    app,
+)
 
 
 @pytest.fixture(autouse=True)
 def setup_db():
+    _LOGIN_RATE_BUCKETS.clear()
+    _REGISTER_RATE_BUCKETS.clear()
+    _FEEDBACK_RATE_BUCKETS.clear()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
+    _LOGIN_RATE_BUCKETS.clear()
+    _REGISTER_RATE_BUCKETS.clear()
+    _FEEDBACK_RATE_BUCKETS.clear()
     Base.metadata.drop_all(bind=engine)
 
 
@@ -912,6 +923,255 @@ def test_food_drinks_category_and_remove_skipped_items():
             json={"trip_item_id": gym_it["id"]},
         ).json()
         assert gym_shop["store"] == "Outdoor & Gear"
+
+
+def test_login_rate_limit_and_reset():
+    with TestClient(app) as client:
+        for _ in range(8):
+            res = client.post(
+                "/api/auth/login",
+                json={"email": "admin@setandzip.dev", "password": "WrongPassword999!"},
+            )
+            assert res.status_code == 401
+
+        # 9th attempt for same email is blocked with 429
+        blocked = client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        )
+        assert blocked.status_code == 429
+
+        # Clearing buckets allows login and resets email bucket
+        _LOGIN_RATE_BUCKETS.clear()
+        ok = client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        )
+        assert ok.status_code == 200
+
+
+def test_session_revocation_change_password_and_logout_all():
+    with TestClient(app) as client_a, TestClient(app) as client_b:
+        # Admin creates a regular user so we don't mutate the admin password
+        assert client_a.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+        created = client_a.post(
+            "/api/internal/ops-secret99x/users",
+            json={
+                "email": "revoker@setandzip.dev",
+                "password": "OldPassword123!",
+                "display_name": "Revoker",
+                "role": "user",
+            },
+        )
+        assert created.status_code == 201
+        client_a.post("/api/auth/logout")
+
+        # Both devices sign in as revoker@setandzip.dev
+        assert client_a.post(
+            "/api/auth/login",
+            json={"email": "revoker@setandzip.dev", "password": "OldPassword123!"},
+        ).status_code == 200
+        assert client_b.post(
+            "/api/auth/login",
+            json={"email": "revoker@setandzip.dev", "password": "OldPassword123!"},
+        ).status_code == 200
+        assert client_a.get("/api/trips").status_code == 200
+        assert client_b.get("/api/trips").status_code == 200
+
+        # Device A changes password -> Device A stays signed in with fresh token_version, Device B is revoked!
+        chg = client_a.post(
+            "/api/auth/change-password",
+            json={"current_password": "OldPassword123!", "new_password": "NewPassword456!"},
+        )
+        assert chg.status_code == 200
+        assert client_a.get("/api/trips").status_code == 200
+        assert client_b.get("/api/trips").status_code == 401
+
+        # Device A calls logout-all -> Device A's cookie is cleared AND saved old cookie token is rejected
+        from app.config import get_settings
+        cookie_name = get_settings().cookie_name
+        old_token = client_a.cookies.get(cookie_name)
+        assert old_token
+        assert client_a.post("/api/auth/logout-all").status_code == 200
+        assert client_a.get("/api/trips").status_code == 401
+        client_a.cookies.set(cookie_name, old_token)
+        assert client_a.get("/api/trips").status_code == 401
+
+
+def test_skip_nudge_survives_remove_skipped_and_trip_delete():
+    with TestClient(app) as client:
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+
+        # Trip 1: skip "Heavy ski boots", then remove_skipped
+        t1 = client.post("/api/trips", json={"title": "Trip One", "seed_defaults": False}).json()
+        it1 = client.post(
+            f"/api/trips/{t1['id']}/items",
+            json={"text": "Heavy ski boots", "category": "ski_gear"},
+        ).json()
+        assert client.patch(f"/api/items/{it1['id']}", json={"status": "skipped"}).status_code == 200
+        assert client.post(f"/api/trips/{t1['id']}/reset", json={"mode": "remove_skipped"}).status_code == 200
+
+        # Trip 2: skip "Heavy ski boots", then delete the whole trip
+        t2 = client.post("/api/trips", json={"title": "Trip Two", "seed_defaults": False}).json()
+        it2 = client.post(
+            f"/api/trips/{t2['id']}/items",
+            json={"text": "Heavy ski boots", "category": "ski_gear"},
+        ).json()
+        assert client.patch(f"/api/items/{it2['id']}", json={"status": "skipped"}).status_code == 200
+
+        # Also test an item that is skipped then restored -> must NOT count as skipped
+        it_restored = client.post(
+            f"/api/trips/{t2['id']}/items",
+            json={"text": "Restored jacket", "category": "clothing"},
+        ).json()
+        assert client.patch(f"/api/items/{it_restored['id']}", json={"status": "skipped"}).status_code == 200
+        assert client.patch(f"/api/items/{it_restored['id']}", json={"status": "pending"}).status_code == 200
+
+        assert client.delete(f"/api/trips/{t2['id']}").status_code == 204
+
+        stats = client.get("/api/stats").json()
+        skipped_map = {s["text"]: s["skip_count"] for s in stats["top_skipped_items"]}
+        assert skipped_map.get("Heavy ski boots", 0) == 2
+        assert "Restored jacket" not in skipped_map
+
+
+def test_health_gating_in_prod_and_startup_secret_guard(monkeypatch):
+    import asyncio
+    from app.config import Settings
+    import app.main as main_mod
+
+    prod_settings = Settings(
+        app_env="prod",
+        database_url="sqlite:///./test_setandzip.db",
+        jwt_secret="prod-super-strong-secret-key-at-least-32-chars",
+        admin_email="admin@setandzip.dev",
+        admin_password="ProdStrongPassword123!",
+        admin_portal_slug="ops-secret99x",
+    )
+
+    with TestClient(app) as client:
+        monkeypatch.setattr(main_mod, "get_settings", lambda: prod_settings)
+        # Unauthenticated health hides db_engine and app_env in prod
+        pub_h = client.get("/api/health").json()
+        assert pub_h["status"] == "ok"
+        assert pub_h["db_connected"] is True
+        assert "db_engine" not in pub_h
+        assert "app_env" not in pub_h
+
+        # Authenticated admin sees db_engine and app_env
+        monkeypatch.undo()
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+        monkeypatch.setattr(main_mod, "get_settings", lambda: prod_settings)
+        # Need same jwt_secret for cookie check: use the active secret
+        prod_same_jwt = prod_settings.model_copy(
+            update={"jwt_secret": "test-secret-key-at-least-32-characters-long"}
+        )
+        monkeypatch.setattr(main_mod, "get_settings", lambda: prod_same_jwt)
+        adm_h = client.get("/api/health").json()
+        assert adm_h["db_engine"] in ("SQLite (Local)", "PostgreSQL")
+        assert adm_h["app_env"] == "prod"
+
+    # Startup secret guard refuses insecure defaults in non-local app_env
+    weak_jwt = prod_settings.model_copy(update={"jwt_secret": "dev-only-change-me-in-production-32chars"})
+    monkeypatch.setattr(main_mod, "get_settings", lambda: weak_jwt)
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
+        asyncio.run(main_mod.lifespan(app).__aenter__())
+
+    weak_pwd = prod_settings.model_copy(update={"admin_password": "ChangeMe123!"})
+    monkeypatch.setattr(main_mod, "get_settings", lambda: weak_pwd)
+    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD"):
+        asyncio.run(main_mod.lifespan(app).__aenter__())
+
+
+def test_user_data_export_and_self_delete_account():
+    with TestClient(app) as client:
+        # Log in as sole active admin -> self-delete must be blocked
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+        ).status_code == 200
+        sole_del = client.request(
+            "DELETE",
+            "/api/users/me",
+            json={"current_password": "TestAdminPass123!"},
+        )
+        assert sole_del.status_code == 400
+        assert "administrator" in sole_del.json()["detail"].lower()
+
+        # Create a regular user and switch to them
+        assert client.post(
+            "/api/internal/ops-secret99x/users",
+            json={
+                "email": "privacy@setandzip.dev",
+                "password": "PrivacyUser123!",
+                "display_name": "Privacy User",
+                "role": "user",
+            },
+        ).status_code == 201
+        client.post("/api/auth/logout")
+
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "privacy@setandzip.dev", "password": "PrivacyUser123!"},
+        ).status_code == 200
+
+        trip = client.post("/api/trips", json={"title": "Athens Family", "seed_defaults": False}).json()
+        item = client.post(
+            f"/api/trips/{trip['id']}/items",
+            json={"text": "Sunscreen SPF50", "category": "toiletries"},
+        ).json()
+        assert client.post(
+            f"/api/trips/{trip['id']}/shopping-items",
+            json={"trip_item_id": item["id"]},
+        ).status_code == 201
+        share = client.post(
+            f"/api/trips/{trip['id']}/share-links",
+            json={"scope_type": "checklist", "label": "Dad"},
+        ).json()
+        assert share["token"]
+
+        # Export JSON contains full portable user data
+        exp = client.get("/api/users/me/export")
+        assert exp.status_code == 200
+        assert "attachment" in exp.headers.get("content-disposition", "")
+        data = exp.json()
+        assert data["user"]["email"] == "privacy@setandzip.dev"
+        assert any(tr["title"] == "Athens Family" for tr in data["trips"])
+        athens = next(tr for tr in data["trips"] if tr["title"] == "Athens Family")
+        assert any(it["text"] == "Sunscreen SPF50" for it in athens["items"])
+        assert len(athens["shopping_items"]) == 1
+
+        # Wrong password rejected
+        bad_del = client.request(
+            "DELETE",
+            "/api/users/me",
+            json={"current_password": "WrongPassword!"},
+        )
+        assert bad_del.status_code == 400
+
+        # Correct password deletes account, clears session, revokes share links, and prevents login
+        ok_del = client.request(
+            "DELETE",
+            "/api/users/me",
+            json={"current_password": "PrivacyUser123!"},
+        )
+        assert ok_del.status_code == 200
+        assert client.get("/api/trips").status_code == 401
+        assert client.get(f"/api/shared/{share['token']}").status_code == 404
+        assert client.post(
+            "/api/auth/login",
+            json={"email": "privacy@setandzip.dev", "password": "PrivacyUser123!"},
+        ).status_code == 401
+
 
 
 
