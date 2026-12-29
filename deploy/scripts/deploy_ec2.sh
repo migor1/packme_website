@@ -71,21 +71,29 @@ fi
 
 echo "[deploy] Pulling new image and restarting stack..."
 docker compose "${COMPOSE_ARGS[@]}" pull backend
-docker compose "${COMPOSE_ARGS[@]}" up -d --remove-orphans
-docker compose "${COMPOSE_ARGS[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
 
-echo "[deploy] Waiting for health check on 127.0.0.1:8080/api/health..."
-for i in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1; then
-    echo "[deploy] Health check PASSED!"
-    docker image prune -f >/dev/null 2>&1 || true
-    exit 0
-  fi
-  sleep 2
-done
+DEPLOY_HEALTHY=false
+if docker compose "${COMPOSE_ARGS[@]}" up -d --remove-orphans; then
+  docker compose "${COMPOSE_ARGS[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
 
-echo "[deploy] ERROR: Health check failed after 60s" >&2
-docker compose "${COMPOSE_ARGS[@]}" logs --tail=50 backend caddy
+  echo "[deploy] Waiting for health check on 127.0.0.1:8080/api/health..."
+  for i in $(seq 1 30); do
+    if curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1; then
+      DEPLOY_HEALTHY=true
+      break
+    fi
+    sleep 2
+  done
+fi
+
+if [[ "${DEPLOY_HEALTHY}" == "true" ]]; then
+  echo "[deploy] Health check PASSED!"
+  docker image prune -f >/dev/null 2>&1 || true
+  exit 0
+fi
+
+echo "[deploy] ERROR: Stack failed to start or health check failed" >&2
+docker compose "${COMPOSE_ARGS[@]}" logs --tail=50 backend caddy || true
 
 # Automatic rollback to previous known-good image
 if [[ -n "${PREV_IMAGE}" && "${PREV_IMAGE}" != "${IMAGE_URI}" ]]; then

@@ -55,8 +55,9 @@ resource "aws_instance" "app" {
   user_data_replace_on_change = false
 
   lifecycle {
-    # Prevent routine Canonical Ubuntu AMI updates from triggering destructive EC2 replacements
-    ignore_changes = [ami]
+    # Prevent routine Canonical Ubuntu AMI updates or deploy-script edits from replacing/restarting the live host
+    # (deploy-stack.yml syncs docker-compose, Caddyfile, backup_pg.sh, and deploy_ec2.sh on every SSM deploy)
+    ignore_changes = [ami, user_data, user_data_base64]
   }
 
   # Enforce IMDSv2 for security hardening
@@ -73,7 +74,8 @@ resource "aws_instance" "app" {
     delete_on_termination = true
   }
 
-  user_data = templatefile("${path.module}/templates/user_data.sh.tftpl", {
+  # Gzip-compressed user_data stays well under EC2's 16 KB limit (natively decompressed by Ubuntu cloud-init)
+  user_data_base64 = base64gzip(templatefile("${path.module}/templates/user_data.sh.tftpl", {
     aws_region          = var.aws_region
     environment         = var.environment
     ssm_prefix          = local.ssm_prefix
@@ -85,7 +87,7 @@ resource "aws_instance" "app" {
     tailscale_serve_b64 = base64encode(file("${path.module}/../deploy/tailscale/serve.json"))
     backup_script_b64   = base64encode(file("${path.module}/../deploy/scripts/backup_pg.sh"))
     deploy_script_b64   = base64encode(file("${path.module}/../deploy/scripts/deploy_ec2.sh"))
-  })
+  }))
 
   tags = {
     Name = "${var.project_name}-${var.environment}-host"

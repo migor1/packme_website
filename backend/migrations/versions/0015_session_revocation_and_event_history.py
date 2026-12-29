@@ -1,6 +1,6 @@
 """Add users.token_version for session revocation and make packing_events.trip_id SET NULL
 
-Revision ID: 0015_session_revocation_and_event_history
+Revision ID: 0015_token_ver_events
 Revises: 0014_named_bags
 Create Date: 2026-12-29
 """
@@ -8,7 +8,7 @@ Create Date: 2026-12-29
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0015_session_revocation_and_event_history"
+revision = "0015_token_ver_events"
 down_revision = "0014_named_bags"
 branch_labels = None
 depends_on = None
