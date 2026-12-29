@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setandzip-static-v17';
+const CACHE_NAME = 'setandzip-static-v18';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

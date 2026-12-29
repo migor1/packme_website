@@ -31,9 +31,9 @@
       scaleRuleSpare: 'החלפה',
       scaleRuleSwim: 'שחייה',
 
-      leaveHomeRailBtn: 'בדיקת בית לפני יציאה',
+      leaveHomeRailBtn: 'לפני שיוצאים מהבית',
       sweepTabHome: 'לפני יציאה מהבית',
-      sweepTabHotel: 'בדיקת חדר במלון',
+      sweepTabHotel: 'לפני עזיבת המלון',
       leaveHomeModalTitle: 'בדיקת בית לפני יציאה',
       leaveHomeModalSubtitle: 'סריקה רגועה לפני נעילת הדלת — כדי לנסוע בראש שקט בלי לתהות אם הדוד נשאר דולק',
       leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} בוצעו · נותרו ${Math.max(0, tot - done)}`,
@@ -117,9 +117,9 @@
       scaleRuleSpare: 'Сменка',
       scaleRuleSwim: 'Плавание',
 
-      leaveHomeRailBtn: 'Проверка дома перед выходом',
+      leaveHomeRailBtn: 'Перед выходом из дома',
       sweepTabHome: 'Перед выходом из дома',
-      sweepTabHotel: 'Проверка номера',
+      sweepTabHotel: 'Перед выездом из отеля',
       leaveHomeModalTitle: 'Проверка дома перед выходом',
       leaveHomeModalSubtitle: 'Спокойный обход квартиры перед закрытием двери — чтобы не переживать о выключенном утюге',
       leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} готово · осталось ${Math.max(0, tot - done)}`,
@@ -203,9 +203,9 @@
       scaleRuleSpare: 'Spare',
       scaleRuleSwim: 'Swim',
 
-      leaveHomeRailBtn: 'Leave Home Check',
+      leaveHomeRailBtn: 'Leaving Home',
       sweepTabHome: 'Leaving Home',
-      sweepTabHotel: 'Hotel Room Check',
+      sweepTabHotel: 'Leaving Hotel',
       leaveHomeModalTitle: 'Leave Home Check',
       leaveHomeModalSubtitle: 'A calm walk-through before locking your front door — no wondering if the AC or stove stayed on',
       leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} checked · ${Math.max(0, tot - done)} left`,
@@ -289,9 +289,9 @@
       scaleRuleSpare: 'Rechange',
       scaleRuleSwim: 'Bain',
 
-      leaveHomeRailBtn: 'Check maison avant départ',
+      leaveHomeRailBtn: 'Avant de quitter la maison',
       sweepTabHome: 'Avant de quitter la maison',
-      sweepTabHotel: 'Vérif. chambre hôtel',
+      sweepTabHotel: 'Avant de quitter l’hôtel',
       leaveHomeModalTitle: 'Check maison avant de partir',
       leaveHomeModalSubtitle: 'Un tour calme de la maison avant de fermer la porte — partez l’esprit tranquille',
       leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} vérifiés · reste ${Math.max(0, tot - done)}`,
@@ -375,9 +375,9 @@
       scaleRuleSpare: 'Repuesto',
       scaleRuleSwim: 'Baño',
 
-      leaveHomeRailBtn: 'Revisión de casa al salir',
+      leaveHomeRailBtn: 'Antes de salir de casa',
       sweepTabHome: 'Antes de salir de casa',
-      sweepTabHotel: 'Revisión de habitación',
+      sweepTabHotel: 'Al dejar el hotel',
       leaveHomeModalTitle: 'Revisión de casa antes de salir',
       leaveHomeModalSubtitle: 'Un repaso tranquilo antes de cerrar la puerta — sin dudar si quedó encendido el aire o el horno',
       leaveHomeProgressLabel: (done, tot) => `${done} / ${tot} revisados · faltan ${Math.max(0, tot - done)}`,
@@ -991,8 +991,16 @@
     window.openCheckoutSweepModal = function (initialZone = 'all', focusBatchId = null) {
       const packedItems = getSweepItems();
       if (packedItems.length === 0 && laundryBatches.length === 0) {
-        // Gracefully open directly into Leaving Home mode if nothing is packed yet!
-        openLeaveHomeCheckModal();
+        // Open directly in Hotel Checkout mode with a friendly 1-sentence explainer + zone preview
+        activeSweepZoneFilter = initialZone || 'all';
+        sweepWasComplete = false;
+        if (typeof toggleSweepAddPanel === 'function') toggleSweepAddPanel(false);
+        if (typeof toggleSweepCustomZonePanel === 'function') toggleSweepCustomZonePanel(false);
+        if (typeof toggleSweepLaundryPanel === 'function') toggleSweepLaundryPanel(false);
+        if (typeof populateSweepAddControls === 'function') populateSweepAddControls();
+        const modal = document.getElementById('checkout-sweep-modal');
+        if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        switchSweepModalMode('hotel');
         return;
       }
       _origOpenSweep(initialZone, focusBatchId);
@@ -2111,6 +2119,7 @@
     setTxt('del-acc-submit', 'deleteConfirmBtn');
     const pwdEl = document.getElementById('del-acc-password');
     if (pwdEl) pwdEl.placeholder = s2t('deletePwdPlaceholder');
+    if (typeof enhanceDepartureChecksRailCard === 'function') enhanceDepartureChecksRailCard();
   }
 
   window.openDeleteAccountModal = function () {
@@ -2247,9 +2256,241 @@
     }, 25000);
   }
 
+  /* ==========================================================================
+     7. SELF-EXPLANATORY DEPARTURE CHECKS RAIL CARD + EMPTY-STATE EXPLAINER
+        Reorders Leaving Home (start) -> Leaving Hotel/Rental (return) with clear
+        2-line labels/subtitles & lets first-time users preview Hotel Room Check.
+     ========================================================================== */
+  const DEPARTURE_CHECKS_I18N = {
+    he: {
+      cardTitle: 'בדיקות לפני יציאה',
+      homeTitle: 'לפני שיוצאים מהבית',
+      homeSub: 'דוד, מזגן, חלונות, זבל ומפתחות',
+      hotelTitle: 'לפני עזיבת המלון / הדירה',
+      hotelSubEmpty: 'סריקת חדר בחזרה — שקעים, כספת ואמבטיה',
+      hotelSubCount: (n) => `${n} פריטים ארוזים לבדיקה בצ׳ק-אאוט`,
+      emptyGuideTitle: 'איך עובדת בדיקת החדר לפני צ׳ק-אאוט?',
+      emptyGuideBody: 'כל פריט שתסמנו כ״נארז״ ברשימת הטיול יופיע כאן אוטומטית לפי אזור בחדר (שקעים ומטענים, ליד המיטה, אמבטיה, ארון, מקרר וכספת) — כדי שבבוקר העזיבה שום מטען, דרכון או בובה לא יישארו מאחור.',
+      emptyGuideCta: 'חזרה לרשימת האריזה',
+    },
+    en: {
+      cardTitle: 'DEPARTURE CHECKS',
+      homeTitle: 'Leaving Home',
+      homeSub: 'AC/boiler, windows, trash & keys',
+      hotelTitle: 'Leaving Hotel / Rental',
+      hotelSubEmpty: 'Return-trip sweep — outlets, safe & bath',
+      hotelSubCount: (n) => `${n} packed ${n === 1 ? 'item' : 'items'} ready for room check`,
+      emptyGuideTitle: 'How Hotel Checkout Check works',
+      emptyGuideBody: 'Items you mark as Packed in your trip list automatically appear here grouped by room zone (Outlets & Chargers, Nightstand, Bathroom, Closet, Fridge, and Safe) — so no charger, passport, or favorite toy gets left behind at checkout.',
+      emptyGuideCta: 'Back to packing list',
+    },
+    ru: {
+      cardTitle: 'ПРОВЕРКИ ПЕРЕД ВЫЕЗДОМ',
+      homeTitle: 'Перед выходом из дома',
+      homeSub: 'Свет, окна, мусор, вода и ключи',
+      hotelTitle: 'Перед выездом из отеля',
+      hotelSubEmpty: 'Обход номера — розетки, сейф, ванная',
+      hotelSubCount: (n) => `${n} собранных вещей для проверки`,
+      emptyGuideTitle: 'Как работает проверка номера перед выездом?',
+      emptyGuideBody: 'Вещи, отмеченные как «Собрано», автоматически появятся здесь по зонам номера (розетки, тумбочка, ванная, шкаф, холодильник и сейф) — чтобы при выезде не забыть зарядки, паспорта или любимую игрушку.',
+      emptyGuideCta: 'Вернуться к списку вещей',
+    },
+    fr: {
+      cardTitle: 'VÉRIFS AVANT DÉPART',
+      homeTitle: 'Avant de quitter la maison',
+      homeSub: 'Volets, clim, poubelles & clés',
+      hotelTitle: 'Avant de quitter l’hôtel',
+      hotelSubEmpty: 'Tour de chambre — prises, coffre, SdB',
+      hotelSubCount: (n) => `${n} article${n === 1 ? '' : 's'} à vérifier au check-out`,
+      emptyGuideTitle: 'Comment fonctionne la vérification de chambre ?',
+      emptyGuideBody: 'Les articles marqués comme Prêts apparaissent ici automatiquement par zone (prises, table de nuit, salle de bain, armoire, frigo et coffre) afin de ne rien oublier au moment du départ.',
+      emptyGuideCta: 'Retour à la liste',
+    },
+    es: {
+      cardTitle: 'CONTROLES DE SALIDA',
+      homeTitle: 'Antes de salir de casa',
+      homeSub: 'Luces, ventanas, basura y llaves',
+      hotelTitle: 'Al dejar el hotel / piso',
+      hotelSubEmpty: 'Revisión al volver — enchufes, caja y baño',
+      hotelSubCount: (n) => `${n} artículo${n === 1 ? '' : 's'} listo${n === 1 ? '' : 's'} para revisar`,
+      emptyGuideTitle: '¿Cómo funciona la revisión de la habitación?',
+      emptyGuideBody: 'Los artículos marcados como Empacados aparecerán aquí automáticamente agrupados por zona (enchufes, mesita, baño, armario, nevera y caja fuerte) para no olvidar cargadores ni pasaportes al hacer el check-out.',
+      emptyGuideCta: 'Volver a la lista',
+    },
+  };
+
+  function dct(key, ...args) {
+    const lang = (typeof currentLang !== 'undefined' && DEPARTURE_CHECKS_I18N[currentLang]) ? currentLang : 'en';
+    const v = DEPARTURE_CHECKS_I18N[lang][key] !== undefined ? DEPARTURE_CHECKS_I18N[lang][key] : DEPARTURE_CHECKS_I18N.en[key];
+    return typeof v === 'function' ? v(...args) : v;
+  }
+
+  function enhanceDepartureChecksRailCard() {
+    const card = document.getElementById('rail-attention-card');
+    const homeBtn = document.getElementById('rail-leave-home-cta');
+    const hotelBtn = document.getElementById('rail-sweep-cta');
+    const titleEl = document.getElementById('rail-attention-title');
+    const iconEl = document.getElementById('rail-attention-icon');
+    const rowsEl = document.getElementById('rail-attention-rows');
+    if (!card || !homeBtn || !hotelBtn) return;
+
+    // 1. Place Leaving Home FIRST (chronologically before trip), Leaving Hotel SECOND (on return)
+    const btnWrap = hotelBtn.parentElement;
+    if (btnWrap && homeBtn.parentElement === btnWrap && btnWrap.firstElementChild !== homeBtn) {
+      btnWrap.insertBefore(homeBtn, hotelBtn);
+      btnWrap.className = 'space-y-2';
+    }
+
+    // 2. Compute live counts & hotel urgency
+    const packedCount = (typeof getSweepItems === 'function') ? getSweepItems().length : 0;
+    const laundryCount = (typeof laundryBatches !== 'undefined' && Array.isArray(laundryBatches)) ? laundryBatches.length : 0;
+    const openLaundry = (typeof laundryBatches !== 'undefined' && Array.isArray(laundryBatches))
+      ? laundryBatches.filter(b => b.status === 'out' || b.status === 'returned').length
+      : 0;
+    const coState = (typeof computeCheckoutState === 'function') ? computeCheckoutState() : { variant: 'unset', diffMins: null, isStalePast: false };
+    const hotelUrgent = openLaundry > 0 || (coState.diffMins !== null && coState.diffMins <= 240 && !coState.isStalePast && coState.variant !== 'ready' && coState.variant !== 'unset');
+
+    // Update neutral card header from "ROOM CHECK" -> "DEPARTURE CHECKS"
+    const isNeutralState = !card.style.borderColor;
+    if (isNeutralState && titleEl) {
+      titleEl.textContent = dct('cardTitle');
+      if (iconEl) iconEl.className = 'fa-solid fa-clipboard-check text-xs';
+    }
+
+    // Hide redundant plain text line when there are no urgent alert rows (each button now explains itself!)
+    if (rowsEl) {
+      const hasActionBtns = rowsEl.querySelector('button') !== null;
+      rowsEl.classList.toggle('hidden', !hasActionBtns);
+    }
+
+    // 3. Render 2-line Leaving Home button
+    const zones = getAllLeaveHomeZones();
+    const lhTotal = zones.reduce((acc, z) => acc + z.tasks.length, 0);
+    const lhChecked = loadLeaveHomeChecked();
+    let lhDone = 0;
+    zones.forEach(z => z.tasks.forEach(tk => { if (lhChecked.has(tk.id)) lhDone++; }));
+    const lhBadgeHtml = lhDone === 0
+      ? ''
+      : (lhDone >= lhTotal && lhTotal > 0)
+        ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)] shrink-0">✓ 100%</span>`
+        : `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] tabular-nums shrink-0">${lhDone}/${lhTotal}</span>`;
+
+    homeBtn.className = 'w-full px-3 py-2.5 rounded-xl bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] flex items-start justify-between gap-2.5 text-start transition-colors group';
+    homeBtn.innerHTML = `
+      <span class="flex items-start gap-2.5 min-w-0 flex-1">
+        <span class="w-7 h-7 rounded-lg bg-[#EEF6F1] dark:bg-[#22C55E]/15 text-[#2F5D46] dark:text-[#4ADE80] flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-house-lock text-[11px]"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-xs font-bold text-[var(--text-primary)] leading-snug">${escapeHtml(dct('homeTitle'))}</span>
+          <span class="block text-[11px] text-[var(--text-muted)] leading-snug mt-0.5">${escapeHtml(dct('homeSub'))}</span>
+        </span>
+      </span>
+      <span class="flex items-center gap-1.5 shrink-0 mt-1">
+        <span id="rail-leave-home-badge" class="${lhBadgeHtml ? '' : 'hidden'}">${lhBadgeHtml}</span>
+        <i class="fa-solid fa-arrow-right rtl:rotate-180 text-[10px] text-[var(--text-faint)] group-hover:text-[var(--text-primary)] transition-colors"></i>
+      </span>
+    `;
+
+    // 4. Render 2-line Leaving Hotel / Rental button (NEVER disabled so new users can explore!)
+    const checkedSweep = (typeof loadSweepCheckedSet === 'function') ? loadSweepCheckedSet() : new Set();
+    const packedItemsList = (typeof getSweepItems === 'function') ? getSweepItems() : [];
+    const sweptCount = packedItemsList.filter(i => checkedSweep.has(i.id)).length;
+    const verifiedLaundry = (typeof laundryBatches !== 'undefined' && Array.isArray(laundryBatches))
+      ? laundryBatches.filter(b => b.status === 'verified_packed').length
+      : 0;
+    const totalHotelTasks = packedCount + laundryCount;
+    const doneHotelTasks = sweptCount + verifiedLaundry;
+    const hotelBadgeHtml = totalHotelTasks === 0
+      ? ''
+      : (doneHotelTasks >= totalHotelTasks)
+        ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] border border-[var(--accent-done-border)] shrink-0">✓ 100%</span>`
+        : doneHotelTasks > 0
+          ? `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] tabular-nums shrink-0">${doneHotelTasks}/${totalHotelTasks}</span>`
+          : '';
+
+    hotelBtn.disabled = false;
+    hotelBtn.className = hotelUrgent
+      ? 'w-full px-3 py-2.5 rounded-xl bg-[#FBF3EF]/80 dark:bg-[#B8522E]/15 hover:bg-[#FBF3EF] dark:hover:bg-[#B8522E]/25 border border-[#B8522E]/40 dark:border-[#F59E0B]/45 flex items-start justify-between gap-2.5 text-start transition-colors group'
+      : 'w-full px-3 py-2.5 rounded-xl bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] flex items-start justify-between gap-2.5 text-start transition-colors group';
+    const hotelSubText = packedCount > 0 ? dct('hotelSubCount', packedCount) : dct('hotelSubEmpty');
+    hotelBtn.innerHTML = `
+      <span class="flex items-start gap-2.5 min-w-0 flex-1">
+        <span class="w-7 h-7 rounded-lg bg-[#FBF3EF] dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FDBA74] flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-door-open text-[11px]"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span id="rail-sweep-cta-label" class="block text-xs font-bold text-[var(--text-primary)] leading-snug">${escapeHtml(dct('hotelTitle'))}</span>
+          <span class="block text-[11px] text-[var(--text-muted)] leading-snug mt-0.5">${escapeHtml(hotelSubText)}</span>
+        </span>
+      </span>
+      <span class="flex items-center gap-1.5 shrink-0 mt-1">
+        ${hotelBadgeHtml}
+        <i class="fa-solid fa-arrow-right rtl:rotate-180 text-[10px] text-[var(--text-faint)] group-hover:text-[var(--text-primary)] transition-colors"></i>
+      </span>
+    `;
+  }
+
+  function injectEmptyHotelSweepExplainer() {
+    const packedCount = (typeof getSweepItems === 'function') ? getSweepItems().length : 0;
+    const laundryCount = (typeof laundryBatches !== 'undefined' && Array.isArray(laundryBatches)) ? laundryBatches.length : 0;
+    if (packedCount > 0 || laundryCount > 0) return;
+    const container = document.getElementById('sweep-zones-container');
+    if (!container || document.getElementById('sweep-empty-explainer')) return;
+    const guide = document.createElement('div');
+    guide.id = 'sweep-empty-explainer';
+    guide.className = 'rounded-2xl bg-[#FBF3EF] dark:bg-[#1A1E27] border border-[#E6C7B8] dark:border-[#F59E0B]/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+    guide.innerHTML = `
+      <div class="flex items-start gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-white dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FDBA74] border border-[#E6C7B8] dark:border-transparent flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-door-open text-sm"></i>
+        </span>
+        <div class="min-w-0">
+          <h4 class="nordic-serif text-sm font-bold text-[var(--text-primary)]">${escapeHtml(dct('emptyGuideTitle'))}</h4>
+          <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">${escapeHtml(dct('emptyGuideBody'))}</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeCheckoutSweepModal()" class="px-3.5 py-2 rounded-xl bg-[#B8522E] hover:bg-[#9E4424] text-white text-xs font-bold whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 transition-colors">
+        <span>${escapeHtml(dct('emptyGuideCta'))}</span>
+        <i class="fa-solid fa-arrow-right rtl:rotate-180 text-[10px]"></i>
+      </button>
+    `;
+    container.prepend(guide);
+  }
+
+  // Wrap renderOverdueLaundryBanner, renderCheckoutSweep, updateLeaveHomeRailBadge, and applyLanguageToDOM
+  if (typeof window.renderOverdueLaundryBanner === 'function' && !window.renderOverdueLaundryBanner._dcWrapped) {
+    const _origBanner = window.renderOverdueLaundryBanner;
+    window.renderOverdueLaundryBanner = function (...args) {
+      const out = _origBanner.apply(this, args);
+      enhanceDepartureChecksRailCard();
+      return out;
+    };
+    window.renderOverdueLaundryBanner._dcWrapped = true;
+  }
+  if (typeof window.renderCheckoutSweep === 'function' && !window.renderCheckoutSweep._dcWrapped) {
+    const _origSweepRender = window.renderCheckoutSweep;
+    window.renderCheckoutSweep = function (...args) {
+      const out = _origSweepRender.apply(this, args);
+      injectEmptyHotelSweepExplainer();
+      enhanceDepartureChecksRailCard();
+      return out;
+    };
+    window.renderCheckoutSweep._dcWrapped = true;
+  }
+  const _origUpdateLhBadge = window.updateLeaveHomeRailBadge;
+  window.updateLeaveHomeRailBadge = function (...args) {
+    if (typeof _origUpdateLhBadge === 'function') _origUpdateLhBadge.apply(this, args);
+    enhanceDepartureChecksRailCard();
+  };
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStage2Enhancements);
+    document.addEventListener('DOMContentLoaded', () => {
+      initStage2Enhancements();
+      enhanceDepartureChecksRailCard();
+    });
   } else {
     initStage2Enhancements();
+    enhanceDepartureChecksRailCard();
   }
 })();
