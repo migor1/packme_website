@@ -1443,6 +1443,193 @@ def test_private_wardrobe_and_daily_outfit_planner_workflow(tmp_path, monkeypatc
         get_settings.cache_clear()
 
 
+def test_ops_analytics_partner_export_and_access_control(tmp_path, monkeypatch):
+    from app.config import get_settings
+    from app.ops_routes import invalidate_ops_cache
+
+    store_dir = tmp_path / "ops_wardrobe_store"
+    store_dir.mkdir(parents=True, exist_ok=True)
+    # Seed 1 deliberate orphaned file to prove orphan detection works accurately
+    orphan_file = store_dir / "users" / "orphan-user" / "wardrobe" / "stale_full.webp"
+    orphan_file.parent.mkdir(parents=True, exist_ok=True)
+    orphan_file.write_bytes(b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 64)
+
+    monkeypatch.setenv("WARDROBE_LOCAL_DIR", str(store_dir))
+    get_settings.cache_clear()
+    invalidate_ops_cache()
+    try:
+        with TestClient(app) as admin_client, TestClient(app) as user_client, TestClient(app) as guest_client:
+            # 1. Guest -> 401 on /api/ops/analytics and 404 on cloaked internal route
+            assert guest_client.get("/api/ops/analytics").status_code == 401
+            assert guest_client.get("/api/ops/partner-export").status_code == 401
+            assert guest_client.get("/api/internal/ops-secret99x/analytics").status_code == 404
+
+            # 2. Admin provisions a real regular user -> regular user gets strict 403 on /api/ops/* and 404 on /api/internal/*
+            assert admin_client.post(
+                "/api/auth/login",
+                json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
+            ).status_code == 200
+            created_user = admin_client.post(
+                "/api/internal/ops-secret99x/users",
+                json={
+                    "email": "real.family@donepacking.app",
+                    "password": "RealUserPass123!",
+                    "display_name": "Real Family",
+                    "role": "user",
+                },
+            )
+            assert created_user.status_code == 201
+            real_user_id = created_user.json()["id"]
+
+            assert user_client.post(
+                "/api/auth/login",
+                json={"email": "real.family@donepacking.app", "password": "RealUserPass123!"},
+            ).status_code == 200
+            assert user_client.patch(
+                "/api/users/me/preferences",
+                json={"language": "he", "dark_mode": True},
+            ).status_code == 200
+            assert user_client.get("/api/ops/analytics").status_code == 403
+            assert user_client.get("/api/ops/partner-export").status_code == 403
+            assert user_client.get("/api/internal/ops-secret99x/analytics").status_code == 404
+
+            # 3. Real user creates 2 real trips (returning user!), 1 test trip, garments + deduplicated outfits, To Buy items, share link & events
+            t1 = user_client.post(
+                "/api/trips",
+                json={
+                    "title": "Greece Summer Family",
+                    "destination": "Crete, Greece",
+                    "start_date": "2027-07-10",
+                    "end_date": "2027-07-15",
+                    "seed_defaults": False,
+                },
+            ).json()
+            t2 = user_client.post(
+                "/api/trips",
+                json={
+                    "title": "Rome Long Weekend",
+                    "destination": "  crete, greece  ",
+                    "start_date": "2027-07-22",
+                    "end_date": "2027-07-25",
+                    "seed_defaults": False,
+                },
+            ).json()
+            # A test trip that MUST be excluded when exclude_test=true
+            user_client.post(
+                "/api/trips",
+                json={"title": "Test Sandbox Trip", "destination": "Test City", "seed_defaults": False},
+            )
+
+            user_client.patch(
+                f"/api/trips/{t1['id']}",
+                json={"travelers": [{"name": "Mom", "color": "#B8522E"}, {"name": "Dad", "color": "#2563EB"}]},
+            )
+
+            # Add private item note & garment -> MUST NEVER appear in partner export!
+            user_client.post(
+                f"/api/trips/{t1['id']}/items",
+                json={"text": "Passport", "category": "flight", "note": "SUPER_SECRET_HOME_ALARM_CODE_9988"},
+            )
+            g1 = user_client.post("/api/wardrobe/items", json={"name": "Satin Skirt", "category": "bottom"}).json()
+            g2 = user_client.post("/api/wardrobe/items", json={"name": "Tan Sandals", "category": "shoes"}).json()
+            # Assign Sandals to 2 outfits + Skirt to 1 outfit -> 3 slots, 2 unique garments => 1 redundant item prevented!
+            user_client.post(
+                f"/api/trips/{t1['id']}/outfits",
+                json={"day_index": 1, "occasion": "Morning", "wardrobe_item_ids": [g2["id"]]},
+            )
+            user_client.post(
+                f"/api/trips/{t1['id']}/outfits",
+                json={"day_index": 1, "occasion": "Dinner", "wardrobe_item_ids": [g1["id"], g2["id"]]},
+            )
+
+            # Add normalized To Buy duplicates across 2 trips ("Kids Sunscreen " vs "kids   sunscreen")
+            s1 = user_client.post(
+                f"/api/trips/{t1['id']}/shopping-items",
+                json={"title": "Kids Sunscreen ", "store": "Pharmacy", "category": "toiletries"},
+            ).json()
+            user_client.patch(f"/api/shopping-items/{s1['id']}", json={"status": "bought"})
+            user_client.post(
+                f"/api/trips/{t2['id']}/shopping-items",
+                json={"title": "kids   sunscreen", "store": "Pharmacy", "category": "toiletries"},
+            )
+
+            # Share link opened by guest -> logs share_link_opened server-side
+            sh = user_client.post(
+                f"/api/trips/{t1['id']}/share-links",
+                json={"scope_type": "checklist", "label": "Partner"},
+            ).json()
+            assert guest_client.get(f"/api/shared/{sh['token']}").status_code == 200
+
+            # Lightweight fire-and-forget ops events
+            assert user_client.post(
+                "/api/events",
+                json={"event_name": "app_visited", "session_id": "s1", "props": {"device": "mobile", "lang": "he", "theme": "dark"}},
+            ).status_code == 202
+            assert user_client.post(
+                "/api/events",
+                json={"event_name": "demo_played", "session_id": "s1", "props": {"lang": "he"}},
+            ).status_code == 202
+            assert user_client.post(
+                "/api/events",
+                json={"event_name": "demo_completed", "session_id": "s1", "props": {"lang": "he"}},
+            ).status_code == 202
+            assert user_client.post(
+                "/api/events",
+                json={"event_name": "invalid_event_name", "props": {}},
+            ).status_code == 400
+
+            # 4. Admin fetches analytics with exclude_test=true (excludes admin + Test Sandbox Trip!)
+            an_res = admin_client.get("/api/ops/analytics?range=30d&exclude_test=true&force=true")
+            assert an_res.status_code == 200
+            an = an_res.json()
+            assert an["meta"]["exclude_test"] is True
+            assert an["meta"]["hidden_admin_test_users"] >= 1
+            assert an["meta"]["hidden_admin_test_trips"] >= 1
+            assert an["kpis"]["total_users"] == 1
+            assert an["kpis"]["returning_users_count"] == 1
+            assert an["kpis"]["returning_users_pct"] == 100.0
+            assert an["kpis"]["shared_links_range"] == 1
+            assert an["kpis"]["shared_link_unique_opens"] >= 1
+            # Deduplication value check
+            cl = an["funnels"]["closet_outfits"]
+            assert cl["total_outfit_garment_slots"] == 3
+            assert cl["unique_packed_garments"] == 2
+            assert cl["redundant_items_prevented"] == 1
+            # Demo tour & device split tracked accurately
+            assert an["funnels"]["demo_tour"]["played"] == 1
+            assert an["funnels"]["demo_tour"]["completion_rate_pct"] == 100.0
+            assert an["growth"]["device_breakdown"]["tracked"] is True
+            assert an["growth"]["device_breakdown"]["mobile"] == 1
+            # Normalized To Buy item merged across both trips (2 trips, 50% bought)
+            top_tb = an["b2b"]["top_tobuy_items"]
+            sun = next(r for r in top_tb if r["item_name"].lower() == "kids sunscreen")
+            assert sun["trips_added"] == 2
+            assert sun["pct_bought"] == 50.0
+            # Normalized Destination merged ("Crete, Greece" + "  crete, greece  " = 2)
+            dest = next(d for d in an["b2b"]["top_destinations"] if d["destination"].lower() == "crete, greece")
+            assert dest["trip_count"] == 2
+            # Infra stats + exact orphan detection (1 seeded orphan file!)
+            assert an["infra"]["database"]["table_counts"]["ops_events"] >= 4
+            assert an["infra"]["storage"]["orphan_count"] == 1
+
+            # 5. Partner exports (JSON, CSV, Markdown) MUST contain ZERO PII, emails, user IDs, photos, or private notes
+            for fmt in ("json", "csv", "markdown"):
+                exp = admin_client.get(f"/api/ops/partner-export?range=30d&exclude_test=true&format={fmt}")
+                assert exp.status_code == 200
+                body_text = exp.text
+                assert "real.family@donepacking.app" not in body_text
+                assert "admin@donepacking.app" not in body_text
+                assert real_user_id not in body_text
+                assert "SUPER_SECRET_HOME_ALARM_CODE_9988" not in body_text
+                assert "/api/wardrobe/media/" not in body_text
+                assert "Kids Sunscreen" in body_text or "kids sunscreen" in body_text.lower()
+    finally:
+        monkeypatch.delenv("WARDROBE_LOCAL_DIR", raising=False)
+        get_settings.cache_clear()
+        invalidate_ops_cache()
+
+
+
 
 
 

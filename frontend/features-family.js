@@ -937,6 +937,13 @@
     if (typeof playStatusSound === 'function') playStatusSound(nextOn ? 'packed' : 'pending');
     renderLeaveHomeCheck();
     updateLeaveHomeRailBadge();
+    if (nextOn && typeof window.dpTrackEvent === 'function') {
+      const allTasks = getLeaveHomeAllTasks();
+      const doneNow = allTasks.filter(tk => checked.has(tk.id)).length;
+      if (allTasks.length > 0 && doneNow === allTasks.length) {
+        window.dpTrackEvent('checkout_sweep_completed', { mode: 'home' });
+      }
+    }
   };
 
   window.handleAddCustomLeaveHomeTask = function (e) {
@@ -2646,11 +2653,10 @@
     btn.id = 'login-tour-trigger-btn';
     btn.type = 'button';
     btn.setAttribute('onclick', 'openIntroTourModal()');
-    btn.className = 'hidden items-center gap-2.5 px-4 py-2 rounded-full bg-[#2F5D46] hover:bg-[#244A37] dark:bg-[#22C55E] dark:hover:bg-[#16A34A] text-white dark:text-[#0E1014] shadow-[0_6px_18px_rgba(47,93,70,0.30)] hover:shadow-[0_8px_22px_rgba(47,93,70,0.40)] ring-2 ring-[#2F5D46]/20 hover:ring-[#2F5D46]/35 dark:ring-[#22C55E]/25 text-[13px] font-bold tracking-tight transition-all shrink-0 cursor-pointer group hover:-translate-y-[1px]';
+    btn.className = 'hidden items-center gap-2 px-4 py-2 rounded-full bg-[#2F5D46] hover:bg-[#244A37] dark:bg-[#22C55E] dark:hover:bg-[#16A34A] text-white dark:text-[#0E1014] shadow-[0_2px_8px_rgba(0,0,0,0.12)] hover:shadow-[0_3px_10px_rgba(0,0,0,0.16)] text-[13px] font-bold tracking-tight transition-all shrink-0 cursor-pointer group hover:-translate-y-[1px]';
     btn.innerHTML = `
-      <span class="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/20 dark:bg-black/15 shrink-0">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/40 dark:bg-black/25 opacity-60" style="animation-duration: 2.6s;"></span>
-        <i class="fa-solid fa-play text-[10px] translate-x-[0.5px] relative"></i>
+      <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 dark:bg-black/15 shrink-0">
+        <i class="fa-solid fa-play text-[9.5px] translate-x-[0.5px]"></i>
       </span>
       <span id="login-tour-btn-label"></span>
     `;
@@ -2673,10 +2679,51 @@
     bar.classList.remove('hidden');
     const langCode = _tourConfig.lang || 'en';
     const meta = TOUR_LANGS.find(l => l.code === langCode) || { dir: 'ltr' };
+    const isRtl = meta.dir === 'rtl';
+    bar.dir = meta.dir;
+    bar.className = `px-4 sm:px-6 py-3 bg-[#1C1F26] text-[#F8FAFC] border-t border-white/10 min-h-[54px] flex items-center ${isRtl ? 'justify-start text-right' : 'justify-center text-center'}`;
     txt.dir = meta.dir;
     txt.lang = langCode;
+    txt.className = `text-sm sm:text-[15px] font-medium leading-snug ${isRtl ? 'w-full text-right' : 'max-w-2xl text-center'}`;
     txt.textContent = text || tourT('loadingCue');
     txt.classList.toggle('opacity-65', !text);
+  }
+
+  function formatTourTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateTourTransportUI() {
+    const video = document.getElementById('intro-tour-video');
+    const playIcon = document.getElementById('intro-tour-play-icon');
+    const timeEl = document.getElementById('intro-tour-time');
+    const rangeEl = document.getElementById('intro-tour-scrubber');
+    const fsIcon = document.getElementById('intro-tour-fs-icon');
+    if (!video) return;
+    const playing = !video.paused && !video.ended;
+    if (playIcon) {
+      playIcon.className = playing
+        ? 'fa-solid fa-pause text-xs'
+        : 'fa-solid fa-play text-xs translate-x-[0.5px]';
+    }
+    const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    if (timeEl) {
+      timeEl.textContent = `${formatTourTime(cur)} / ${formatTourTime(dur)}`;
+    }
+    if (rangeEl && !rangeEl._dragging) {
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+      rangeEl.value = String(pct.toFixed(2));
+      rangeEl.style.background = `linear-gradient(to right, #22C55E 0%, #22C55E ${pct}%, rgba(255,255,255,0.22) ${pct}%, rgba(255,255,255,0.22) 100%)`;
+    }
+    if (fsIcon) {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fsIcon.className = isFs ? 'fa-solid fa-compress text-xs' : 'fa-solid fa-expand text-xs';
+    }
   }
 
   function updateTourControlPills() {
@@ -2685,23 +2732,24 @@
       if (!el) return;
       const act = _tourConfig.lang === l.code;
       el.className = act
-        ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#B8522E] text-white transition-colors'
-        : 'px-2 py-0.5 rounded-md text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors';
+        ? 'inline-flex items-center justify-center h-6 px-2 rounded-md text-[11px] font-bold leading-none bg-[#B8522E] text-white transition-colors'
+        : 'inline-flex items-center justify-center h-6 px-2 rounded-md text-[11px] font-semibold leading-none text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors';
     });
     const ccBtn = document.getElementById('intro-tour-cc-btn');
     if (ccBtn) {
       ccBtn.setAttribute('aria-pressed', _tourConfig.captionsOn ? 'true' : 'false');
       ccBtn.className = _tourConfig.captionsOn
-        ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-[#2F5D46] text-white inline-flex items-center gap-1 transition-colors'
-        : 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors';
+        ? 'inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold leading-none bg-[#2F5D46] text-white transition-colors'
+        : 'inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold leading-none bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors';
     }
     const muteBtn = document.getElementById('intro-tour-mute-btn');
     const muteIcon = document.getElementById('intro-tour-mute-icon');
     if (muteBtn && muteIcon) {
       muteBtn.setAttribute('aria-pressed', _tourConfig.audioMuted ? 'true' : 'false');
+      muteBtn.title = tourT('muteTitle');
       muteIcon.className = _tourConfig.audioMuted
-        ? 'fa-solid fa-volume-xmark text-xs text-rose-500'
-        : 'fa-solid fa-volume-high text-xs text-[#2F5D46] dark:text-[#4ADE80]';
+        ? 'fa-solid fa-volume-xmark text-xs text-rose-400'
+        : 'fa-solid fa-volume-high text-xs text-white';
     }
   }
 
@@ -2725,7 +2773,8 @@
     renderTourSubtitleBar(activeCueText);
   }
 
-  const TOUR_MEDIA_VER = '4';
+  const TOUR_MEDIA_VER = '5';
+  let _tourAudioSeq = 0;
 
   function withMediaVer(url) {
     if (!url) return url;
@@ -2738,24 +2787,30 @@
     if (!video || !audio) return;
     const src = withMediaVer(`${getTourMediaBase()}/tour-audio-${langCode}.mp3`);
     if (audio.dataset.loadedSrc === src) {
-      audio.muted = video.muted || _tourConfig.audioMuted;
-      audio.volume = video.volume;
+      audio.muted = _tourConfig.audioMuted;
+      audio.volume = 1;
       return;
     }
+    const mySeq = ++_tourAudioSeq;
     const wasPlaying = resumeIfPlaying && !video.paused && !video.ended;
     const targetTime = video.currentTime || 0;
-    audio.pause();
+    try { audio.pause(); } catch (_) {}
     audio.dataset.loadedSrc = src;
     audio.src = src;
-    audio.muted = video.muted || _tourConfig.audioMuted;
-    audio.volume = video.volume;
+    audio.muted = _tourConfig.audioMuted;
+    audio.volume = 1;
     audio.playbackRate = video.playbackRate || 1;
     const onReady = () => {
+      if (mySeq !== _tourAudioSeq) return;
+      const modal = document.getElementById('intro-tour-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
       try {
-        if (Math.abs((audio.currentTime || 0) - (video.currentTime || targetTime)) > 0.15) {
-          audio.currentTime = video.currentTime || targetTime;
+        const desired = Number.isFinite(video.currentTime) ? video.currentTime : targetTime;
+        if (Math.abs((audio.currentTime || 0) - desired) > 0.15) {
+          audio.currentTime = desired;
         }
       } catch (_) {}
+      audio.muted = _tourConfig.audioMuted;
       if (wasPlaying && !video.paused && !video.ended) {
         const p = audio.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -2779,12 +2834,35 @@
     syncActiveTrackCue();
   };
 
-  window.toggleIntroTourMute = function () {
+  window.toggleIntroTourPlay = function () {
     const video = document.getElementById('intro-tour-video');
+    if (!video) return;
+    if (video.paused || video.ended) {
+      if (video.ended) video.currentTime = 0;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else {
+      video.pause();
+    }
+    updateTourTransportUI();
+  };
+
+  window.toggleIntroTourFullscreen = function () {
+    const stage = document.getElementById('intro-tour-stage') || document.getElementById('intro-tour-video');
+    if (!stage) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch?.(() => {});
+    } else {
+      const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (req) req.call(stage).catch?.(() => {});
+    }
+  };
+
+  window.toggleIntroTourMute = function () {
     const audio = document.getElementById('intro-tour-audio');
     const nextMuted = !_tourConfig.audioMuted;
     _tourConfig.audioMuted = nextMuted;
-    if (video) video.muted = nextMuted;
     if (audio) audio.muted = nextMuted;
     // Automatically ensure captions stay visible whenever user mutes audio!
     if (nextMuted && !_tourConfig.captionsOn) {
@@ -2797,6 +2875,7 @@
   function bindVideoAudioSync(video, audio) {
     if (!video || !audio || video.dataset.audioSynced === '1') return;
     video.dataset.audioSynced = '1';
+    video.muted = true; // MP4 holds only silent dummy track; all narration comes from synced <audio>
 
     video.addEventListener('play', () => {
       loadTourAudioForLang(_tourConfig.lang, false);
@@ -2805,19 +2884,25 @@
           audio.currentTime = video.currentTime;
         }
       } catch (_) {}
-      audio.volume = video.volume;
-      audio.muted = video.muted || _tourConfig.audioMuted;
+      audio.volume = 1;
+      audio.muted = _tourConfig.audioMuted;
       audio.playbackRate = video.playbackRate || 1;
       const p = audio.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
+      updateTourTransportUI();
     });
 
     video.addEventListener('pause', () => {
       try { audio.pause(); } catch (_) {}
+      updateTourTransportUI();
     });
 
     video.addEventListener('ended', () => {
       try { audio.pause(); } catch (_) {}
+      updateTourTransportUI();
+      if (typeof window.dpTrackEvent === 'function') {
+        window.dpTrackEvent('demo_completed', { lang: _tourConfig.lang || 'en' });
+      }
     });
 
     video.addEventListener('waiting', () => {
@@ -2834,6 +2919,7 @@
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
       } catch (_) {}
+      updateTourTransportUI();
     });
 
     const alignTime = () => {
@@ -2850,28 +2936,20 @@
         const p = audio.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
       }
+      updateTourTransportUI();
     });
 
+    video.addEventListener('loadedmetadata', updateTourTransportUI);
+    video.addEventListener('durationchange', updateTourTransportUI);
     video.addEventListener('timeupdate', () => {
       if (!video.paused && !audio.paused && Math.abs((audio.currentTime || 0) - video.currentTime) > 0.28) {
         try { audio.currentTime = video.currentTime; } catch (_) {}
       }
+      updateTourTransportUI();
     });
 
     video.addEventListener('ratechange', () => {
       audio.playbackRate = video.playbackRate || 1;
-    });
-
-    video.addEventListener('volumechange', () => {
-      const isMutedNow = Boolean(video.muted || video.volume === 0);
-      _tourConfig.audioMuted = isMutedNow;
-      audio.volume = video.volume;
-      audio.muted = video.muted;
-      if (isMutedNow && !_tourConfig.captionsOn) {
-        _tourConfig.captionsOn = true;
-        syncActiveTrackCue();
-      }
-      updateTourControlPills();
     });
   }
 
@@ -2891,26 +2969,38 @@
             <h3 id="intro-tour-title" class="nordic-serif text-sm sm:text-base font-bold text-[var(--text-primary)] truncate"></h3>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <div class="inline-flex items-center gap-0.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-lg px-1.5 py-1">
-              <span id="intro-tour-lang-label" class="text-[10.5px] font-semibold text-[var(--text-muted)] mx-1 hidden sm:inline"></span>
+            <div class="inline-flex items-center gap-1 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-lg px-2 py-0.5">
+              <span id="intro-tour-lang-label" class="inline-flex items-center h-6 text-[11px] font-semibold leading-none text-[var(--text-muted)] me-0.5 hidden sm:inline-flex"></span>
               ${TOUR_LANGS.map(l => `<button type="button" id="intro-tour-lang-${l.code}" onclick="setIntroTourLang('${l.code}')">${l.label}</button>`).join('')}
             </div>
-            <button type="button" id="intro-tour-mute-btn" onclick="toggleIntroTourMute()" class="w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--bg-surface-hover)] transition-colors">
-              <i id="intro-tour-mute-icon" class="fa-solid fa-volume-high text-xs"></i>
-            </button>
             <button type="button" id="intro-tour-cc-btn" onclick="toggleIntroTourCaptions()">
               <i class="fa-regular fa-closed-captioning text-xs"></i>
               <span id="intro-tour-cc-text"></span>
             </button>
-            <button type="button" onclick="closeIntroTourModal()" aria-label="Close" class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">
+            <button type="button" onclick="closeIntroTourModal()" aria-label="Close" class="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">
               <i class="fa-solid fa-xmark text-sm"></i>
             </button>
           </div>
         </div>
 
-        <div class="bg-[#111318] relative">
-          <video id="intro-tour-video" class="w-full aspect-video max-h-[66vh] block bg-[#FAF8F4]" controls playsinline preload="none" crossorigin="anonymous"></video>
+        <div id="intro-tour-stage" class="bg-[#111318] relative group select-none">
+          <video id="intro-tour-video" onclick="toggleIntroTourPlay()" class="w-full aspect-video max-h-[64vh] block bg-[#FAF8F4] cursor-pointer" muted playsinline preload="none" crossorigin="anonymous"></video>
           <audio id="intro-tour-audio" preload="none" crossorigin="anonymous"></audio>
+
+          <!-- Sleek Single Unified Bottom Control Bar (no duplicate native audio controls!) -->
+          <div dir="ltr" class="px-3.5 sm:px-4 py-2 bg-[#14171D]/95 border-t border-white/10 flex items-center gap-3 text-white">
+            <button type="button" id="intro-tour-play-btn" onclick="toggleIntroTourPlay()" aria-label="Play or pause" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
+              <i id="intro-tour-play-icon" class="fa-solid fa-play text-xs translate-x-[0.5px]"></i>
+            </button>
+            <span id="intro-tour-time" class="font-mono text-[11px] font-medium text-white/85 tabular-nums shrink-0 min-w-[74px]">0:00 / 1:14</span>
+            <input id="intro-tour-scrubber" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" class="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-[#22C55E]" style="background:rgba(255,255,255,0.22);" />
+            <button type="button" id="intro-tour-mute-btn" onclick="toggleIntroTourMute()" aria-label="Mute or unmute" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
+              <i id="intro-tour-mute-icon" class="fa-solid fa-volume-high text-xs text-white"></i>
+            </button>
+            <button type="button" id="intro-tour-fs-btn" onclick="toggleIntroTourFullscreen()" aria-label="Toggle fullscreen" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
+              <i id="intro-tour-fs-icon" class="fa-solid fa-expand text-xs"></i>
+            </button>
+          </div>
         </div>
 
         <div id="intro-tour-subtitle-bar" class="px-4 sm:px-6 py-3 bg-[#1C1F26] text-[#F8FAFC] border-t border-white/10 min-h-[54px] flex items-center justify-center text-center">
@@ -2924,12 +3014,38 @@
     `;
     document.body.appendChild(modal);
 
-    document.addEventListener('fullscreenchange', syncActiveTrackCue);
-    document.addEventListener('webkitfullscreenchange', syncActiveTrackCue);
+    const scrubber = document.getElementById('intro-tour-scrubber');
+    if (scrubber) {
+      const seekFromRange = () => {
+        const video = document.getElementById('intro-tour-video');
+        const audio = document.getElementById('intro-tour-audio');
+        if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+        const pct = Math.min(100, Math.max(0, parseFloat(scrubber.value) || 0));
+        const target = (pct / 100) * video.duration;
+        video.currentTime = target;
+        if (audio) { try { audio.currentTime = target; } catch (_) {} }
+        scrubber.style.background = `linear-gradient(to right, #22C55E 0%, #22C55E ${pct}%, rgba(255,255,255,0.22) ${pct}%, rgba(255,255,255,0.22) 100%)`;
+        const timeEl = document.getElementById('intro-tour-time');
+        if (timeEl) timeEl.textContent = `${formatTourTime(target)} / ${formatTourTime(video.duration)}`;
+      };
+      scrubber.addEventListener('pointerdown', () => { scrubber._dragging = true; });
+      scrubber.addEventListener('pointerup', () => { scrubber._dragging = false; });
+      scrubber.addEventListener('input', seekFromRange);
+      scrubber.addEventListener('change', () => { scrubber._dragging = false; seekFromRange(); });
+    }
+
+    document.addEventListener('fullscreenchange', () => { syncActiveTrackCue(); updateTourTransportUI(); });
+    document.addEventListener('webkitfullscreenchange', () => { syncActiveTrackCue(); updateTourTransportUI(); });
     document.addEventListener('keydown', (e) => {
+      const m = document.getElementById('intro-tour-modal');
+      if (!m || m.classList.contains('hidden')) return;
       if (e.key === 'Escape') {
-        const m = document.getElementById('intro-tour-modal');
-        if (m && !m.classList.contains('hidden')) window.closeIntroTourModal();
+        window.closeIntroTourModal();
+      } else if (e.key === ' ' && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        window.toggleIntroTourPlay();
+      } else if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        window.toggleIntroTourMute();
       }
     });
     return modal;
@@ -2940,7 +3056,7 @@
     const audio = document.getElementById('intro-tour-audio');
     if (!video || !_tourConfig.videoUrl || video.dataset.hydrated === _tourConfig.videoUrl) return;
     video.dataset.hydrated = _tourConfig.videoUrl;
-    if (_tourConfig.posterUrl) video.setAttribute('poster', _tourConfig.posterUrl);
+    if (_tourConfig.posterUrl) video.setAttribute('poster', withMediaVer(_tourConfig.posterUrl));
     const mediaBase = getTourMediaBase();
     video.innerHTML = `
       <source src="${escapeHtml(withMediaVer(_tourConfig.videoUrl))}" type="video/mp4" />
@@ -2953,6 +3069,7 @@
         tr.oncuechange = syncActiveTrackCue;
       }
       syncActiveTrackCue();
+      updateTourTransportUI();
     };
     video.addEventListener('loadedmetadata', wireTracks, { once: true });
     video.load();
@@ -2978,25 +3095,38 @@
     const audio = document.getElementById('intro-tour-audio');
     if (video) {
       try {
-        video.muted = _tourConfig.audioMuted;
+        video.muted = true;
         video.currentTime = 0;
         if (audio) {
           audio.muted = _tourConfig.audioMuted;
-          audio.volume = video.volume;
+          audio.volume = 1;
           audio.currentTime = 0;
         }
         const p = video.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
+        updateTourTransportUI();
+        if (typeof window.dpTrackEvent === 'function') {
+          window.dpTrackEvent('demo_played', { lang: preferred });
+        }
       } catch (_) {}
     }
   };
 
   window.closeIntroTourModal = function () {
+    _tourAudioSeq++;
     const modal = document.getElementById('intro-tour-modal');
     const video = document.getElementById('intro-tour-video');
     const audio = document.getElementById('intro-tour-audio');
-    if (video) { try { video.pause(); } catch (_) {} }
-    if (audio) { try { audio.pause(); } catch (_) {} }
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
+    }
+    if (video) {
+      try { video.pause(); video.currentTime = 0; } catch (_) {}
+    }
+    if (audio) {
+      try { audio.pause(); audio.currentTime = 0; } catch (_) {}
+    }
+    updateTourTransportUI();
     if (modal) {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -3037,15 +3167,76 @@
     window.applyLanguageToDOM._tourWrapped = true;
   }
 
+  // =========================================================================
+  // PRIVACY-SAFE LIGHTWEIGHT EVENT INSTRUMENTATION (non-blocking, zero PII)
+  // =========================================================================
+  function getAnonymousSessionId() {
+    try {
+      let sid = sessionStorage.getItem('dp_anon_sid');
+      if (!sid) {
+        sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+        sessionStorage.setItem('dp_anon_sid', sid);
+      }
+      return sid;
+    } catch (_) {
+      return 'sess';
+    }
+  }
+
+  window.dpTrackEvent = function (eventName, props = {}) {
+    try {
+      const payload = JSON.stringify({
+        event_name: eventName,
+        session_id: getAnonymousSessionId(),
+        props: props || {},
+      });
+      fetch('/api/events', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
+        body: payload,
+      }).catch(() => {});
+    } catch (_) {}
+  };
+
+  function trackSessionVisitOnce() {
+    try {
+      if (sessionStorage.getItem('dp_visit_logged_v1') === '1') return;
+      sessionStorage.setItem('dp_visit_logged_v1', '1');
+    } catch (_) {}
+    const isMob = window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const langVal = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : (localStorage.getItem('packme_lang') || 'he');
+    const isDark = document.documentElement.classList.contains('dark');
+    window.dpTrackEvent('app_visited', {
+      device: isMob ? 'mobile' : 'desktop',
+      lang: langVal,
+      theme: isDark ? 'dark' : 'light',
+    });
+  }
+
+  if (typeof window.finishCheckoutSweep === 'function' && !window.finishCheckoutSweep._opsTracked) {
+    const _origFinishSweep = window.finishCheckoutSweep;
+    window.finishCheckoutSweep = function (...args) {
+      window.dpTrackEvent('checkout_sweep_completed', { mode: 'hotel' });
+      return _origFinishSweep.apply(this, args);
+    };
+    window.finishCheckoutSweep._opsTracked = true;
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initStage2Enhancements();
       enhanceDepartureChecksRailCard();
       initIntroTourConfig();
+      setTimeout(trackSessionVisitOnce, 600);
     });
   } else {
     initStage2Enhancements();
     enhanceDepartureChecksRailCard();
     initIntroTourConfig();
+    setTimeout(trackSessionVisitOnce, 600);
   }
 })();

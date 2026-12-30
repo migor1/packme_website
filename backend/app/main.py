@@ -124,6 +124,12 @@ from app.seed import (
 )
 from app.storage import wardrobe_storage
 from app.wardrobe_routes import router as wardrobe_router
+from app.ops_routes import (
+    is_admin_or_test_user,
+    record_5xx_error,
+    record_ops_event,
+    router as ops_router,
+)
 
 CATEGORY_ORDER = ["clothing", "electronics", "toiletries", "flight"]
 
@@ -218,11 +224,18 @@ app = FastAPI(
     openapi_url="/openapi.json" if _expose_docs else None,
 )
 app.include_router(wardrobe_router)
+app.include_router(ops_router)
 
 
 @app.middleware("http")
 async def add_env_robots_header(request: Request, call_next):
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        record_5xx_error(request.method, request.url.path, 500)
+        raise
+    if response.status_code >= 500:
+        record_5xx_error(request.method, request.url.path, response.status_code)
     if get_settings().app_env.lower() != "prod" and "x-robots-tag" not in response.headers:
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
@@ -3142,9 +3155,16 @@ def revoke_single_share_link(
 
 
 @app.get("/api/shared/{token}", response_model=SharedTripPayloadResponse)
-def get_shared_trip_view(token: str, response: Response, db: Session = Depends(get_db)):
+def get_shared_trip_view(token: str, request: Request, response: Response, db: Session = Depends(get_db)):
     link = _get_valid_share_link_or_404(db, token)
     link.last_accessed_at = utcnow()
+    record_ops_event(
+        db,
+        "share_link_opened",
+        session_seed=f"{token}:{request.headers.get('user-agent', '')[:60]}",
+        is_admin_or_test=is_admin_or_test_user(link.user),
+        props={"scope_type": link.scope_type},
+    )
     db.commit()
 
     trip = link.trip

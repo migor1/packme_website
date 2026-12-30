@@ -214,5 +214,69 @@ class WardrobeStorage:
             except Exception:
                 pass
 
+    def collect_storage_stats(self, referenced_keys: set[str]) -> dict:
+        """Audit wardrobe object storage usage and orphaned files (cached by caller)."""
+        norm_refs = {k.strip().lstrip("/") for k in referenced_keys if k and k.strip()}
+        total_files = 0
+        total_bytes = 0
+        largest_bytes = 0
+        orphan_count = 0
+        main_sizes: list[int] = []
+        error_msg: str | None = None
+
+        if self.backend == "s3":
+            try:
+                settings = get_settings()
+                client = self._s3_client()
+                paginator = client.get_paginator("list_objects_v2")
+                for page in paginator.paginate(Bucket=settings.wardrobe_s3_bucket.strip(), Prefix="users/"):
+                    for obj in page.get("Contents", []) or []:
+                        key = str(obj.get("Key") or "").lstrip("/")
+                        size = int(obj.get("Size") or 0)
+                        total_files += 1
+                        total_bytes += size
+                        if size > largest_bytes:
+                            largest_bytes = size
+                        if "_thumb." not in key:
+                            main_sizes.append(size)
+                        if key not in norm_refs:
+                            orphan_count += 1
+            except Exception as exc:
+                error_msg = str(exc)[:180]
+        else:
+            try:
+                root = self._local_root().resolve()
+                if root.exists():
+                    for p in root.rglob("*"):
+                        if not p.is_file():
+                            continue
+                        rel = p.relative_to(root).as_posix()
+                        size = p.stat().st_size
+                        total_files += 1
+                        total_bytes += size
+                        if size > largest_bytes:
+                            largest_bytes = size
+                        if "_thumb." not in rel:
+                            main_sizes.append(size)
+                        if rel not in norm_refs:
+                            orphan_count += 1
+            except Exception as exc:
+                error_msg = str(exc)[:180]
+
+        avg_kb = round((sum(main_sizes) / len(main_sizes)) / 1024.0, 1) if main_sizes else (
+            round((total_bytes / total_files) / 1024.0, 1) if total_files else 0.0
+        )
+        return {
+            "backend": self.backend,
+            "total_files": total_files,
+            "total_bytes": total_bytes,
+            "total_mb": round(total_bytes / (1024.0 * 1024.0), 2),
+            "avg_image_kb": avg_kb,
+            "largest_image_kb": round(largest_bytes / 1024.0, 1),
+            "orphan_count": orphan_count,
+            "audited_at": datetime.now(timezone.utc).isoformat(),
+            "error": error_msg,
+        }
+
 
 wardrobe_storage = WardrobeStorage()

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
-  <title>DonePacking • Operations Console</title>
+  <title>DonePacking • Operations & Partner Analytics</title>
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,220 +41,523 @@
   </script>
 
   <style>
+    :root {
+      --outfit-primary: #7C3AED;
+      --outfit-soft: #F5F3FF;
+      --outfit-border: #DDD6FE;
+      --outfit-text: #5B21B6;
+    }
+    html.dark {
+      --outfit-primary: #8B5CF6;
+      --outfit-soft: rgba(139, 92, 246, 0.14);
+      --outfit-border: rgba(167, 139, 250, 0.35);
+      --outfit-text: #C4B5FD;
+    }
     body { font-family: 'Inter', 'Heebo', 'Rubik', sans-serif; }
     html:not(.dark) .nordic-serif { font-family: 'Fraunces', 'Heebo', 'Rubik', Georgia, serif; letter-spacing: -0.015em; }
+    [dir="rtl"] .tracking-wider, [dir="rtl"] .tracking-wide { letter-spacing: 0 !important; }
     html.dark .bg-teal-600 { background-color: #FFFFFF !important; color: #0E1014 !important; }
     html.dark .bg-teal-600:hover { background-color: #E2E8F0 !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 767px) {
+      .scroll-fade-x {
+        -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+      }
+      [dir="rtl"] .scroll-fade-x {
+        -webkit-mask-image: linear-gradient(to left, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to left, #000 92%, transparent 100%);
+      }
+    }
+    .ops-v-soft {
+      background-color: var(--outfit-soft);
+      border-color: var(--outfit-border);
+      color: var(--outfit-text);
+    }
   </style>
 </head>
 <body class="bg-[#FAF8F4] dark:bg-[#0E1014] text-[#2F3631] dark:text-[#F8FAFC] min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Deep Sea Top Header -->
+  <!-- Deep Forest Sage Top Header -->
   <header class="sticky top-0 z-40 bg-[#264D3A] dark:bg-[#15181F] text-white border-b border-white/10 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img src="/icons/icon.svg" alt="DonePacking" class="w-10 h-10 rounded-xl ring-1 ring-white/20" />
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 dir="ltr" class="nordic-serif text-xl font-bold tracking-tight">DonePacking<span class="text-[#B8522E]">.</span></h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#22C55E]/20 text-[#22C55E] border border-[#22C55E]/40 uppercase" id="env-badge">OPS</span>
+    <div class="max-w-7xl mx-auto px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="/icons/icon.svg" alt="DonePacking" class="w-9 h-9 rounded-xl ring-1 ring-white/20 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h1 dir="ltr" class="nordic-serif text-lg sm:text-xl font-bold tracking-tight">DonePacking<span class="text-[#B8522E]">.</span></h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#22C55E]/20 text-[#86EFAC] border border-[#22C55E]/40 uppercase font-mono" id="env-badge">OPS</span>
             <span id="ops-db-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/90 border border-white/15">
               <span id="ops-health-dot" class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
               <span id="ops-db-engine">...</span>
             </span>
           </div>
-          <p class="text-[11px] text-white/75" data-i18n="consoleSubtitle">מרכז בקרה וסטטיסטיקות אתר (גישת מנהל בלבד)</p>
+          <p class="text-[11px] text-white/75 truncate" data-i18n="consoleSubtitle">מרכז בקרה, אנליטיקה ומוכנות לשותפים (מנהל בלבד)</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold tracking-wide text-white [&>option]:text-[#1F2421]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Export Partner Snapshot Menu -->
+        <div class="relative">
+          <button id="export-menu-btn" type="button" onclick="toggleExportMenu(event)" class="px-2.5 py-1.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-file-export text-[11px] text-[#86EFAC]"></i>
+            <span class="hidden md:inline" data-i18n="exportPartnerBtn">ייצוא לשותפים</span>
+            <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
+          </button>
+          <div id="export-menu-popover" class="hidden absolute top-full end-0 mt-1.5 w-60 rounded-2xl bg-white dark:bg-[#15181F] text-[#1F2421] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl p-1.5 z-50 text-xs">
+            <div class="px-2.5 py-1.5 text-[10.5px] font-semibold text-[#676C66] dark:text-[#94A3B8] border-b border-[#E2DDD3]/70 dark:border-[#2A303C] mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-[#2F5D46] dark:text-[#34D399]"></i>
+              <span data-i18n="exportAnonHint">נתונים מצרפיים אנונימיים בלבד</span>
+            </div>
+            <button type="button" onclick="closeExportMenu(); downloadPartnerExport('json')" class="w-full px-2.5 py-2 rounded-xl text-start hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] flex items-center gap-2 font-semibold">
+              <i class="fa-solid fa-code text-[#B8522E] dark:text-[#22C55E] w-4 text-center"></i>
+              <span data-i18n="exportJsonBtn">הורד דוח JSON</span>
+            </button>
+            <button type="button" onclick="closeExportMenu(); downloadPartnerExport('csv')" class="w-full px-2.5 py-2 rounded-xl text-start hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] flex items-center gap-2 font-semibold">
+              <i class="fa-solid fa-file-csv text-[#2F5D46] dark:text-[#34D399] w-4 text-center"></i>
+              <span data-i18n="exportCsvBtn">הורד דוח CSV</span>
+            </button>
+            <button type="button" onclick="closeExportMenu(); copyPartnerMarkdown()" class="w-full px-2.5 py-2 rounded-xl text-start hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] flex items-center gap-2 font-semibold">
+              <i class="fa-regular fa-copy text-[#7C3AED] dark:text-[#C4B5FD] w-4 text-center"></i>
+              <span data-i18n="copyMdBtn">העתק סיכום Markdown</span>
+            </button>
+          </div>
+        </div>
+
+        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language" class="px-2 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white [&>option]:text-[#1F2421]">
           <option value="he">HE</option>
-          <option value="ru">RU</option>
           <option value="en">EN</option>
+          <option value="ru">RU</option>
         </select>
-        <button onclick="toggleTheme()" class="p-2 rounded-xl text-white/90 hover:bg-white/15 border border-white/20" title="Light / Dark">
-          <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+        <button type="button" onclick="toggleTheme()" class="w-8 h-8 rounded-xl text-white/90 hover:bg-white/15 border border-white/20 flex items-center justify-center" title="Light / Dark">
+          <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
         </button>
-        <button onclick="loadTelemetry()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-arrows-rotate text-xs"></i>
+        <button type="button" id="refresh-btn" onclick="refreshAll(true)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold flex items-center gap-1.5">
+          <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-[11px]"></i>
           <span class="hidden sm:inline" data-i18n="refreshBtn">רענן</span>
         </button>
-        <a href="/" class="px-3 py-2 rounded-xl bg-[#B8522E] hover:bg-[#9E4424] dark:bg-white dark:hover:bg-slate-200 text-white dark:text-[#0E1014] text-xs font-bold flex items-center gap-1.5 transition-colors">
-          <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-          <span data-i18n="backToApp">חזרה לאפליקציה</span>
+        <a href="/" class="px-2.5 py-1.5 rounded-xl bg-[#B8522E] hover:bg-[#9E4424] dark:bg-white dark:hover:bg-slate-200 text-white dark:text-[#0E1014] text-xs font-bold flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          <span class="hidden sm:inline" data-i18n="backToApp">חזרה לאפליקציה</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+  <!-- Global Filter & Navigation Bar -->
+  <div class="bg-white/90 dark:bg-[#15181F]/95 border-b border-[#E2DDD3] dark:border-[#2A303C] backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <!-- 4 Clean Console Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
+        <button type="button" id="ops-tab-overview" onclick="setOpsTab('overview')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-chart-line text-[11px]"></i>
+          <span data-i18n="tabOverview">סקירה ומשפכים</span>
+        </button>
+        <button type="button" id="ops-tab-partner" onclick="setOpsTab('partner')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-handshake text-[11px]"></i>
+          <span data-i18n="tabPartner">תובנות שותפים B2B</span>
+        </button>
+        <button type="button" id="ops-tab-infra" onclick="setOpsTab('infra')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-server text-[11px]"></i>
+          <span data-i18n="tabInfra">תשתיות ועלויות</span>
+        </button>
+        <button type="button" id="ops-tab-users" onclick="setOpsTab('users')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-users-gear text-[11px]"></i>
+          <span data-i18n="tabUsers">משתמשים ומשובים</span>
+          <span id="ops-tab-fb-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#B8522E] text-white">0</span>
+        </button>
+      </nav>
 
-    <!-- Top KPI Grid -->
-    <section id="kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></section>
-
-    <!-- Charts Row: 14-Day Activity + Template Popularity + Language/Theme -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- 14-Day Packing Activity Chart -->
-      <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-            <i class="fa-solid fa-chart-column text-[#B8522E] dark:text-[#22C55E]"></i>
-            <span data-i18n="activityChartTitle">פעילות אריזה יומית (14 ימים אחרונים)</span>
-          </h2>
-          <span id="actions-7d-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E]"></span>
+      <!-- Global Range, Test-Exclusion Toggle & Last Updated -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+        <div class="inline-flex items-center bg-[#FAF8F4] dark:bg-[#0E1014] p-0.5 rounded-xl border border-[#E2DDD3] dark:border-[#2A303C]">
+          <button type="button" id="range-7d" onclick="setRange('7d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">7d</button>
+          <button type="button" id="range-30d" onclick="setRange('30d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">30d</button>
+          <button type="button" id="range-90d" onclick="setRange('90d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">90d</button>
+          <button type="button" id="range-all" onclick="setRange('all')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors" data-i18n="rangeAll">הכל</button>
         </div>
-        <div id="activity-chart" dir="ltr" class="h-48"></div>
+
+        <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] cursor-pointer select-none">
+          <input id="exclude-test-toggle" type="checkbox" checked onchange="toggleExcludeTest(this.checked)" class="w-3.5 h-3.5 rounded accent-[#2F5D46] dark:accent-[#22C55E]" />
+          <span class="text-[11px] font-semibold text-[#2F3631] dark:text-[#E2E8F0]" data-i18n="excludeTestLabel">הסתר מנהלים וטיולי בדיקה</span>
+        </label>
+
+        <span id="last-updated-label" class="text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8] ms-auto lg:ms-0"></span>
       </div>
+    </div>
+  </div>
 
-      <!-- Template Popularity -->
-      <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-3">
-        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-          <i class="fa-solid fa-wand-magic-sparkles text-[#2F5D46] dark:text-[#34D399]"></i>
-          <span data-i18n="templatePopTitle">פופולריות תבניות</span>
-        </h2>
-        <div id="template-pop-list" class="space-y-2.5"></div>
-      </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 sm:px-6 space-y-5">
 
-      <!-- Language & Theme Adoption -->
-      <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-4">
-        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-          <i class="fa-solid fa-globe text-[#B8522E] dark:text-[#22C55E]"></i>
-          <span data-i18n="langThemeTitle">שפות ומצב תצוגה</span>
-        </h2>
-        <div id="lang-breakdown" class="space-y-2"></div>
-        <div class="pt-2 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70">
-          <div id="theme-breakdown" class="text-xs text-[#676C66] dark:text-[#94A3B8]"></div>
-        </div>
+    <!-- Hygiene Info Banner (only shown if Exclude Admin & Test hides all trips on dev) -->
+    <div id="hygiene-empty-banner" class="hidden rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-medium">
+        <i class="fa-solid fa-filter-circle-xmark text-amber-600 dark:text-amber-400"></i>
+        <span id="hygiene-empty-text"></span>
       </div>
-    </section>
-
-    <!-- Provision New User -->
-    <section class="bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm space-y-3.5">
-      <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-        <i class="fa-solid fa-user-plus text-[#B8522E] dark:text-[#22C55E]"></i>
-        <span data-i18n="addUserTitle">יצירת משתמש חדש</span>
-      </h2>
-      <form id="provision-user-form" autocomplete="off" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div class="sm:col-span-3">
-          <label for="new-name" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colName">שם תצוגה</label>
-          <input id="new-name" name="provision_display_name" type="text" required autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm" />
-        </div>
-        <div class="sm:col-span-3">
-          <label for="new-email" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colEmail">אימייל</label>
-          <input id="new-email" name="provision_contact_email" type="email" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="user@example.com" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
-        </div>
-        <div class="sm:col-span-3">
-          <label for="new-password" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colPassword">סיסמה (8+ תווים)</label>
-          <input id="new-password" name="provision_temp_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
-        </div>
-        <div class="sm:col-span-3 flex items-end gap-2">
-          <div class="w-28">
-            <label for="new-role" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colRole">תפקיד</label>
-            <select id="new-role" name="provision_role" class="w-full px-2.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm">
-              <option value="user" data-i18n="roleUser">User</option>
-              <option value="admin" data-i18n="roleAdmin">Admin</option>
-            </select>
-          </div>
-          <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition-colors" data-i18n="createBtn">צור</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Per-User Usage Table -->
-    <section class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#1A1E27]">
-        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-          <i class="fa-solid fa-users text-[#B8522E] dark:text-[#22C55E]"></i>
-          <span data-i18n="usersTableTitle">פירוט שימוש לפי משתמש</span>
-        </h2>
-        <span id="users-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FBF3EF] dark:bg-[#15181F] text-[#264D3A] dark:text-[#22C55E]"></span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm text-start">
-          <thead class="bg-[#FAF8F4] dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
-            <tr>
-              <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
-              <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
-              <th class="px-3 py-3 text-center" data-i18n="colLang">שפה</th>
-              <th class="px-3 py-3 text-center" data-i18n="colMasters">תבניות</th>
-              <th class="px-3 py-3 text-center" data-i18n="colTrips">טיולים</th>
-              <th class="px-3 py-3 text-center" data-i18n="colItems">פריטים</th>
-              <th class="px-3 py-3 text-center" data-i18n="colActions">פעולות</th>
-              <th class="px-3 py-3 text-start" data-i18n="colLastLogin">כניסה אחרונה</th>
-              <th class="px-4 py-3 text-end" data-i18n="colControls">ניהול</th>
-            </tr>
-          </thead>
-          <tbody id="users-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
-        </table>
-      </div>
-    </section>
+      <button type="button" onclick="toggleExcludeTest(false)" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px]" data-i18n="showTestDataBtn">הצג גם נתוני בדיקה</button>
+    </div>
 
     <!-- ================================================================ -->
-    <!-- ADMIN-ONLY FEEDBACK INBOX (4 KPI Cards + XSS-Safe Triage Table)  -->
+    <!-- TAB 1: OVERVIEW, GROWTH & FUNNELS (Sections A + B + C)           -->
     <!-- ================================================================ -->
-    <section id="feedback-ops-section" class="space-y-4">
-      <!-- 4 Feedback KPI Cards (with fractional/partial-fill 5th star on Avg Rating) -->
-      <div id="fb-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    <div id="panel-overview" class="space-y-5">
+      <!-- A. 6 Executive Snapshot KPI Cards -->
+      <section id="exec-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></section>
 
-      <!-- Filterable Feedback Inbox Card -->
-      <div class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] dark:bg-[#1A1E27]">
-          <h2 class="font-bold text-sm sm:text-base text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
-            <i class="fa-regular fa-comment-dots text-[#B8522E] dark:text-[#22C55E]"></i>
-            <span data-i18n="fbInboxTitle">תיבת משובים (מנהל בלבד)</span>
-          </h2>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EFE7] dark:bg-[#15181F] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3] dark:border-[#2A303C]">
-            <i class="fa-solid fa-lock text-[10px]"></i>
-            <span data-i18n="fbXssBadge">פרטי · מוגן XSS</span>
-          </span>
-        </div>
-
-        <!-- Triage Filter Pills + Search + Status Select -->
-        <div class="px-5 py-3.5 border-b border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          <div id="fb-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative flex-1 sm:flex-initial">
-              <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-xs pointer-events-none"></i>
-              <input id="fb-search-input" type="text" oninput="handleOpsFeedbackSearch(this.value)" data-i18n-placeholder="fbSearchPlaceholder" class="w-full sm:w-56 ps-8 pe-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]" />
+      <!-- B. Growth Time-Series + Household/Virality -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-solid fa-chart-area text-[#2F5D46] dark:text-[#34D399]"></i>
+              <span data-i18n="growthChartTitle">צמיחה ופעילות לאורך זמן</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2F5D46] dark:bg-[#34D399]"></span><span data-i18n="legNewUsers">משתמשים חדשים</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#B8522E] dark:bg-[#F59E0B]"></span><span data-i18n="legNewTrips">טיולים חדשים</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#A78BFA]"></span><span data-i18n="legCompleted">טיולים שהושלמו</span></span>
             </div>
-            <select id="fb-status-filter" onchange="handleOpsFeedbackStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold text-[#1F2421] dark:text-[#F8FAFC]">
-              <option value="all" data-i18n="fbStatusAll">סטטוס: הכל</option>
-              <option value="new" data-i18n="fbStatusNew">חדש</option>
-              <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
-              <option value="planned" data-i18n="fbStatusPlanned">מתוכנן</option>
-              <option value="done" data-i18n="fbStatusDone">בוצע</option>
-              <option value="archived" data-i18n="fbStatusArchived">ארכיון</option>
-            </select>
           </div>
+          <div id="growth-svg-chart" dir="ltr" class="w-full overflow-x-auto no-scrollbar"></div>
         </div>
 
-        <!-- Submissions Table (every user message/note rendered strictly via textContent!) -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-start">
-            <thead class="bg-[#FAF8F4] dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
+        <div class="lg:col-span-4 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-people-group text-[#B8522E] dark:text-[#F59E0B]"></i>
+            <span data-i18n="householdTitle">משפחתיות וויראליות</span>
+          </h2>
+          <div id="household-metrics" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- B2. Templates, Trip Profile, Languages, Theme & Device Split -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-[#2F5D46] dark:text-[#34D399]"></i>
+              <span data-i18n="templatesProfileTitle">תבניות פופולריות ופרופיל טיול</span>
+            </h2>
+          </div>
+          <div id="trip-profile-pills" class="grid grid-cols-2 gap-2"></div>
+          <div id="templates-list" class="space-y-2.5 pt-1"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-globe text-[#B8522E] dark:text-[#22C55E]"></i>
+            <span data-i18n="langDistTitle">התפלגות שפות</span>
+          </h2>
+          <div id="lang-breakdown-new" class="space-y-2"></div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-mobile-screen-button text-[#7C3AED] dark:text-[#C4B5FD]"></i>
+            <span data-i18n="deviceThemeTitle">מכשירים ומצב תצוגה</span>
+          </h2>
+          <div id="device-theme-card" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- C. Feature Funnels: Closet & Outfits | Packing & Sweeps | Demo Tour -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border shadow-xs space-y-3.5" style="border-color: var(--outfit-border);">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-solid fa-shirt" style="color: var(--outfit-primary);"></i>
+              <span data-i18n="closetFunnelTitle">לוקים וארון (מעורבות וחיסכון בכפילויות)</span>
+            </h2>
+          </div>
+          <div id="closet-funnel-body" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3.5">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-suitcase-rolling text-[#2F5D46] dark:text-[#34D399]"></i>
+            <span data-i18n="packingSweepTitle">אריזה וסריקות יציאה</span>
+          </h2>
+          <div id="packing-funnel-body" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3.5">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-circle-play text-[#B8522E] dark:text-[#22C55E]"></i>
+            <span data-i18n="demoFunnelTitle">סרטון הדגמה (Watch Demo)</span>
+          </h2>
+          <div id="demo-funnel-body" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: B2B / TRAVEL PARTNER & MONETIZATION READINESS (Section D) -->
+    <!-- ================================================================ -->
+    <div id="panel-partner" class="hidden space-y-5">
+      <!-- Actionable Readiness & One-Click Anonymized Export Hero -->
+      <section class="rounded-2xl p-4 sm:p-5 bg-[#EEF5F1] dark:bg-[#15181F] border border-[#B7D9C4] dark:border-[#2F5D46]/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#2F5D46] text-white" data-i18n="b2bReadyTag">מוכן להצגה לשותפים</span>
+            <span class="text-[11px] font-semibold text-[#264D3A] dark:text-[#6EE7B7] inline-flex items-center gap-1">
+              <i class="fa-solid fa-shield-halved text-[10px]"></i>
+              <span data-i18n="b2bPrivacyTag">ללא מיילים · ללא מזהי משתמש · ללא תמונות או הערות פרטיות</span>
+            </span>
+          </div>
+          <h2 class="nordic-serif text-base sm:text-lg font-bold text-[#1F2421] dark:text-[#F8FAFC]" data-i18n="b2bHeroTitle">תובנות כוונת רכישה וביקוש עונתי לשותפי תיירות וקמעונאות</h2>
+          <p id="b2b-readiness-note" class="text-xs text-[#4B524C] dark:text-[#94A3B8]"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="downloadPartnerExport('json')" class="px-3.5 py-2 rounded-xl bg-[#264D3A] hover:bg-[#1F3A2E] text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-code text-[11px]"></i><span>JSON</span>
+          </button>
+          <button type="button" onclick="downloadPartnerExport('csv')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1A1E27] border border-[#B7D9C4] dark:border-[#2A303C] text-[#264D3A] dark:text-[#F8FAFC] text-xs font-bold inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv text-[11px]"></i><span>CSV</span>
+          </button>
+          <button type="button" onclick="copyPartnerMarkdown()" class="px-3.5 py-2 rounded-xl bg-[#B8522E] hover:bg-[#9E4424] text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <i class="fa-regular fa-copy text-[11px]"></i><span data-i18n="copyMdShort">העתק Markdown</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Top 20 Normalized To Buy Items Table -->
+      <section class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] dark:bg-[#1A1E27]">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-[#B8522E] dark:text-[#F59E0B]"></i>
+            <span data-i18n="topToBuyTitle">20 פריטי הקניות המובילים לפני טיסה (מנורמלים)</span>
+          </h2>
+          <span id="tobuy-total-pill" class="text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-full bg-white dark:bg-[#15181F] border border-[#E2DDD3] dark:border-[#2A303C] text-[#264D3A] dark:text-[#86EFAC]"></span>
+        </div>
+        <div class="overflow-x-auto no-scrollbar scroll-fade-x">
+          <table class="w-full text-xs text-start min-w-[640px]">
+            <thead class="bg-[#FAF8F4]/70 dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[10.5px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
               <tr>
-                <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
-                <th class="px-3 py-3 text-start" data-i18n="fbColTypeRating">סוג ודירוג</th>
-                <th class="px-3 py-3 text-start" data-i18n="fbColMessage">הודעה</th>
-                <th class="px-3 py-3 text-start" data-i18n="fbColContext">הקשר</th>
-                <th class="px-3 py-3 text-center" data-i18n="fbColConsent">הסכמה</th>
-                <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
-                <th class="px-4 py-3 text-end" data-i18n="colControls">פעולות</th>
+                <th class="px-4 py-2.5 text-start">#</th>
+                <th class="px-3 py-2.5 text-start" data-i18n="colItemName">פריט</th>
+                <th class="px-3 py-2.5 text-start" data-i18n="colStore">חנות / קטגוריה</th>
+                <th class="px-3 py-2.5 text-center" data-i18n="colTripsAdded">טיולים</th>
+                <th class="px-3 py-2.5 text-center" data-i18n="colPctTrips">% מהטיולים</th>
+                <th class="px-3 py-2.5 text-center" data-i18n="colPctBought">% נקנה</th>
+                <th class="px-3 py-2.5 text-center" data-i18n="colOutboundClicks">לחיצות יוצאות</th>
+                <th class="px-4 py-2.5 text-end">CTR</th>
               </tr>
             </thead>
-            <tbody id="fb-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
+            <tbody id="top-tobuy-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
           </table>
         </div>
+      </section>
 
-        <!-- Pagination Footer -->
-        <div id="fb-pagination" class="px-5 py-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#676C66] dark:text-[#94A3B8]"></div>
-      </div>
-    </section>
+      <!-- Stores / Categories + Destinations & Seasonality -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-store text-[#2F5D46] dark:text-[#34D399]"></i>
+            <span data-i18n="topStoresTitle">חנויות וקטגוריות מובילות ב-To Buy</span>
+          </h2>
+          <div id="top-stores-list" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 space-y-2">
+            <div class="text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8]" data-i18n="topCatsSub">לפי קטגוריית מוצר</div>
+            <div id="top-shop-cats" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="space-y-3">
+              <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+                <i class="fa-solid fa-earth-americas text-[#B8522E] dark:text-[#22C55E]"></i>
+                <span data-i18n="topDestTitle">יעדים מובילים</span>
+              </h2>
+              <div id="top-destinations-list" class="space-y-2"></div>
+            </div>
+            <div class="space-y-3">
+              <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+                <i class="fa-regular fa-calendar text-[#7C3AED] dark:text-[#C4B5FD]"></i>
+                <span data-i18n="seasonalityTitle">עונתיות (חודש התחלת טיול)</span>
+              </h2>
+              <div id="seasonality-chart" dir="ltr" class="h-44 flex items-end gap-1.5 pt-4"></div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 space-y-2">
+            <div class="text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8] flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt text-[10px] text-[#2F5D46] dark:text-[#34D399]"></i>
+              <span data-i18n="eventsPipelineTitle">מצב איסוף אירועים (ops_events · אנונימי)</span>
+            </div>
+            <div id="ops-events-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: INFRA, STORAGE & COST GUARDRAILS (Section E)              -->
+    <!-- ================================================================ -->
+    <div id="panel-infra" class="hidden space-y-5">
+      <!-- Server Health Strip -->
+      <section id="server-health-strip" class="grid grid-cols-2 md:grid-cols-5 gap-3"></section>
+
+      <!-- Storage Audit + Database Size & Row Counts -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-solid fa-hard-drive text-[#7C3AED] dark:text-[#C4B5FD]"></i>
+              <span data-i18n="storageAuditTitle">אחסון תמונות ארון ובקרת עלויות</span>
+            </h2>
+            <span id="storage-backend-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ops-v-soft border"></span>
+          </div>
+          <div id="storage-stats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="storage-orphan-note" class="text-[11px] text-[#676C66] dark:text-[#94A3B8]"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-solid fa-database text-[#2F5D46] dark:text-[#34D399]"></i>
+              <span data-i18n="dbStatsTitle">מסד נתונים וספירת רשומות</span>
+            </h2>
+            <span id="db-size-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]"></span>
+          </div>
+          <div id="db-tables-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Recent 5xx Error Ring Buffer -->
+      <section class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#E2DDD3] dark:border-[#2A303C] flex items-center justify-between gap-2 bg-[#FAF8F4] dark:bg-[#1A1E27]">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-[#B8522E] dark:text-rose-400"></i>
+            <span data-i18n="errorsRingTitle">שגיאות שרת 5xx אחרונות (זיכרון חי)</span>
+          </h2>
+          <span id="errors-5xx-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold"></span>
+        </div>
+        <div id="errors-5xx-body" class="p-4 text-xs"></div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: USERS & FEEDBACK (Preserved Admin Management & Inbox)     -->
+    <!-- ================================================================ -->
+    <div id="panel-users" class="hidden space-y-5">
+      <!-- Provision New User -->
+      <section class="bg-white dark:bg-[#15181F] rounded-2xl p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-3.5">
+        <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-[#B8522E] dark:text-[#22C55E]"></i>
+          <span data-i18n="addUserTitle">יצירת משתמש חדש</span>
+        </h2>
+        <form id="provision-user-form" autocomplete="off" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-3">
+            <label for="new-name" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colName">שם תצוגה</label>
+            <input id="new-name" name="provision_display_name" type="text" required autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="new-email" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colEmail">אימייל</label>
+            <input id="new-email" name="provision_contact_email" type="email" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="user@example.com" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="new-password" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colPassword">סיסמה (8+ תווים)</label>
+            <input id="new-password" name="provision_temp_secret" type="password" required minlength="8" dir="ltr" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm text-left" />
+          </div>
+          <div class="sm:col-span-3 flex items-end gap-2">
+            <div class="w-28">
+              <label for="new-role" class="block text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] mb-1" data-i18n="colRole">תפקיד</label>
+              <select id="new-role" name="provision_role" class="w-full px-2.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-sm">
+                <option value="user" data-i18n="roleUser">משתמש</option>
+                <option value="admin" data-i18n="roleAdmin">מנהל</option>
+              </select>
+            </div>
+            <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition-colors" data-i18n="createBtn">צור</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Per-User Usage Table -->
+      <section class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] dark:bg-[#1A1E27]">
+          <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+            <i class="fa-solid fa-users text-[#B8522E] dark:text-[#22C55E]"></i>
+            <span data-i18n="usersTableTitle">פירוט שימוש לפי משתמש</span>
+          </h2>
+          <span id="users-count-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-[#15181F] border border-[#E2DDD3] dark:border-[#2A303C] text-[#264D3A] dark:text-[#22C55E]"></span>
+        </div>
+        <div class="overflow-x-auto no-scrollbar scroll-fade-x">
+          <table class="w-full text-xs sm:text-sm text-start min-w-[740px]">
+            <thead class="bg-[#FAF8F4]/70 dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
+              <tr>
+                <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
+                <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
+                <th class="px-3 py-3 text-center" data-i18n="colLang">שפה</th>
+                <th class="px-3 py-3 text-center" data-i18n="colMasters">תבניות</th>
+                <th class="px-3 py-3 text-center" data-i18n="colTrips">טיולים</th>
+                <th class="px-3 py-3 text-center" data-i18n="colItems">פריטים</th>
+                <th class="px-3 py-3 text-center" data-i18n="colActions">פעולות</th>
+                <th class="px-3 py-3 text-start" data-i18n="colLastLogin">כניסה אחרונה</th>
+                <th class="px-4 py-3 text-end" data-i18n="colControls">ניהול</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Admin-Only Feedback Inbox -->
+      <section id="feedback-ops-section" class="space-y-4">
+        <div id="fb-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#E2DDD3] dark:border-[#2A303C] flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] dark:bg-[#1A1E27]">
+            <h2 class="font-bold text-sm sm:text-base text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
+              <i class="fa-regular fa-comment-dots text-[#B8522E] dark:text-[#22C55E]"></i>
+              <span data-i18n="fbInboxTitle">תיבת משובים (מנהל בלבד)</span>
+            </h2>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EFE7] dark:bg-[#15181F] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3] dark:border-[#2A303C]">
+              <i class="fa-solid fa-lock text-[10px]"></i>
+              <span data-i18n="fbXssBadge">פרטי · מוגן XSS</span>
+            </span>
+          </div>
+          <div class="px-5 py-3.5 border-b border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div id="fb-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 sm:flex-initial">
+                <i class="fa-solid fa-magnifying-glass absolute start-3 top-1/2 -translate-y-1/2 text-[#676C66] dark:text-[#94A3B8] text-xs pointer-events-none"></i>
+                <input id="fb-search-input" type="text" oninput="handleOpsFeedbackSearch(this.value)" data-i18n-placeholder="fbSearchPlaceholder" class="w-full sm:w-56 ps-8 pe-3 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs text-[#1F2421] dark:text-[#F8FAFC]" />
+              </div>
+              <select id="fb-status-filter" onchange="handleOpsFeedbackStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-xs font-semibold text-[#1F2421] dark:text-[#F8FAFC]">
+                <option value="all" data-i18n="fbStatusAll">סטטוס: הכל</option>
+                <option value="new" data-i18n="fbStatusNew">חדש</option>
+                <option value="reviewed" data-i18n="fbStatusReviewed">נבדק</option>
+                <option value="planned" data-i18n="fbStatusPlanned">מתוכנן</option>
+                <option value="done" data-i18n="fbStatusDone">בוצע</option>
+                <option value="archived" data-i18n="fbStatusArchived">ארכיון</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto no-scrollbar scroll-fade-x">
+            <table class="w-full text-xs sm:text-sm text-start min-w-[720px]">
+              <thead class="bg-[#FAF8F4]/70 dark:bg-[#0E1014]/60 text-[#676C66] dark:text-[#94A3B8] text-[11px] uppercase border-b border-[#E2DDD3] dark:border-[#2A303C]">
+                <tr>
+                  <th class="px-4 py-3 text-start" data-i18n="colUser">משתמש</th>
+                  <th class="px-3 py-3 text-start" data-i18n="fbColTypeRating">סוג ודירוג</th>
+                  <th class="px-3 py-3 text-start" data-i18n="fbColMessage">הודעה</th>
+                  <th class="px-3 py-3 text-start" data-i18n="fbColContext">הקשר</th>
+                  <th class="px-3 py-3 text-center" data-i18n="fbColConsent">הסכמה</th>
+                  <th class="px-3 py-3 text-center" data-i18n="colStatus">סטטוס</th>
+                  <th class="px-4 py-3 text-end" data-i18n="colControls">פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="fb-tbody" class="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A303C]/50"></tbody>
+            </table>
+          </div>
+          <div id="fb-pagination" class="px-5 py-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#676C66] dark:text-[#94A3B8]"></div>
+        </div>
+      </section>
+    </div>
 
   </main>
 
-  <!-- Feedback Detail & Admin Note Modal (XSS-safe textContent rendering) -->
+  <!-- Feedback Detail & Admin Note Modal -->
   <div id="fb-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-[#15181F] w-full max-w-lg rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex items-center justify-between">
@@ -310,7 +613,7 @@
     <div class="bg-white dark:bg-[#15181F] w-full max-w-sm rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#E2DDD3] dark:border-[#2A303C] flex items-center justify-between">
         <h3 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC]" data-i18n="resetPwdTitle">איפוס סיסמת משתמש</h3>
-        <button onclick="closeResetPwdModal()" class="text-[#676C66] dark:text-[#94A3B8]"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeResetPwdModal()" class="text-[#676C66] dark:text-[#94A3B8]"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form autocomplete="off" onsubmit="submitResetPwd(event)" class="p-5 space-y-4">
         <input type="hidden" id="reset-pwd-user-id" />
@@ -342,35 +645,87 @@
     const TXT = {
       he: {
         dir: 'rtl',
-        consoleSubtitle: 'מרכז בקרה וסטטיסטיקות אתר (גישת מנהל בלבד)',
-        refreshBtn: 'רענן',
-        backToApp: 'חזרה לאפליקציה',
-        activityChartTitle: 'פעילות אריזה יומית (14 ימים אחרונים)',
-        templatePopTitle: 'פופולריות תבניות',
-        langThemeTitle: 'שפות ומצב תצוגה',
-        addUserTitle: 'יצירת משתמש חדש',
-        usersTableTitle: 'פירוט שימוש לפי משתמש',
+        consoleSubtitle: 'מרכז בקרה, אנליטיקה ומוכנות לשותפים (מנהל בלבד)',
+        refreshBtn: 'רענן', backToApp: 'חזרה לאפליקציה',
+        exportPartnerBtn: 'ייצוא לשותפים', exportAnonHint: 'נתונים מצרפיים אנונימיים בלבד',
+        exportJsonBtn: 'הורד דוח JSON', exportCsvBtn: 'הורד דוח CSV', copyMdBtn: 'העתק סיכום Markdown', copyMdShort: 'העתק Markdown',
+        tabOverview: 'סקירה ומשפכים', tabPartner: 'תובנות שותפים B2B', tabInfra: 'תשתיות ועלויות', tabUsers: 'משתמשים ומשובים',
+        rangeAll: 'הכל', excludeTestLabel: 'הסתר מנהלים וטיולי בדיקה', showTestDataBtn: 'הצג גם נתוני בדיקה',
+        lastUpdated: (tm) => `עודכן: ${tm}`,
+        hygieneEmptyMsg: (u, tr) => `0 טיולי משתמשים אמיתיים בטווח שנבחר (${u} חשבונות מנהל/בדיקה ו-${tr} טיולי בדיקה מוסתרים).`,
+        // KPIs
+        kpiUsers: 'משתמשים / פעילים', kpiUsersSub: (w, m) => `WAU: ${w} · MAU: ${m}`,
+        kpiTrips: 'טיולים שנוצרו', kpiTripsSub: (all) => `סה״כ בכל הזמנים: ${all}`,
+        kpiReturning: 'משתמשים חוזרים', kpiReturningSub: (n) => `${n} עם 2+ טיולים`,
+        kpiShares: 'קישורי שיתוף', kpiSharesSub: (o, all) => `${o} פתיחות ייחודיות · סה״כ ${all}`,
+        kpiOutfits: 'אימוץ לוקים וארון', kpiOutfitsSub: (n) => `${n} טיולים עם לוקים מתוכננים`,
+        kpiCompletion: 'ממוצע השלמת אריזה', kpiCompletionSub: (med) => `חציון: ${med}%`,
+        // Growth
+        growthChartTitle: 'צמיחה ופעילות לאורך זמן', legNewUsers: 'משתמשים חדשים', legNewTrips: 'טיולים חדשים', legCompleted: 'טיולים שהושלמו',
+        householdTitle: 'משפחתיות וויראליות',
+        avgGroupLbl: 'ממוצע בני משפחה / מטיילים לטיול',
+        pct2PlusLbl: 'טיולים עם 2+ משתתפים',
+        pctSharedLbl: 'טיולים ששותפו בקישור חי',
+        templatesProfileTitle: 'תבניות פופולריות ופרופיל טיול',
+        avgNightsLbl: 'ממוצע לילות לטיול', laundryRateLbl: 'טיולים עם מעקב כביסה',
+        nightsUnit: (n) => `${n} לילות`, noDatesYet: 'ללא תאריכים',
+        langDistTitle: 'התפלגות שפות', deviceThemeTitle: 'מכשירים ומצב תצוגה',
+        lightModeLbl: 'בהיר', darkModeLbl: 'כהה', mobileLbl: 'מובייל', desktopLbl: 'דסקטופ',
+        notTrackedYet: 'טרם נמדד',
+        deviceHint: 'נמדד אוטומטית מהאירוע app_visited בביקורים הבאים.',
+        // Funnels
+        closetFunnelTitle: 'לוקים וארון (מעורבות וחיסכון בכפילויות)',
+        packingSweepTitle: 'אריזה וסריקות יציאה', demoFunnelTitle: 'סרטון הדגמה (Watch Demo)',
+        usersWithClosetLbl: 'משתמשים עם בגדים בארון',
+        avgMedianGarmentsLbl: 'ממוצע / חציון בגדים לארון',
+        nearCapLbl: (cap) => `קרובים למגבלה (≥80% מ-${cap})`,
+        dedupHeroTitle: (saved) => `${saved} פריטי אריזה מיותרים נמנעו`,
+        dedupHeroSub: (slots, uniq) => `${slots} שיבוצים בלוקים ← ${uniq} פריטים ייחודיים במזוודה`,
+        turnoverLbl: 'תחלופת ארון (מחוקים מול פעילים)',
+        turnoverHint: 'נמדד אוטומטית ממחיקות בארון (wardrobe_item_deleted).',
+        trips80Lbl: 'טיולים שהגיעו ל-≥80% אריזה',
+        avgSkippedLbl: 'ממוצע פריטי "לא נדרש" לטיול',
+        hotelConfiguredLbl: 'טיולים עם שעת צ׳ק-אאוט',
+        sweepsHomeHotelLbl: 'סריקות יציאה שהושלמו (בית / מלון)',
+        sweepsHint: 'נמדד אוטומטית בסיום בדיקת בית או בדיקת חדר במלון.',
+        demoPlayedLbl: 'הפעלות סרטון הדגמה', demoCompletedLbl: 'צפיות מלאות (השלמה)',
+        demoHint: 'נמדד אוטומטית מ-Watch Demo (demo_played / demo_completed).',
+        // B2B
+        b2bReadyTag: 'מוכן להצגה לשותפים', b2bPrivacyTag: 'ללא מיילים · ללא מזהי משתמש · ללא תמונות או הערות פרטיות',
+        b2bHeroTitle: 'תובנות כוונת רכישה וביקוש עונתי לשותפי תיירות וקמעונאות',
+        b2bNoteTracked: (c) => `מעקב קליקים יוצאים פעיל (${c} לחיצות נרשמו). כל נתוני הטבלה מנורמלים ואנונימיים.`,
+        b2bNoteReady: 'איסוף אירועי to_buy_link_click מוכן ופועל — חברו קישורי שותפים/חנויות ל-To Buy כדי למדוד CTR בזמן אמת.',
+        topToBuyTitle: '20 פריטי הקניות המובילים לפני טיסה (מנורמלים)',
+        toBuyTotalPill: (n) => `${n} רשומות בטווח`,
+        colItemName: 'פריט', colStore: 'חנות', colTripsAdded: 'טיולים', colPctTrips: '% מהטיולים', colPctBought: '% נקנה', colOutboundClicks: 'לחיצות יוצאות',
+        topStoresTitle: 'חנויות וקטגוריות מובילות ב-To Buy', topCatsSub: 'לפי קטגוריית מוצר',
+        topDestTitle: 'יעדים מובילים', seasonalityTitle: 'עונתיות (חודש התחלת טיול)',
+        eventsPipelineTitle: 'מצב איסוף אירועים (ops_events · אנונימי)',
+        noDataRange: 'אין נתונים בטווח שנבחר.',
+        // Infra
+        storageAuditTitle: 'אחסון תמונות ארון ובקרת עלויות', dbStatsTitle: 'מסד נתונים וספירת רשומות',
+        errorsRingTitle: 'שגיאות שרת 5xx אחרונות (זיכרון חי)',
+        srvEnv: 'סביבה', srvSha: 'גרסה (Git SHA)', srvUptime: 'זמן פעילות', srvMem: 'זיכרון RSS', srv5xx: 'שגיאות 5xx',
+        stFiles: 'קבצי תמונות', stTotalMb: 'נפח כולל', stAvgKb: 'ממוצע לתמונה', stMaxKb: 'תמונה גדולה ביותר', stOrphans: 'קבצים יתומים',
+        stOrphanOk: (ts) => `ללא קבצים יתומים ✓ · נבדק: ${ts}`,
+        stOrphanWarn: (n, ts) => `נמצאו ${n} קבצים יתומים שאינם מקושרים לבגד במסד הנתונים · נבדק: ${ts}`,
+        no5xxOk: 'אין שגיאות 5xx מאז הפעלת השרת ✓',
+        // Users & Feedback (preserved)
+        addUserTitle: 'יצירת משתמש חדש', usersTableTitle: 'פירוט שימוש לפי משתמש',
         colName: 'שם תצוגה', colEmail: 'אימייל', colPassword: 'סיסמה (8+ תווים)', colRole: 'תפקיד',
         roleUser: 'משתמש', roleAdmin: 'מנהל',
         colUser: 'משתמש', colStatus: 'סטטוס', colLang: 'שפה', colMasters: 'תבניות',
-        colTrips: 'טיולים', colItems: 'פריטים', colActions: 'פעולות', colLastLogin: 'כניסה אחרונה (זמן מקומי)', colControls: 'ניהול',
+        colTrips: 'טיולים', colItems: 'פריטים', colActions: 'פעולות', colLastLogin: 'כניסה אחרונה', colControls: 'ניהול',
         lastAdminGuard: 'מנהל פעיל אחרון',
         tagLabels: {
           personal: 'אישי / מותאם', custom: 'מותאם אישית', general_vacation: 'חופשה כללית',
-          ski: 'סקי ושלג', beach: 'חוף וים', city_break: 'חופשה עירונית', business: 'נסיעת עסקים', hiking: 'טיול שטח'
+          ski: 'סקי ושלג', beach: 'חוף וים', city_break: 'חופשה עירונית', business: 'נסיעת עסקים', hiking: 'טיול שטח',
+          sports_gym: 'ספורט וכושר', baby_toddler: 'תינוק ופעוט', road_trip: 'טיול רכב', camping: 'קמפינג', pool_day: 'בריכה'
         },
         createBtn: 'צור', cancelBtn: 'ביטול', saveBtn: 'שמור', resetPwdTitle: 'איפוס סיסמת משתמש',
-        kpiTotalUsers: 'סה״כ משתמשים', kpiEnabledSub: (e, d) => `${e} פעילים • ${d} מושבתים`,
-        kpiActive24h: 'פעילים (24 שעות)', kpiActive7_30: (w, m) => `${w} ב-7 ימים • ${m} ב-30 יום`,
-        kpiTrips: 'סה״כ טיולים', kpiTripsSub: (c, a) => `${c} הושלמו • ${a} פעילים`,
-        kpiMasters: 'רשימות מאסטר', kpiMastersSub: 'תבניות אישיות שמורות',
-        kpiItems: 'פריטים ברשימות', kpiItemsSub: (p, s) => `${p} נארזו • ${s} לא נדרש`,
-        kpiActions: 'פעולות אריזה', kpiActionsSub: (h, w) => `${h} ב-24ש׳ • ${w} בשבוע`,
         activeLabel: 'פעיל', disabledLabel: 'מושבת', neverLogged: 'טרם התחבר',
         disableBtn: 'השבת', enableBtn: 'הפעל', resetPwdBtn: 'אפס סיסמה',
-        darkAdoption: (d, t) => `מצב כהה: ${d}/${t} משתמשים`,
-        actionsLast7d: (n) => `${n} פעולות ב-7 ימים`,
-        toastCreated: 'המשתמש נוצר בהצלחה!', toastUpdated: 'המשתמש עודכן',
+        toastCreated: 'המשתמש נוצר בהצלחה!', toastUpdated: 'המשתמש עודכן', toastCopiedMd: 'סיכום ה-Markdown הועתק ללוח ✓', toastRefreshed: 'הנתונים עודכנו ✓',
         fbInboxTitle: 'תיבת משובים (מנהל בלבד)', fbXssBadge: 'פרטי · מוגן XSS',
         fbSearchPlaceholder: 'חפש בהודעות...', fbColTypeRating: 'סוג ודירוג', fbColMessage: 'הודעה',
         fbColContext: 'הקשר', fbColConsent: 'הסכמה', fbDetailModalTitle: 'פרטי משוב והערת מנהל',
@@ -386,83 +741,83 @@
         fbShowing: (a, b, tot) => `מציג ${a}–${b} מתוך ${tot} פניות`, fbPrev: 'הקודם', fbNext: 'הבא',
         fbToastSaved: 'המשוב עודכן', fbTypeNames: { rating: 'דירוג', suggestion: 'הצעה', bug: 'תקלה' }
       },
-      ru: {
-        dir: 'ltr',
-        consoleSubtitle: 'Панель управления и телеметрия сайта (только админ)',
-        refreshBtn: 'Обновить',
-        backToApp: 'В приложение',
-        activityChartTitle: 'Активность сборов по дням (14 дней)',
-        templatePopTitle: 'Популярность шаблонов',
-        langThemeTitle: 'Языки и тема',
-        addUserTitle: 'Создать пользователя',
-        usersTableTitle: 'Статистика по пользователям',
-        colName: 'Имя', colEmail: 'Email', colPassword: 'Пароль (8+ симв.)', colRole: 'Роль',
-        roleUser: 'Пользователь', roleAdmin: 'Админ',
-        colUser: 'Пользователь', colStatus: 'Статус', colLang: 'Язык', colMasters: 'Шаблоны',
-        colTrips: 'Поездки', colItems: 'Вещи', colActions: 'Действия', colLastLogin: 'Последний вход (местн.)', colControls: 'Управление',
-        lastAdminGuard: 'Последний админ',
-        tagLabels: {
-          personal: 'Личный / Свой', custom: 'Пользовательский', general_vacation: 'Универсальный отпуск',
-          ski: 'Горнолыжный', beach: 'Пляжный отдых', city_break: 'Городской уикенд', business: 'Командировка', hiking: 'Поход и треккинг'
-        },
-        createBtn: 'Создать', cancelBtn: 'Отмена', saveBtn: 'Сохранить', resetPwdTitle: 'Сброс пароля',
-        kpiTotalUsers: 'Всего аккаунтов', kpiEnabledSub: (e, d) => `${e} акт. • ${d} откл.`,
-        kpiActive24h: 'Активны (24ч)', kpiActive7_30: (w, m) => `${w} за 7д • ${m} за 30д`,
-        kpiTrips: 'Всего поездок', kpiTripsSub: (c, a) => `${c} готово • ${a} актив.`,
-        kpiMasters: 'Мастер-списки', kpiMastersSub: 'Личные шаблоны',
-        kpiItems: 'Вещей в списках', kpiItemsSub: (p, s) => `${p} собр. • ${s} не нужно`,
-        kpiActions: 'Действий сборов', kpiActionsSub: (h, w) => `${h} за 24ч • ${w} за 7д`,
-        activeLabel: 'Активен', disabledLabel: 'Отключён', neverLogged: 'Не входил',
-        disableBtn: 'Откл.', enableBtn: 'Вкл.', resetPwdBtn: 'Пароль',
-        darkAdoption: (d, t) => `Тёмная тема: ${d}/${t} польз.`,
-        actionsLast7d: (n) => `${n} за 7 дней`,
-        toastCreated: 'Пользователь создан!', toastUpdated: 'Пользователь обновлён',
-        fbInboxTitle: 'Входящие отзывы (только админ)', fbXssBadge: 'Приватно · XSS-защита',
-        fbSearchPlaceholder: 'Поиск по сообщениям...', fbColTypeRating: 'Тип и оценка', fbColMessage: 'Сообщение',
-        fbColContext: 'Контекст', fbColConsent: 'Согласие', fbDetailModalTitle: 'Детали отзыва и заметка',
-        fbAdminNoteLabel: 'Внутренняя заметка админа', fbVisPrivate: 'Приватно', fbVisApproved: 'Одобрено для цитаты',
-        fbStatusAll: 'Статус: Все', fbStatusNew: 'Новый', fbStatusReviewed: 'Просмотрен', fbStatusPlanned: 'В планах', fbStatusDone: 'Готово', fbStatusArchived: 'Архив',
-        fbFilterAll: 'Все', fbFilterNew: 'Новые', fbFilterRatings: 'Оценки', fbFilterSuggestions: 'Идеи', fbFilterBugs: 'Ошибки',
-        fbKpiAvg: 'Средняя оценка', fbKpiAvgSub: (n, r7) => `${n} оценок${r7 ? ` · ${r7}★ за 7д` : ''}`,
-        fbKpiNew: 'Новые / Непрочит.', fbKpiNewSub: (b, s) => `${b} багов · ${s} идей`,
-        fbKpiSug: 'Предложения', fbKpiSugSub: (p, r) => `${p} в планах · ${r} просм.`,
-        fbKpiOptIn: 'Согласие на цитату', fbKpiOptInSub: (a, p) => `Одобр.: ${a} · Ожид.: ${p}`,
-        fbConsentOptIn: 'Разрешил', fbConsentApproved: 'Одобрено ✓', fbConsentPrivate: 'Приватно',
-        fbViewNoteBtn: 'Открыть', fbEmpty: 'Нет отзывов по фильтру.',
-        fbShowing: (a, b, tot) => `Показано ${a}–${b} из ${tot}`, fbPrev: 'Назад', fbNext: 'Далее',
-        fbToastSaved: 'Отзыв обновлён', fbTypeNames: { rating: 'Оценка', suggestion: 'Идея', bug: 'Ошибка' }
-      },
       en: {
         dir: 'ltr',
-        consoleSubtitle: 'Private Site Operations & Telemetry Console (Admin Only)',
-        refreshBtn: 'Refresh',
-        backToApp: 'Back to App',
-        activityChartTitle: 'Daily Packing Activity (Last 14 Days)',
-        templatePopTitle: 'Template Popularity',
-        langThemeTitle: 'Languages & Theme',
-        addUserTitle: 'Provision New User',
-        usersTableTitle: 'Per-User Usage Breakdown',
+        consoleSubtitle: 'Internal Analytics, Infra Health & B2B Partner Readiness (Admin Only)',
+        refreshBtn: 'Refresh', backToApp: 'Back to App',
+        exportPartnerBtn: 'Export Partner Snapshot', exportAnonHint: 'Aggregated & anonymized metrics only',
+        exportJsonBtn: 'Download JSON Report', exportCsvBtn: 'Download CSV Report', copyMdBtn: 'Copy Markdown Summary', copyMdShort: 'Copy Markdown',
+        tabOverview: 'Overview & Funnels', tabPartner: 'B2B Partner Insights', tabInfra: 'Infra & Cost', tabUsers: 'Users & Feedback',
+        rangeAll: 'All time', excludeTestLabel: 'Exclude Admin & Test trips', showTestDataBtn: 'Include test data',
+        lastUpdated: (tm) => `Updated ${tm}`,
+        hygieneEmptyMsg: (u, tr) => `0 real-user trips in this window (${u} admin/test accounts and ${tr} test trips hidden).`,
+        kpiUsers: 'Total / Active Users', kpiUsersSub: (w, m) => `WAU: ${w} · MAU: ${m}`,
+        kpiTrips: 'Trips Created', kpiTripsSub: (all) => `All-time total: ${all}`,
+        kpiReturning: 'Returning Users', kpiReturningSub: (n) => `${n} with 2+ trips`,
+        kpiShares: 'Shared Trip Links', kpiSharesSub: (o, all) => `${o} unique opens · ${all} all-time`,
+        kpiOutfits: 'Outfits Adoption', kpiOutfitsSub: (n) => `${n} trips with planned outfits`,
+        kpiCompletion: 'Avg. Packing Completion', kpiCompletionSub: (med) => `Median: ${med}%`,
+        growthChartTitle: 'Growth & Trip Activity Over Time', legNewUsers: 'New Users', legNewTrips: 'New Trips', legCompleted: 'Completed Trips',
+        householdTitle: 'Household & Virality',
+        avgGroupLbl: 'Avg. family / group members per trip',
+        pct2PlusLbl: 'Trips with 2+ members',
+        pctSharedLbl: 'Trips shared via live link',
+        templatesProfileTitle: 'Top Templates & Trip Profile',
+        avgNightsLbl: 'Avg. trip duration', laundryRateLbl: 'Trips using Laundry Tracking',
+        nightsUnit: (n) => `${n} nights`, noDatesYet: 'No dated trips',
+        langDistTitle: 'Language Distribution', deviceThemeTitle: 'Device & Theme Split',
+        lightModeLbl: 'Light', darkModeLbl: 'Dark', mobileLbl: 'Mobile', desktopLbl: 'Desktop',
+        notTrackedYet: 'Not tracked yet',
+        deviceHint: 'Auto-logged via app_visited on upcoming browser sessions.',
+        closetFunnelTitle: 'Closet & Outfits (Adoption & Deduplication)',
+        packingSweepTitle: 'Packing & Checkout Sweeps', demoFunnelTitle: 'Demo Video Tour',
+        usersWithClosetLbl: 'Users with ≥ 1 saved garment',
+        avgMedianGarmentsLbl: 'Avg / median garments per closet',
+        nearCapLbl: (cap) => `Users at ≥ 80% of ${cap}-item cap`,
+        dedupHeroTitle: (saved) => `${saved} redundant pack items prevented`,
+        dedupHeroSub: (slots, uniq) => `${slots} outfit garment slots → ${uniq} unique packing list items`,
+        turnoverLbl: 'Wardrobe turnover (deleted vs active)',
+        turnoverHint: 'Tracked automatically on closet deletions (wardrobe_item_deleted).',
+        trips80Lbl: 'Trips reaching ≥ 80% packed',
+        avgSkippedLbl: 'Avg. Skip / Not Needed items per trip',
+        hotelConfiguredLbl: 'Trips with hotel checkout timer',
+        sweepsHomeHotelLbl: 'Completed sweeps (Home / Hotel)',
+        sweepsHint: 'Logged automatically when users finish Leaving Home or Hotel sweeps.',
+        demoPlayedLbl: 'Watch Demo plays', demoCompletedLbl: 'Completed views',
+        demoHint: 'Logged automatically from Watch Demo (demo_played / demo_completed).',
+        b2bReadyTag: 'Partner-Pitch Ready', b2bPrivacyTag: 'Zero emails · Zero user IDs · Zero photos or private notes',
+        b2bHeroTitle: 'Pre-Trip Purchase Intent & Seasonal Travel Demand',
+        b2bNoteTracked: (c) => `Outbound click tracking active (${c} clicks recorded). All metrics are normalized and anonymized.`,
+        b2bNoteReady: 'Event pipeline (to_buy_link_click) is live — attach store/affiliate links to To Buy items to start measuring CTR.',
+        topToBuyTitle: 'Top 20 Normalized "To Buy" Items',
+        toBuyTotalPill: (n) => `${n} items in range`,
+        colItemName: 'Item', colStore: 'Store', colTripsAdded: 'Trips', colPctTrips: '% of Trips', colPctBought: '% Bought', colOutboundClicks: 'Outbound Clicks',
+        topStoresTitle: 'Top "To Buy" Stores & Categories', topCatsSub: 'By product category',
+        topDestTitle: 'Top Destinations', seasonalityTitle: 'Seasonality (Trip Start Month)',
+        eventsPipelineTitle: 'Event Instrumentation Status (ops_events · anonymous)',
+        noDataRange: 'No data recorded in selected date range.',
+        storageAuditTitle: 'Wardrobe Storage & Cost Guardrails', dbStatsTitle: 'Database Size & Core Table Counts',
+        errorsRingTitle: 'Recent Server 5xx Errors (In-Memory Ring Buffer)',
+        srvEnv: 'Environment', srvSha: 'Version (SHA)', srvUptime: 'Uptime', srvMem: 'Memory RSS', srv5xx: 'Recent 5xx',
+        stFiles: 'Stored Files', stTotalMb: 'Total Storage', stAvgKb: 'Avg Image Size', stMaxKb: 'Largest Image', stOrphans: 'Orphan Objects',
+        stOrphanOk: (ts) => `0 orphaned storage objects ✓ · audited ${ts}`,
+        stOrphanWarn: (n, ts) => `${n} orphaned storage object(s) not linked in DB · audited ${ts}`,
+        no5xxOk: 'Zero 5xx server errors since process start ✓',
+        addUserTitle: 'Provision New User', usersTableTitle: 'Per-User Usage Breakdown',
         colName: 'Display Name', colEmail: 'Email', colPassword: 'Password (8+ chars)', colRole: 'Role',
         roleUser: 'User', roleAdmin: 'Admin',
         colUser: 'User', colStatus: 'Status', colLang: 'Lang', colMasters: 'Masters',
-        colTrips: 'Trips', colItems: 'Items', colActions: 'Actions', colLastLogin: 'Last Login (Local)', colControls: 'Controls',
+        colTrips: 'Trips', colItems: 'Items', colActions: 'Actions', colLastLogin: 'Last Login', colControls: 'Controls',
         lastAdminGuard: 'Last active admin',
         tagLabels: {
           personal: 'Personal / Custom', custom: 'Custom', general_vacation: 'All-Around Vacation',
-          ski: 'Ski & Snow', beach: 'Beach & Resort', city_break: 'City Break', business: 'Business Travel', hiking: 'Hiking & Trek'
+          ski: 'Ski & Snow', beach: 'Beach & Resort', city_break: 'City Break', business: 'Business Travel', hiking: 'Hiking & Trek',
+          sports_gym: 'Sports & Gym', baby_toddler: 'Baby & Toddler', road_trip: 'Road Trip', camping: 'Camping', pool_day: 'Pool Day'
         },
         createBtn: 'Create', cancelBtn: 'Cancel', saveBtn: 'Save', resetPwdTitle: 'Reset User Password',
-        kpiTotalUsers: 'Total Users', kpiEnabledSub: (e, d) => `${e} enabled • ${d} disabled`,
-        kpiActive24h: 'Active (24h)', kpiActive7_30: (w, m) => `${w} in 7d • ${m} in 30d`,
-        kpiTrips: 'Total Trips', kpiTripsSub: (c, a) => `${c} completed • ${a} active`,
-        kpiMasters: 'Master Lists', kpiMastersSub: 'Saved personal templates',
-        kpiItems: 'Checklist Items', kpiItemsSub: (p, s) => `${p} packed • ${s} skipped`,
-        kpiActions: 'Packing Actions', kpiActionsSub: (h, w) => `${h} (24h) • ${w} (7d)`,
         activeLabel: 'Active', disabledLabel: 'Disabled', neverLogged: 'Never',
         disableBtn: 'Disable', enableBtn: 'Enable', resetPwdBtn: 'Reset Pwd',
-        darkAdoption: (d, t) => `Dark mode: ${d}/${t} users`,
-        actionsLast7d: (n) => `${n} actions (7d)`,
-        toastCreated: 'User created!', toastUpdated: 'User updated',
+        toastCreated: 'User created!', toastUpdated: 'User updated', toastCopiedMd: 'Markdown summary copied to clipboard ✓', toastRefreshed: 'Analytics refreshed ✓',
         fbInboxTitle: 'Feedback Inbox (Admin Only)', fbXssBadge: 'Private · XSS-escaped',
         fbSearchPlaceholder: 'Search messages...', fbColTypeRating: 'Type & Rating', fbColMessage: 'Message',
         fbColContext: 'Context', fbColConsent: 'Consent', fbDetailModalTitle: 'Feedback Detail & Admin Note',
@@ -477,12 +832,104 @@
         fbViewNoteBtn: 'View / Note', fbEmpty: 'No feedback submissions match this filter.',
         fbShowing: (a, b, tot) => `Showing ${a}–${b} of ${tot} submissions`, fbPrev: 'Previous', fbNext: 'Next',
         fbToastSaved: 'Feedback updated', fbTypeNames: { rating: 'Rating', suggestion: 'Suggestion', bug: 'Bug' }
+      },
+      ru: {
+        dir: 'ltr',
+        consoleSubtitle: 'Аналитика, инфраструктура и B2B-отчёты (только админ)',
+        refreshBtn: 'Обновить', backToApp: 'В приложение',
+        exportPartnerBtn: 'Экспорт для партнёров', exportAnonHint: 'Только анонимные агрегаты',
+        exportJsonBtn: 'Скачать JSON', exportCsvBtn: 'Скачать CSV', copyMdBtn: 'Копировать Markdown', copyMdShort: 'Копировать MD',
+        tabOverview: 'Обзор и воронки', tabPartner: 'B2B Партнёры', tabInfra: 'Инфра и затраты', tabUsers: 'Пользователи и отзывы',
+        rangeAll: 'Всё время', excludeTestLabel: 'Исключить админов и тесты', showTestDataBtn: 'Показать тесты',
+        lastUpdated: (tm) => `Обновлено ${tm}`,
+        hygieneEmptyMsg: (u, tr) => `0 реальных поездок за период (скрыто: ${u} тест. акк., ${tr} тест. поездок).`,
+        kpiUsers: 'Пользователи / Активные', kpiUsersSub: (w, m) => `WAU: ${w} · MAU: ${m}`,
+        kpiTrips: 'Создано поездок', kpiTripsSub: (all) => `Всего за всё время: ${all}`,
+        kpiReturning: 'Возвращаемость', kpiReturningSub: (n) => `${n} с 2+ поездками`,
+        kpiShares: 'Ссылки-шаринги', kpiSharesSub: (o, all) => `${o} откр. · всего ${all}`,
+        kpiOutfits: 'Использование Образов', kpiOutfitsSub: (n) => `${n} поездок с образами`,
+        kpiCompletion: 'Ср. готовность сборов', kpiCompletionSub: (med) => `Медиана: ${med}%`,
+        growthChartTitle: 'Динамика роста и поездок', legNewUsers: 'Новые пользователи', legNewTrips: 'Новые поездки', legCompleted: 'Завершённые',
+        householdTitle: 'Семья и виральность',
+        avgGroupLbl: 'Средний размер группы на поездку', pct2PlusLbl: 'Поездки с 2+ участниками', pctSharedLbl: 'Поездки с живой ссылкой',
+        templatesProfileTitle: 'Популярные шаблоны и профиль',
+        avgNightsLbl: 'Ср. длительность', laundryRateLbl: 'Поездки со стиркой',
+        nightsUnit: (n) => `${n} ноч.`, noDatesYet: 'Нет дат',
+        langDistTitle: 'Языки', deviceThemeTitle: 'Устройства и тема',
+        lightModeLbl: 'Светлая', darkModeLbl: 'Тёмная', mobileLbl: 'Моб.', desktopLbl: 'ПК',
+        notTrackedYet: 'Ещё нет данных', deviceHint: 'Собирается через app_visited.',
+        closetFunnelTitle: 'Гардероб и образы', packingSweepTitle: 'Сборы и проверки выхода', demoFunnelTitle: 'Демо-видео',
+        usersWithClosetLbl: 'Пользователи с вещами в гардеробе', avgMedianGarmentsLbl: 'Ср. / медиана вещей в гардеробе',
+        nearCapLbl: (cap) => `Близко к лимиту (≥80% от ${cap})`,
+        dedupHeroTitle: (saved) => `Предотвращено ${saved} дублей в чемодане`,
+        dedupHeroSub: (slots, uniq) => `${slots} слотов в образах → ${uniq} уник. вещей в списке`,
+        turnoverLbl: 'Обновление гардероба (удалено / всего)', turnoverHint: 'Логируется при удалении вещей.',
+        trips80Lbl: 'Поездок с ≥80% готовности', avgSkippedLbl: 'Ср. «Не нужно» на поездку',
+        hotelConfiguredLbl: 'Поездок с таймером выезда', sweepsHomeHotelLbl: 'Завершено проверок (Дом / Отель)',
+        sweepsHint: 'Логируется при завершении проверок дома/отеля.',
+        demoPlayedLbl: 'Запусков демо', demoCompletedLbl: 'Досмотров до конца', demoHint: 'Логируется из Watch Demo.',
+        b2bReadyTag: 'Готово для партнёров', b2bPrivacyTag: 'Без email, ID, фото и личных заметок',
+        b2bHeroTitle: 'Спрос на покупки перед поездкой и сезонность',
+        b2bNoteTracked: (c) => `Клик-трекинг активен (${c} переходов).`,
+        b2bNoteReady: 'Событие to_buy_link_click готово — подключите партнёрские ссылки для расчёта CTR.',
+        topToBuyTitle: 'Топ-20 товаров «Купить» (нормализованные)', toBuyTotalPill: (n) => `${n} записей`,
+        colItemName: 'Товар', colStore: 'Магазин', colTripsAdded: 'Поездки', colPctTrips: '% поездок', colPctBought: '% куплено', colOutboundClicks: 'Клики',
+        topStoresTitle: 'Топ магазинов и категорий', topCatsSub: 'По категориям',
+        topDestTitle: 'Топ направлений', seasonalityTitle: 'Сезонность (месяц старта)',
+        eventsPipelineTitle: 'События телеметрии (ops_events)', noDataRange: 'Нет данных за выбранный период.',
+        storageAuditTitle: 'Хранилище фото и контроль затрат', dbStatsTitle: 'База данных и таблицы',
+        errorsRingTitle: 'Последние ошибки 5xx (в памяти)',
+        srvEnv: 'Среда', srvSha: 'Версия', srvUptime: 'Аптайм', srvMem: 'Память RSS', srv5xx: 'Ошибки 5xx',
+        stFiles: 'Файлов', stTotalMb: 'Объём', stAvgKb: 'Ср. размер', stMaxKb: 'Макс. файл', stOrphans: 'Сироты',
+        stOrphanOk: (ts) => `0 бесхозных файлов ✓ · ${ts}`, stOrphanWarn: (n, ts) => `Найдено ${n} лишних файлов · ${ts}`,
+        no5xxOk: 'Ошибок 5xx с момента запуска нет ✓',
+        addUserTitle: 'Создать пользователя', usersTableTitle: 'Статистика по пользователям',
+        colName: 'Имя', colEmail: 'Email', colPassword: 'Пароль (8+ симв.)', colRole: 'Роль',
+        roleUser: 'Пользователь', roleAdmin: 'Админ',
+        colUser: 'Пользователь', colStatus: 'Статус', colLang: 'Язык', colMasters: 'Шаблоны',
+        colTrips: 'Поездки', colItems: 'Вещи', colActions: 'Действия', colLastLogin: 'Последний вход', colControls: 'Управление',
+        lastAdminGuard: 'Последний админ',
+        tagLabels: {
+          personal: 'Личный', custom: 'Свой', general_vacation: 'Отпуск',
+          ski: 'Лыжи', beach: 'Пляж', city_break: 'Уикенд', business: 'Командировка', hiking: 'Поход',
+          sports_gym: 'Спорт', baby_toddler: 'Малыш', road_trip: 'Авто', camping: 'Кемпинг', pool_day: 'Бассейн'
+        },
+        createBtn: 'Создать', cancelBtn: 'Отмена', saveBtn: 'Сохранить', resetPwdTitle: 'Сброс пароля',
+        activeLabel: 'Активен', disabledLabel: 'Отключён', neverLogged: 'Не входил',
+        disableBtn: 'Откл.', enableBtn: 'Вкл.', resetPwdBtn: 'Пароль',
+        toastCreated: 'Пользователь создан!', toastUpdated: 'Пользователь обновлён', toastCopiedMd: 'Markdown скопирован ✓', toastRefreshed: 'Данные обновлены ✓',
+        fbInboxTitle: 'Входящие отзывы (только админ)', fbXssBadge: 'Приватно · XSS-защита',
+        fbSearchPlaceholder: 'Поиск по сообщениям...', fbColTypeRating: 'Тип и оценка', fbColMessage: 'Сообщение',
+        fbColContext: 'Контекст', fbColConsent: 'Согласие', fbDetailModalTitle: 'Детали отзыва и заметка',
+        fbAdminNoteLabel: 'Заметка админа', fbVisPrivate: 'Приватно', fbVisApproved: 'Одобрено для цитаты',
+        fbStatusAll: 'Статус: Все', fbStatusNew: 'Новый', fbStatusReviewed: 'Просмотрен', fbStatusPlanned: 'В планах', fbStatusDone: 'Готово', fbStatusArchived: 'Архив',
+        fbFilterAll: 'Все', fbFilterNew: 'Новые', fbFilterRatings: 'Оценки', fbFilterSuggestions: 'Идеи', fbFilterBugs: 'Ошибки',
+        fbKpiAvg: 'Средняя оценка', fbKpiAvgSub: (n, r7) => `${n} оценок${r7 ? ` · ${r7}★ за 7д` : ''}`,
+        fbKpiNew: 'Новые', fbKpiNewSub: (b, s) => `${b} багов · ${s} идей`,
+        fbKpiSug: 'Предложения', fbKpiSugSub: (p, r) => `${p} в планах · ${r} просм.`,
+        fbKpiOptIn: 'Согласие на цитату', fbKpiOptInSub: (a, p) => `Одобр.: ${a} · Ожид.: ${p}`,
+        fbConsentOptIn: 'Разрешил', fbConsentApproved: 'Одобрено ✓', fbConsentPrivate: 'Приватно',
+        fbViewNoteBtn: 'Открыть', fbEmpty: 'Нет отзывов по фильтру.',
+        fbShowing: (a, b, tot) => `Показано ${a}–${b} из ${tot}`, fbPrev: 'Назад', fbNext: 'Далее',
+        fbToastSaved: 'Отзыв обновлён', fbTypeNames: { rating: 'Оценка', suggestion: 'Идея', bug: 'Ошибка' }
       }
+    };
+
+    const FLAG_SVG = {
+      he: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0"><rect width="18" height="13" fill="#FFFFFF"/><rect y="1.5" width="18" height="2" fill="#0038B8"/><rect y="9.5" width="18" height="2" fill="#0038B8"/><polygon points="9,4.2 10.9,7.6 7.1,7.6" fill="none" stroke="#0038B8" stroke-width="0.75"/><polygon points="9,8.8 10.9,5.4 7.1,5.4" fill="none" stroke="#0038B8" stroke-width="0.75"/></svg>`,
+      ru: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0"><rect width="18" height="4.33" fill="#FFFFFF"/><rect y="4.33" width="18" height="4.33" fill="#0039A6"/><rect y="8.66" width="18" height="4.34" fill="#D52B1E"/></svg>`,
+      en: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0"><rect width="18" height="13" fill="#012169"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#FFFFFF" stroke-width="2.2"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#C8102E" stroke-width="1"/><path d="M9,0 V13 M0,6.5 H18" stroke="#FFFFFF" stroke-width="3.2"/><path d="M9,0 V13 M0,6.5 H18" stroke="#C8102E" stroke-width="1.8"/></svg>`,
+      fr: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0"><rect width="6" height="13" fill="#002395"/><rect x="6" width="6" height="13" fill="#FFFFFF"/><rect x="12" width="6" height="13" fill="#ED2939"/></svg>`,
+      es: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0"><rect width="18" height="13" fill="#AA151B"/><rect y="3.25" width="18" height="6.5" fill="#F1BF00"/></svg>`
     };
 
     let lang = localStorage.getItem('packme_lang') || 'he';
     if (!TXT[lang]) lang = 'he';
-    let lastData = null;
+    let currentTab = 'overview';
+    let currentRange = '30d';
+    let excludeTest = true;
+    let lastAnalytics = null;
+    let lastUsersData = null;
     let lastFeedbackData = null;
     let fbTypeFilter = 'all';
     let fbStatusFilter = 'all';
@@ -491,20 +938,48 @@
     const FB_PAGE_SIZE = 10;
     let currentAdminId = null;
 
-    const FLAG_SVG = {
-      he: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="13" fill="#FFFFFF"/><rect y="1.5" width="18" height="2" fill="#0038B8"/><rect y="9.5" width="18" height="2" fill="#0038B8"/><polygon points="9,4.2 10.9,7.6 7.1,7.6" fill="none" stroke="#0038B8" stroke-width="0.75"/><polygon points="9,8.8 10.9,5.4 7.1,5.4" fill="none" stroke="#0038B8" stroke-width="0.75"/></svg>`,
-      ru: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="4.33" fill="#FFFFFF"/><rect y="4.33" width="18" height="4.33" fill="#0039A6"/><rect y="8.66" width="18" height="4.34" fill="#D52B1E"/></svg>`,
-      en: `<svg width="18" height="13" viewBox="0 0 18 13" class="rounded-[2px] border border-black/10 shrink-0" aria-hidden="true"><rect width="18" height="13" fill="#012169"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#FFFFFF" stroke-width="2.2"/><path d="M0,0 L18,13 M18,0 L0,13" stroke="#C8102E" stroke-width="1"/><path d="M9,0 V13 M0,6.5 H18" stroke="#FFFFFF" stroke-width="3.2"/><path d="M9,0 V13 M0,6.5 H18" stroke="#C8102E" stroke-width="1.8"/></svg>`
-    };
-
     function t(k, ...args) {
-      const val = (TXT[lang] || TXT.he)[k] ?? TXT.he[k];
+      const val = (TXT[lang] || TXT.en)[k] ?? TXT.en[k] ?? k;
       return typeof val === 'function' ? val(...args) : val;
     }
 
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
     function formatTagLabel(tag) {
-      const labels = (TXT[lang] || TXT.he).tagLabels || {};
-      return labels[tag] || tag.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const labels = (TXT[lang] || TXT.en).tagLabels || {};
+      return labels[tag] || String(tag || 'custom').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function formatDate(iso) {
+      if (!iso) return t('neverLogged');
+      try {
+        const norm = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
+        return new Date(norm).toLocaleString(lang === 'he' ? 'he-IL' : lang === 'ru' ? 'ru-RU' : 'en-GB', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (_) { return iso; }
+    }
+
+    function formatUptime(secs) {
+      const s = Math.max(0, Number(secs || 0));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d > 0) return `${d}d ${h}h ${m}m`;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m ${s % 60}s`;
+    }
+
+    function deltaBadgeHtml(delta, suffix = '%') {
+      if (delta === null || delta === undefined) return '';
+      if (delta === 0) return `<span dir="ltr" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F3EFE7] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8]">0${suffix}</span>`;
+      const pos = delta > 0;
+      const cls = pos
+        ? 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]'
+        : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
+      return `<span dir="ltr" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${cls}">${pos ? '+' : ''}${delta}${suffix}</span>`;
     }
 
     function applyLang() {
@@ -519,7 +994,10 @@
         const v = t(el.getAttribute('data-i18n-placeholder'));
         if (typeof v === 'string') el.setAttribute('placeholder', v);
       });
-      if (lastData) renderTelemetry(lastData);
+      updateTabStyles();
+      updateRangeStyles();
+      if (lastAnalytics) renderAnalytics(lastAnalytics);
+      if (lastUsersData) renderUsersTable(lastUsersData);
       if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
     }
 
@@ -527,26 +1005,109 @@
       lang = l;
       localStorage.setItem('packme_lang', l);
       applyLang();
-      try {
-        await api('/api/users/me/preferences', { method: 'PATCH', body: { language: l } });
-        await loadTelemetry();
-      } catch (_) {}
+      try { await api('/api/users/me/preferences', { method: 'PATCH', body: { language: l } }); } catch (_) {}
     }
 
     function applyDarkClass(isDark) {
       document.documentElement.classList.toggle('dark', !!isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0E1014' : '#264D3A');
-      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm text-[#22C55E]' : 'fa-solid fa-moon text-sm';
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-xs text-[#22C55E]' : 'fa-solid fa-moon text-xs';
     }
 
     async function toggleTheme() {
       const isDark = !document.documentElement.classList.contains('dark');
       applyDarkClass(isDark);
+      try { await api('/api/users/me/preferences', { method: 'PATCH', body: { dark_mode: isDark } }); } catch (_) {}
+    }
+
+    function updateTabStyles() {
+      ['overview', 'partner', 'infra', 'users'].forEach(id => {
+        const btn = document.getElementById(`ops-tab-${id}`);
+        const panel = document.getElementById(`panel-${id}`);
+        const act = currentTab === id;
+        if (btn) {
+          btn.className = act
+            ? 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] shadow-xs transition-colors'
+            : 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 text-[#676C66] dark:text-[#94A3B8] hover:text-[#1F2421] dark:hover:text-white hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] transition-colors';
+        }
+        if (panel) panel.classList.toggle('hidden', !act);
+      });
+    }
+
+    function setOpsTab(tab) {
+      currentTab = tab;
+      updateTabStyles();
+    }
+
+    function updateRangeStyles() {
+      ['7d', '30d', '90d', 'all'].forEach(r => {
+        const b = document.getElementById(`range-${r}`);
+        if (!b) return;
+        const act = currentRange === r;
+        b.className = act
+          ? 'range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] shadow-2xs transition-colors'
+          : 'range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#676C66] dark:text-[#94A3B8] hover:text-[#1F2421] dark:hover:text-white transition-colors';
+      });
+    }
+
+    function setRange(r) {
+      currentRange = r;
+      updateRangeStyles();
+      loadAnalytics(false);
+    }
+
+    function toggleExcludeTest(checked) {
+      excludeTest = !!checked;
+      const cb = document.getElementById('exclude-test-toggle');
+      if (cb) cb.checked = excludeTest;
+      loadAnalytics(false);
+    }
+
+    function toggleExportMenu(ev) {
+      ev.stopPropagation();
+      const pop = document.getElementById('export-menu-popover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+    function closeExportMenu() {
+      const pop = document.getElementById('export-menu-popover');
+      if (pop) pop.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('export-menu-popover');
+      const btn = document.getElementById('export-menu-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    async function downloadPartnerExport(fmt) {
+      const qs = `range=${encodeURIComponent(currentRange)}&exclude_test=${excludeTest ? 'true' : 'false'}&format=${encodeURIComponent(fmt)}`;
+      const url = `${API_BASE}/partner-export?${qs}`;
       try {
-        await api('/api/users/me/preferences', { method: 'PATCH', body: { dark_mode: isDark } });
-        await loadTelemetry();
-      } catch (_) {}
+        const res = await fetch(url, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const ext = fmt === 'markdown' ? 'md' : fmt;
+        a.download = `donepacking-partner-snapshot-${currentRange}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      } catch (err) { showToast(err.message); }
+    }
+
+    async function copyPartnerMarkdown() {
+      const qs = `range=${encodeURIComponent(currentRange)}&exclude_test=${excludeTest ? 'true' : 'false'}&format=markdown`;
+      try {
+        const res = await fetch(`${API_BASE}/partner-export?${qs}`, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        await navigator.clipboard.writeText(md);
+        showToast(t('toastCopiedMd'));
+      } catch (err) { showToast(err.message); }
     }
 
     async function api(path, options = {}) {
@@ -562,13 +1123,30 @@
       return data;
     }
 
-    async function loadTelemetry() {
+    async function loadAnalytics(force = false) {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) icon.classList.add('fa-spin');
       try {
-        const [me, data, health, fbData] = await Promise.all([
+        const qs = `range=${encodeURIComponent(currentRange)}&exclude_test=${excludeTest ? 'true' : 'false'}&force=${force ? 'true' : 'false'}`;
+        const data = await api(`${API_BASE}/analytics?${qs}`);
+        lastAnalytics = data;
+        renderAnalytics(data);
+        if (force) showToast(t('toastRefreshed'));
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    async function refreshAll(force = false) {
+      try {
+        const [me, analytics, telemetry, health, fbData] = await Promise.all([
           api('/api/auth/me'),
-          api(`${API_BASE}/telemetry`),
+          api(`${API_BASE}/analytics?range=${encodeURIComponent(currentRange)}&exclude_test=${excludeTest ? 'true' : 'false'}&force=${force ? 'true' : 'false'}`),
+          api(`${API_BASE}/telemetry`).catch(() => null),
           api('/api/health').catch(() => null),
-          api(`${API_BASE}/feedback`).catch(() => null)
+          api(`${API_BASE}/feedback`).catch(() => null),
         ]);
         if (me && me.user) {
           currentAdminId = me.user.id;
@@ -581,114 +1159,449 @@
           document.getElementById('ops-db-engine').textContent = 'DB Offline';
           document.getElementById('ops-health-dot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         }
-        lastData = data;
-        renderTelemetry(data);
+        lastAnalytics = analytics;
+        renderAnalytics(analytics);
+        if (telemetry) {
+          lastUsersData = telemetry;
+          renderUsersTable(telemetry);
+        }
         if (fbData) {
           lastFeedbackData = fbData;
           renderFeedbackInbox(fbData);
         }
+        if (force) showToast(t('toastRefreshed'));
       } catch (err) {
         showToast(err.message);
       }
     }
 
-    function esc(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+    // =========================================================================
+    // RENDERERS FOR SECTIONS A, B, C, D, E
+    // =========================================================================
+    function renderAnalytics(a) {
+      const m = a.meta, k = a.kpis, g = a.growth, f = a.funnels, b = a.b2b, inf = a.infra;
+      document.getElementById('env-badge').textContent = `OPS • ${(inf.server.app_env || 'DEV').toUpperCase()}`;
 
-    function formatDate(iso) {
-      if (!iso) return t('neverLogged');
       try {
-        const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
-        return new Date(normalized).toLocaleString(lang === 'he' ? 'he-IL' : lang === 'ru' ? 'ru-RU' : 'en-GB', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
-        });
-      } catch (_) { return iso; }
-    }
+        const dt = new Date(m.generated_at);
+        document.getElementById('last-updated-label').textContent = t('lastUpdated', dt.toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      } catch (_) {}
 
-    function renderTelemetry(d) {
-      document.getElementById('env-badge').textContent = `OPS • ${d.app_env.toUpperCase()}`;
+      // Hygiene empty-state banner on dev
+      const hygBanner = document.getElementById('hygiene-empty-banner');
+      const hygTxt = document.getElementById('hygiene-empty-text');
+      if (m.exclude_test && k.trips_created_range === 0 && (m.hidden_admin_test_trips > 0 || m.hidden_admin_test_users > 0)) {
+        hygTxt.textContent = t('hygieneEmptyMsg', m.hidden_admin_test_users, m.hidden_admin_test_trips);
+        hygBanner.classList.remove('hidden');
+      } else {
+        hygBanner.classList.add('hidden');
+      }
 
-      document.getElementById('kpi-grid').innerHTML = [
-        { label: t('kpiTotalUsers'), val: d.total_users, sub: t('kpiEnabledSub', d.enabled_users, d.disabled_users), icon: 'fa-users', color: 'text-[#B8522E] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
-        { label: t('kpiActive24h'), val: d.active_users_24h, sub: t('kpiActive7_30', d.active_users_7d, d.active_users_30d), icon: 'fa-signal', color: 'text-[#2F5D46] dark:text-[#34D399] bg-[#EEF5F1] dark:bg-[#34D399]/15' },
-        { label: t('kpiTrips'), val: d.total_trips, sub: t('kpiTripsSub', d.completed_trips, d.active_trips), icon: 'fa-plane-departure', color: 'text-[#264D3A] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
-        { label: t('kpiMasters'), val: d.total_master_lists, sub: t('kpiMastersSub'), icon: 'fa-folder-open', color: 'text-[#B8522E] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' },
-        { label: t('kpiItems'), val: d.total_checklist_items, sub: t('kpiItemsSub', d.packed_items, d.skipped_items), icon: 'fa-list-check', color: 'text-[#2F5D46] dark:text-[#34D399] bg-[#EEF5F1] dark:bg-[#34D399]/15' },
-        { label: t('kpiActions'), val: d.total_packing_actions, sub: t('kpiActionsSub', d.packing_actions_24h, d.packing_actions_7d), icon: 'fa-bolt', color: 'text-[#264D3A] dark:text-[#22C55E] bg-[#FBF3EF] dark:bg-[#1A1E27]' }
-      ].map(k => `
-        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
-          <div class="w-8 h-8 rounded-xl ${k.color} flex items-center justify-center mb-2"><i class="fa-solid ${k.icon} text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${k.val}</div>
-          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(k.label)}</div>
-          <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(k.sub)}</div>
+      // SECTION A: 6 Executive KPI Cards
+      const kpiCards = [
+        {
+          icon: 'fa-users',
+          iconCls: 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#2F5D46] dark:text-[#34D399]',
+          val: `${k.total_users}`,
+          delta: deltaBadgeHtml(k.active_users_delta_pct, '%'),
+          title: t('kpiUsers'),
+          sub: t('kpiUsersSub', k.wau, k.mau),
+        },
+        {
+          icon: 'fa-plane-departure',
+          iconCls: 'bg-[#FBF3EF] dark:bg-[#B8522E]/20 text-[#B8522E] dark:text-[#FB923C]',
+          val: `${k.trips_created_range}`,
+          delta: deltaBadgeHtml(k.trips_delta_pct, '%'),
+          title: t('kpiTrips'),
+          sub: t('kpiTripsSub', k.trips_created_all_time),
+        },
+        {
+          icon: 'fa-rotate-left',
+          iconCls: 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]',
+          val: `${k.returning_users_pct}%`,
+          delta: '',
+          title: t('kpiReturning'),
+          sub: t('kpiReturningSub', k.returning_users_count),
+        },
+        {
+          icon: 'fa-brands fa-whatsapp',
+          iconCls: 'bg-emerald-50 dark:bg-emerald-950/60 text-[#25D366]',
+          val: `${k.shared_links_range}`,
+          delta: deltaBadgeHtml(k.shared_links_delta_pct, '%'),
+          title: t('kpiShares'),
+          sub: t('kpiSharesSub', k.shared_link_unique_opens, k.shared_links_all_time),
+        },
+        {
+          icon: 'fa-shirt',
+          iconCls: 'ops-v-soft border',
+          val: `${k.outfits_adoption_pct}%`,
+          delta: deltaBadgeHtml(k.outfits_adoption_delta_pts, 'pt'),
+          title: t('kpiOutfits'),
+          sub: t('kpiOutfitsSub', k.outfits_adopted_trips),
+          violet: true,
+        },
+        {
+          icon: 'fa-list-check',
+          iconCls: 'bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#2F5D46] dark:text-[#22C55E]',
+          val: `${k.avg_completion_pct}%`,
+          delta: deltaBadgeHtml(k.completion_delta_pts, 'pt'),
+          title: t('kpiCompletion'),
+          sub: t('kpiCompletionSub', k.median_completion_pct),
+        },
+      ];
+      document.getElementById('exec-kpi-grid').innerHTML = kpiCards.map(c => `
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-3.5 sm:p-4 border ${c.violet ? '' : 'border-[#E2DDD3] dark:border-[#2A303C]'} shadow-xs flex flex-col justify-between gap-2" ${c.violet ? 'style="border-color:var(--outfit-border);"' : ''}>
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-8 h-8 rounded-xl ${c.iconCls} flex items-center justify-center shrink-0"><i class="${c.icon.startsWith('fa-brands') ? c.icon : 'fa-solid ' + c.icon} text-xs"></i></span>
+            ${c.delta}
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums leading-none">${esc(c.val)}</div>
+            <div class="text-xs font-bold text-[#2F3631] dark:text-[#E2E8F0] mt-1.5 leading-snug">${esc(c.title)}</div>
+            <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5 truncate" title="${esc(c.sub)}">${esc(c.sub)}</div>
+          </div>
         </div>
       `).join('');
 
-      // 14-day chart with Y-axis scale, dashed gridlines, and explicit numeric bar labels
-      document.getElementById('actions-7d-badge').textContent = t('actionsLast7d', d.packing_actions_7d);
-      const rawMax = Math.max(0, ...d.daily_activity_14d.map(p => p.actions));
-      const yMax = Math.max(2, Math.ceil(rawMax / 2) * 2);
-      const yMid = Math.round(yMax / 2);
-      document.getElementById('activity-chart').innerHTML = `
-        <div class="h-full flex gap-2">
-          <div class="w-7 flex flex-col justify-between pb-5 pt-3 text-[10px] font-semibold text-[#676C66] dark:text-[#94A3B8] text-right tabular-nums select-none">
-            <span>${yMax}</span>
-            <span>${yMid}</span>
-            <span>0</span>
+      // SECTION B: Inline SVG Multi-Series Trend Chart
+      renderGrowthSvgChart(g.series || []);
+
+      // Household & Virality
+      const hh = g.household;
+      const barRow = (lbl, valTxt, pct, colorCls) => `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="text-[#4B524C] dark:text-[#CBD5E1] font-medium">${esc(lbl)}</span>
+            <span class="font-bold font-mono text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${esc(valTxt)}</span>
           </div>
-          <div class="flex-1 relative flex flex-col">
-            <div class="flex-1 relative flex items-end justify-between gap-1.5 pt-4 border-b border-[#E2DDD3] dark:border-[#2A303C]">
-              <div class="pointer-events-none absolute inset-x-0 top-4 border-t border-dashed border-[#E2DDD3]/70 dark:border-[#2A303C]/60"></div>
-              <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#E2DDD3]/70 dark:border-[#2A303C]/60"></div>
-              ${d.daily_activity_14d.map(p => {
-                const h = p.actions > 0 ? Math.max(8, Math.round((p.actions / yMax) * 100)) : 3;
-                return `
-                  <div class="flex-1 h-full flex flex-col items-center justify-end gap-0.5 z-10 group" title="${p.day}: ${p.actions}">
-                    <span class="text-[10px] font-bold tabular-nums ${p.actions > 0 ? 'text-[#264D3A] dark:text-[#22C55E]' : 'text-transparent group-hover:text-[#676C66] dark:group-hover:text-[#94A3B8]'}">${p.actions}</span>
-                    <div class="w-full max-w-[26px] rounded-t-md ${p.actions > 0 ? 'bg-[#B8522E] dark:bg-[#22C55E]' : 'bg-[#E2DDD3]/50 dark:bg-[#2A303C]/40'} transition-all" style="height:${h}%"></div>
-                  </div>
-                `;
-              }).join('')}
+          <div class="h-2 rounded-full bg-[#F3EFE7] dark:bg-[#1A1E27] overflow-hidden">
+            <div class="h-full rounded-full ${colorCls}" style="width:${Math.min(100, Math.max(0, pct))}%"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('household-metrics').innerHTML = `
+        <div class="rounded-xl p-3 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C] flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#4B524C] dark:text-[#CBD5E1]">${esc(t('avgGroupLbl'))}</span>
+          <span class="text-xl font-extrabold font-mono text-[#264D3A] dark:text-[#34D399] tabular-nums">${hh.avg_members_per_trip}</span>
+        </div>
+        ${barRow(t('pct2PlusLbl'), `${hh.pct_trips_2plus_members}% (${hh.trips_2plus_members})`, hh.pct_trips_2plus_members, 'bg-[#B8522E] dark:bg-[#F59E0B]')}
+        ${barRow(t('pctSharedLbl'), `${hh.pct_trips_shared_live_link}% (${hh.trips_shared_live_link})`, hh.pct_trips_shared_live_link, 'bg-[#2F5D46] dark:bg-[#34D399]')}
+      `;
+
+      // Templates & Trip Profile
+      document.getElementById('trip-profile-pills').innerHTML = `
+        <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+          <div class="text-[10.5px] font-semibold text-[#676C66] dark:text-[#94A3B8]">${esc(t('avgNightsLbl'))}</div>
+          <div class="text-sm font-extrabold text-[#1F2421] dark:text-[#F8FAFC] mt-0.5 tabular-nums">${g.avg_trip_nights !== null ? esc(t('nightsUnit', g.avg_trip_nights)) : esc(t('noDatesYet'))}</div>
+        </div>
+        <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+          <div class="text-[10.5px] font-semibold text-[#676C66] dark:text-[#94A3B8]">${esc(t('laundryRateLbl'))}</div>
+          <div class="text-sm font-extrabold text-[#1F2421] dark:text-[#F8FAFC] mt-0.5 tabular-nums">${g.pct_trips_laundry}% <span class="text-[11px] font-medium text-[#676C66]">(${g.laundry_trips_count})</span></div>
+        </div>
+      `;
+      const maxTpl = Math.max(1, ...(g.templates || []).map(x => x.count));
+      document.getElementById('templates-list').innerHTML = (g.templates || []).length
+        ? g.templates.slice(0, 6).map(x => barRow(formatTagLabel(x.tag), String(x.count), Math.round((x.count / maxTpl) * 100), 'bg-[#2F5D46] dark:bg-[#34D399]')).join('')
+        : `<p class="text-xs text-[#676C66] dark:text-[#94A3B8]">${esc(t('noDataRange'))}</p>`;
+
+      // Languages
+      const langNames = { he: 'עברית', en: 'English', ru: 'Русский', fr: 'Français', es: 'Español' };
+      const totLang = Object.values(g.language_breakdown || {}).reduce((acc, v) => acc + v, 0);
+      const langOrder = ['he', 'en', 'ru', 'fr', 'es'];
+      const langKeys = Array.from(new Set([...langOrder.filter(c => (g.language_breakdown || {})[c]), ...Object.keys(g.language_breakdown || {})]));
+      document.getElementById('lang-breakdown-new').innerHTML = langKeys.length
+        ? langKeys.map(code => {
+            const cnt = g.language_breakdown[code] || 0;
+            const pct = totLang ? Math.round((cnt / totLang) * 100) : 0;
+            const fl = FLAG_SVG[code] || `<span class="text-[10px] font-bold uppercase px-1 rounded bg-[#E2DDD3]/60">${esc(code)}</span>`;
+            return `
+              <div class="flex items-center justify-between text-xs bg-[#FAF8F4] dark:bg-[#0E1014] px-3 py-2 rounded-xl border border-[#E2DDD3]/60 dark:border-[#2A303C]">
+                <span class="font-semibold flex items-center gap-2">${fl}<span>${esc(langNames[code] || code.toUpperCase())}</span></span>
+                <span class="font-bold font-mono tabular-nums">${cnt} <span class="text-[#676C66] dark:text-[#94A3B8] font-medium">(${pct}%)</span></span>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-[#676C66] dark:text-[#94A3B8]">${esc(t('noDataRange'))}</p>`;
+
+      // Theme & Device Split
+      const th = g.theme_breakdown;
+      const totTh = (th.light || 0) + (th.dark || 0);
+      const darkPct = totTh ? Math.round((th.dark / totTh) * 100) : 0;
+      const lightPct = totTh ? 100 - darkPct : 0;
+      const dev = g.device_breakdown;
+      const mobPct = dev.total_sessions ? Math.round((dev.mobile / dev.total_sessions) * 100) : 0;
+      const deskPct = dev.total_sessions ? 100 - mobPct : 0;
+      document.getElementById('device-theme-card').innerHTML = `
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-semibold">
+            <span><i class="fa-solid fa-sun text-amber-500 me-1"></i>${esc(t('lightModeLbl'))} ${lightPct}%</span>
+            <span><i class="fa-solid fa-moon text-indigo-400 me-1"></i>${esc(t('darkModeLbl'))} ${darkPct}%</span>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden flex bg-[#F3EFE7] dark:bg-[#1A1E27]">
+            <div class="bg-[#B8522E] dark:bg-amber-400" style="width:${lightPct}%"></div>
+            <div class="bg-[#1F2421] dark:bg-[#8B5CF6]" style="width:${darkPct}%"></div>
+          </div>
+          <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8] tabular-nums">${th.light} / ${th.dark}</div>
+        </div>
+        <div class="pt-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 space-y-2">
+          ${dev.tracked ? `
+            <div class="flex justify-between text-xs font-semibold">
+              <span>${esc(t('mobileLbl'))} ${mobPct}%</span>
+              <span>${esc(t('desktopLbl'))} ${deskPct}%</span>
             </div>
-            <div class="h-5 flex items-center justify-between gap-1.5 pt-1">
-              ${d.daily_activity_14d.map((p, idx) => `
-                <span class="flex-1 text-center text-[9px] font-medium text-[#676C66] dark:text-[#94A3B8] tabular-nums ${idx % 2 === 1 ? 'hidden sm:block' : ''}">${p.day.slice(5)}</span>
-              `).join('')}
+            <div class="h-2.5 rounded-full overflow-hidden flex bg-[#F3EFE7] dark:bg-[#1A1E27]">
+              <div class="bg-[#7C3AED]" style="width:${mobPct}%"></div>
+              <div class="bg-[#2F5D46] dark:bg-[#34D399]" style="width:${deskPct}%"></div>
             </div>
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8] tabular-nums">${dev.mobile} / ${dev.desktop}</div>
+          ` : `
+            <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-dashed border-[#CBC4B8] dark:border-[#2A303C]">
+              <div class="text-xs font-bold text-[#676C66] dark:text-[#94A3B8]">${esc(t('notTrackedYet'))}</div>
+              <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('deviceHint'))}</div>
+            </div>
+          `}
+        </div>
+      `;
+
+      // SECTION C: Closet & Outfits Funnel
+      const cl = f.closet_outfits;
+      document.getElementById('closet-funnel-body').innerHTML = `
+        <div class="rounded-xl p-3.5 ops-v-soft border space-y-0.5">
+          <div class="text-sm font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-sparkles text-xs"></i>
+            <span>${esc(t('dedupHeroTitle', cl.redundant_items_prevented))}</span>
+          </div>
+          <div class="text-[11px] opacity-90">${esc(t('dedupHeroSub', cl.total_outfit_garment_slots, cl.unique_packed_garments))}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('usersWithClosetLbl'))}</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5">${cl.users_with_garments} <span class="text-[11px] font-semibold text-[#676C66]">(${cl.pct_users_with_garments}%)</span></div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('avgMedianGarmentsLbl'))}</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5">${cl.avg_garments_per_closet} / ${cl.median_garments_per_closet}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('nearCapLbl', cl.cap_limit))}</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5 ${cl.users_near_cap_80pct > 0 ? 'text-amber-600 dark:text-amber-400' : ''}">${cl.users_near_cap_80pct}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('turnoverLbl'))}</div>
+            ${cl.deleted_garments_tracked
+              ? `<div class="text-base font-extrabold tabular-nums mt-0.5">${cl.deleted_vs_active_pct}% <span class="text-[11px] font-medium text-[#676C66]">(${cl.deleted_garments_count}/${cl.active_garments_total})</span></div>`
+              : `<div class="text-xs font-bold text-[#676C66] dark:text-[#94A3B8] mt-1">${esc(t('notTrackedYet'))}</div><div class="text-[10px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('turnoverHint'))}</div>`
+            }
           </div>
         </div>
       `;
 
-      // Template popularity (human-formatted localized labels instead of raw DB slugs)
-      const maxTpl = Math.max(1, ...d.template_popularity.map(x => x.count));
-      document.getElementById('template-pop-list').innerHTML = d.template_popularity.length
-        ? d.template_popularity.map(x => `
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs"><span class="font-semibold">${esc(formatTagLabel(x.tag))}</span><span class="font-bold tabular-nums">${x.count}</span></div>
-              <div class="h-2 rounded-full bg-[#F3EFE7] dark:bg-[#1A1E27] overflow-hidden"><div class="h-full bg-[#2F5D46] dark:bg-[#34D399] rounded-full" style="width:${Math.round((x.count/maxTpl)*100)}%"></div></div>
-            </div>
-          `).join('')
-        : '<p class="text-xs text-[#676C66]">—</p>';
+      // Packing & Checkout Sweeps Funnel
+      const ps = f.packing_sweeps;
+      document.getElementById('packing-funnel-body').innerHTML = `
+        ${barRow(t('trips80Lbl'), `${ps.pct_trips_80pct_packed}% (${ps.trips_80pct_packed})`, ps.pct_trips_80pct_packed, 'bg-[#2F5D46] dark:bg-[#34D399]')}
+        ${barRow(t('hotelConfiguredLbl'), `${ps.pct_hotel_checkout_configured}% (${ps.hotel_checkout_configured_trips})`, ps.pct_hotel_checkout_configured, 'bg-[#B8522E] dark:bg-[#F59E0B]')}
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('avgSkippedLbl'))}</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5">${ps.avg_skipped_per_trip}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('sweepsHomeHotelLbl'))}</div>
+            ${ps.sweeps_tracked
+              ? `<div class="text-base font-extrabold tabular-nums mt-0.5">${ps.home_sweep_completions} / ${ps.hotel_sweep_completions}</div>`
+              : `<div class="text-xs font-bold text-[#676C66] dark:text-[#94A3B8] mt-1">${esc(t('notTrackedYet'))}</div><div class="text-[10px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('sweepsHint'))}</div>`
+            }
+          </div>
+        </div>
+      `;
 
-      // Languages (crisp inline SVG flags instead of Windows GB/IL/RU fallback emojis) & dark mode
-      const langNames = { he: 'עברית', ru: 'Русский', en: 'English' };
-      document.getElementById('lang-breakdown').innerHTML = Object.entries(d.language_breakdown).map(([code, cnt]) => {
-        const pct = d.total_users ? Math.round((cnt / d.total_users) * 100) : 0;
-        const flag = FLAG_SVG[code] || `<span class="text-[10px] font-bold uppercase px-1 rounded bg-[#E2DDD3]/50">${esc(code)}</span>`;
+      // Demo Video Tour Funnel
+      const dm = f.demo_tour;
+      document.getElementById('demo-funnel-body').innerHTML = dm.tracked ? `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('demoPlayedLbl'))}</div>
+            <div class="text-lg font-extrabold tabular-nums mt-0.5">${dm.played}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/80 dark:border-[#2A303C]">
+            <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('demoCompletedLbl'))}</div>
+            <div class="text-lg font-extrabold tabular-nums mt-0.5 text-[#2F5D46] dark:text-[#34D399]">${dm.completed} <span class="text-xs font-semibold">(${dm.completion_rate_pct}%)</span></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          ${Object.entries(dm.by_language || {}).map(([lc, n]) => `<span class="px-2 py-0.5 rounded-lg bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-bold uppercase font-mono">${esc(lc)}: ${n}</span>`).join('')}
+        </div>
+      ` : `
+        <div class="rounded-xl p-3 bg-[#FAF8F4] dark:bg-[#0E1014] border border-dashed border-[#CBC4B8] dark:border-[#2A303C] space-y-1">
+          <div class="text-xs font-bold text-[#676C66] dark:text-[#94A3B8]">${esc(t('notTrackedYet'))}</div>
+          <p class="text-[11px] text-[#676C66] dark:text-[#94A3B8]">${esc(t('demoHint'))}</p>
+        </div>
+      `;
+
+      // SECTION D: B2B Partner Insights
+      document.getElementById('b2b-readiness-note').textContent = b.outbound_clicks_tracked
+        ? t('b2bNoteTracked', b.outbound_clicks_total)
+        : t('b2bNoteReady');
+      document.getElementById('tobuy-total-pill').textContent = t('toBuyTotalPill', b.total_shopping_items_range);
+
+      const tbTbody = document.getElementById('top-tobuy-tbody');
+      tbTbody.innerHTML = (b.top_tobuy_items || []).length
+        ? b.top_tobuy_items.map((row, idx) => `
+            <tr class="hover:bg-[#FAF8F4]/80 dark:hover:bg-[#1A1E27]/60">
+              <td class="px-4 py-2.5 font-mono text-[#676C66] dark:text-[#94A3B8]">${idx + 1}</td>
+              <td class="px-3 py-2.5 font-bold text-[#1F2421] dark:text-[#F8FAFC]" dir="auto">${esc(row.item_name)}</td>
+              <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-medium">${esc(row.store)}</span></td>
+              <td class="px-3 py-2.5 text-center font-mono font-bold tabular-nums">${row.trips_added}</td>
+              <td class="px-3 py-2.5 text-center font-mono tabular-nums">${row.pct_of_trips}%</td>
+              <td class="px-3 py-2.5 text-center">
+                <span class="inline-flex items-center gap-1.5 font-mono tabular-nums font-semibold ${row.pct_bought >= 50 ? 'text-[#2F5D46] dark:text-[#34D399]' : 'text-[#676C66] dark:text-[#94A3B8]'}">${row.pct_bought}%</span>
+              </td>
+              <td class="px-3 py-2.5 text-center font-mono tabular-nums text-[#676C66] dark:text-[#94A3B8]">${row.outbound_clicks > 0 ? row.outbound_clicks : '—'}</td>
+              <td class="px-4 py-2.5 text-end font-mono tabular-nums text-[#676C66] dark:text-[#94A3B8]">${row.outbound_clicks > 0 ? `${row.ctr_pct}%` : '—'}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="8" class="px-4 py-8 text-center text-xs text-[#676C66] dark:text-[#94A3B8]">${esc(t('noDataRange'))}</td></tr>`;
+
+      const maxStore = Math.max(1, ...(b.top_stores || []).map(s => s.count));
+      document.getElementById('top-stores-list').innerHTML = (b.top_stores || []).length
+        ? b.top_stores.map(s => barRow(s.name, `${s.count} (${s.pct_of_items}% · ${s.pct_bought}% ✓)`, Math.round((s.count / maxStore) * 100), 'bg-[#B8522E] dark:bg-[#F59E0B]')).join('')
+        : `<p class="text-xs text-[#676C66] dark:text-[#94A3B8]">${esc(t('noDataRange'))}</p>`;
+
+      document.getElementById('top-shop-cats').innerHTML = (b.top_categories || []).length
+        ? b.top_categories.map(c => `<span class="px-2.5 py-1 rounded-lg bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold">${esc(c.name)} <span class="font-mono text-[#2F5D46] dark:text-[#34D399] ms-1">${c.count}</span></span>`).join('')
+        : `<span class="text-xs text-[#676C66]">—</span>`;
+
+      const maxDest = Math.max(1, ...(b.top_destinations || []).map(d => d.trip_count));
+      document.getElementById('top-destinations-list').innerHTML = (b.top_destinations || []).length
+        ? b.top_destinations.slice(0, 8).map(d => barRow(d.destination, `${d.trip_count} (${d.pct_of_trips}%)`, Math.round((d.trip_count / maxDest) * 100), 'bg-[#2F5D46] dark:bg-[#34D399]')).join('')
+        : `<p class="text-xs text-[#676C66] dark:text-[#94A3B8]">${esc(t('noDataRange'))}</p>`;
+
+      const maxMonth = Math.max(1, ...(b.seasonality || []).map(x => x.trip_count));
+      document.getElementById('seasonality-chart').innerHTML = (b.seasonality || []).map(m => {
+        const hPct = m.trip_count > 0 ? Math.max(12, Math.round((m.trip_count / maxMonth) * 100)) : 4;
         return `
-          <div class="flex items-center justify-between text-xs bg-[#FAF8F4] dark:bg-[#1A1E27] px-3 py-2 rounded-xl">
-            <span class="font-semibold flex items-center gap-2">${flag}<span>${esc(langNames[code] || code)}</span></span>
-            <span class="font-bold tabular-nums">${cnt} (${pct}%)</span>
+          <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[9.5px] font-mono font-bold text-[#676C66] dark:text-[#94A3B8]">${m.trip_count || ''}</span>
+            <div class="w-full rounded-t-md transition-all ${m.trip_count > 0 ? 'bg-[#7C3AED] dark:bg-[#8B5CF6]' : 'bg-[#E2DDD3]/70 dark:bg-[#2A303C]'}" style="height:${hPct}%"></div>
+            <span class="text-[9.5px] font-semibold text-[#676C66] dark:text-[#94A3B8]">${m.label}</span>
           </div>
         `;
       }).join('');
-      document.getElementById('theme-breakdown').textContent = t('darkAdoption', d.dark_mode_users, d.total_users);
 
-      // Users table
-      const enabledAdminCount = d.users.filter(x => x.role === 'admin' && x.is_active).length;
-      document.getElementById('users-count-pill').textContent = `${d.total_users}`;
-      document.getElementById('users-tbody').innerHTML = d.users.map(u => {
+      document.getElementById('ops-events-pills').innerHTML = Object.entries((b.instrumentation && b.instrumentation.counts) || {}).map(([ev, cnt]) => `
+        <span dir="ltr" class="px-2 py-0.5 rounded-lg text-[10.5px] font-mono font-semibold border ${cnt > 0 ? 'bg-[#EEF5F1] dark:bg-[#34D399]/15 border-[#B7D9C4] dark:border-[#34D399]/35 text-[#264D3A] dark:text-[#6EE7B7]' : 'bg-[#FAF8F4] dark:bg-[#0E1014] border-[#E2DDD3] dark:border-[#2A303C] text-[#676C66] dark:text-[#94A3B8]'}">${esc(ev)}: ${cnt}</span>
+      `).join('');
+
+      // SECTION E: Infra, Storage & Cost Guardrails
+      const srv = inf.server;
+      document.getElementById('server-health-strip').innerHTML = [
+        { lbl: t('srvEnv'), val: (srv.app_env || 'dev').toUpperCase(), icon: 'fa-cloud', cls: 'text-[#2F5D46] dark:text-[#34D399]' },
+        { lbl: t('srvSha'), val: srv.git_sha || 'local', icon: 'fa-code-branch', cls: 'text-[#7C3AED] dark:text-[#C4B5FD]' },
+        { lbl: t('srvUptime'), val: formatUptime(srv.uptime_seconds), icon: 'fa-clock', cls: 'text-[#264D3A] dark:text-[#6EE7B7]' },
+        { lbl: t('srvMem'), val: srv.memory_rss_mb !== null ? `${srv.memory_rss_mb} MB` : 'N/A', icon: 'fa-memory', cls: 'text-[#B8522E] dark:text-[#F59E0B]' },
+        { lbl: t('srv5xx'), val: String(srv.recent_5xx_count), icon: 'fa-shield-virus', cls: srv.recent_5xx_count > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[#2F5D46] dark:text-[#34D399]' },
+      ].map(c => `
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-3.5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs">
+          <div class="text-[10.5px] font-semibold text-[#676C66] dark:text-[#94A3B8] flex items-center gap-1.5"><i class="fa-solid ${c.icon} ${c.cls} text-[10px]"></i><span>${esc(c.lbl)}</span></div>
+          <div dir="ltr" class="text-base sm:text-lg font-extrabold font-mono text-[#1F2421] dark:text-[#F8FAFC] mt-1 truncate">${esc(c.val)}</div>
+        </div>
+      `).join('');
+
+      const st = inf.storage;
+      document.getElementById('storage-backend-badge').textContent = st.backend || 'local';
+      document.getElementById('storage-stats-grid').innerHTML = [
+        { lbl: t('stFiles'), val: String(st.total_files) },
+        { lbl: t('stTotalMb'), val: `${st.total_mb} MB` },
+        { lbl: t('stAvgKb'), val: `${st.avg_image_kb} KB` },
+        { lbl: t('stMaxKb'), val: `${st.largest_image_kb} KB` },
+        { lbl: t('stOrphans'), val: String(st.orphan_count), warn: st.orphan_count > 0 },
+      ].map(x => `
+        <div class="rounded-xl p-2.5 bg-[#FAF8F4] dark:bg-[#0E1014] border ${x.warn ? 'border-amber-400 dark:border-amber-600' : 'border-[#E2DDD3]/80 dark:border-[#2A303C]'}">
+          <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8]">${esc(x.lbl)}</div>
+          <div dir="ltr" class="text-base font-extrabold font-mono mt-0.5 ${x.warn ? 'text-amber-600 dark:text-amber-400' : 'text-[#1F2421] dark:text-[#F8FAFC]'}">${esc(x.val)}</div>
+        </div>
+      `).join('');
+      const audTs = formatDate(st.audited_at);
+      document.getElementById('storage-orphan-note').textContent = st.orphan_count > 0
+        ? t('stOrphanWarn', st.orphan_count, audTs)
+        : t('stOrphanOk', audTs);
+
+      const dbInfo = inf.database;
+      document.getElementById('db-size-pill').textContent = `${(dbInfo.engine || 'db').toUpperCase()} · ${dbInfo.size_mb !== null ? `${dbInfo.size_mb} MB` : 'N/A'}`;
+      document.getElementById('db-tables-grid').innerHTML = Object.entries(dbInfo.table_counts || {}).map(([tbl, cnt]) => `
+        <div class="rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3]/70 dark:border-[#2A303C] flex items-center justify-between gap-2 text-xs">
+          <span dir="ltr" class="font-mono text-[11px] text-[#4B524C] dark:text-[#CBD5E1] truncate">${esc(tbl)}</span>
+          <span class="font-mono font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${cnt}</span>
+        </div>
+      `).join('');
+
+      const errPill = document.getElementById('errors-5xx-pill');
+      errPill.textContent = String(srv.recent_5xx_count);
+      errPill.className = srv.recent_5xx_count > 0
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]';
+      document.getElementById('errors-5xx-body').innerHTML = (srv.recent_5xx_errors || []).length
+        ? `<div class="space-y-1.5">${srv.recent_5xx_errors.map(e => `
+            <div dir="ltr" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 font-mono text-[11px]">
+              <span><strong class="text-rose-700 dark:text-rose-300">${e.status}</strong> ${esc(e.method)} ${esc(e.path)}</span>
+              <span class="text-[#676C66] dark:text-[#94A3B8]">${esc(formatDate(e.ts))}</span>
+            </div>
+          `).join('')}</div>`
+        : `<div class="text-[#2F5D46] dark:text-[#34D399] font-semibold flex items-center gap-2"><i class="fa-solid fa-circle-check"></i><span>${esc(t('no5xxOk'))}</span></div>`;
+    }
+
+    function renderGrowthSvgChart(series) {
+      const wrap = document.getElementById('growth-svg-chart');
+      if (!wrap) return;
+      if (!series.length) {
+        wrap.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-[#676C66]">${esc(t('noDataRange'))}</div>`;
+        return;
+      }
+      const W = 680, H = 190, padL = 32, padR = 14, padT = 14, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxVal = Math.max(2, ...series.flatMap(p => [p.new_users, p.new_trips, p.completed_trips]));
+      const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
+      const yAt = (v) => padT + plotH - (v / maxVal) * plotH;
+      const linePath = (key) => series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p[key]).toFixed(1)}`).join(' ');
+
+      const yTicks = [0, Math.round(maxVal / 2), maxVal];
+      const stepLbl = Math.max(1, Math.ceil(series.length / 8));
+      const minGapToEnd = Math.max(2, Math.ceil(stepLbl * 0.65));
+      const xLabels = series.map((p, i) => {
+        const isLast = i === series.length - 1;
+        const isRegular = (i % stepLbl === 0) && (series.length - 1 - i >= minGapToEnd);
+        return (isRegular || isLast)
+          ? `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${esc(p.label)}</text>`
+          : '';
+      }).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[440px] h-48 text-[#676C66] dark:text-[#94A3B8]">
+          ${yTicks.map(v => `
+            <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${W - padR}" y2="${yAt(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3" />
+            <text x="${padL - 6}" y="${(yAt(v) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.7">${v}</text>
+          `).join('')}
+          <path d="${linePath('new_users')}" fill="none" stroke="#2F5D46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${linePath('new_trips')}" fill="none" stroke="#B8522E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${linePath('completed_trips')}" fill="none" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" />
+          ${series.map((p, i) => `
+            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.new_trips).toFixed(1)}" r="3" fill="#B8522E"><title>${esc(p.label)} · Trips: ${p.new_trips}, Users: ${p.new_users}, Completed: ${p.completed_trips}</title></circle>
+            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.new_users).toFixed(1)}" r="2.8" fill="#2F5D46"><title>${esc(p.label)} · Users: ${p.new_users}, Trips: ${p.new_trips}</title></circle>
+          `).join('')}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: PRESERVED USERS TABLE & FEEDBACK INBOX
+    // =========================================================================
+    function renderUsersTable(d) {
+      const users = d.users || [];
+      const enabledAdminCount = users.filter(x => x.role === 'admin' && x.is_active).length;
+      document.getElementById('users-count-pill').textContent = `${users.length}`;
+      document.getElementById('users-tbody').innerHTML = users.map(u => {
         const isLastEnabledAdmin = u.role === 'admin' && u.is_active && enabledAdminCount <= 1;
         const isSelf = currentAdminId && u.id === currentAdminId;
         const canToggle = !isSelf && !isLastEnabledAdmin;
@@ -713,14 +1626,13 @@
           <td class="px-3 py-3 text-center font-bold tabular-nums text-[#B8522E] dark:text-[#22C55E]">${u.packing_actions_count}</td>
           <td class="px-3 py-3 text-xs text-[#676C66] dark:text-[#94A3B8] whitespace-nowrap">${esc(formatDate(u.last_login_at))}</td>
           <td class="px-4 py-3 text-end whitespace-nowrap">
-            <button onclick='openResetPwdModal(${JSON.stringify(u.id)}, ${JSON.stringify(u.email)})' class="px-2.5 py-1 rounded-lg bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E] text-[11px] font-semibold me-1">${esc(t('resetPwdBtn'))}</button>
+            <button type="button" onclick='openResetPwdModal(${JSON.stringify(u.id)}, ${JSON.stringify(u.email)})' class="px-2.5 py-1 rounded-lg bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E] text-[11px] font-semibold me-1">${esc(t('resetPwdBtn'))}</button>
             ${canToggle
-              ? `<button onclick="toggleUser('${u.id}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold">${esc(u.is_active ? t('disableBtn') : t('enableBtn'))}</button>`
+              ? `<button type="button" onclick="toggleUser('${u.id}', ${!u.is_active})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold">${esc(u.is_active ? t('disableBtn') : t('enableBtn'))}</button>`
               : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-[#676C66] dark:text-[#94A3B8] bg-[#FAF8F4] dark:bg-[#1A1E27]/60" title="${esc(t('lastAdminGuard'))}"><i class="fa-solid fa-shield-halved text-[10px]"></i></span>`
             }
           </td>
-        </tr>
-      `;
+        </tr>`;
       }).join('');
     }
 
@@ -739,7 +1651,7 @@
         document.getElementById('new-name').value = '';
         document.getElementById('new-email').value = '';
         document.getElementById('new-password').value = '';
-        await loadTelemetry();
+        await refreshAll(true);
         showToast(t('toastCreated'));
       } catch (err) { showToast(err.message); }
     }
@@ -747,7 +1659,7 @@
     async function toggleUser(id, isActive) {
       try {
         await api(`${API_BASE}/users/${id}`, { method: 'PATCH', body: { is_active: isActive } });
-        await loadTelemetry();
+        await refreshAll(true);
         showToast(t('toastUpdated'));
       } catch (err) { showToast(err.message); }
     }
@@ -782,88 +1694,59 @@
       toastTimer = setTimeout(() => { el.classList.remove('opacity-100', 'translate-y-0'); el.classList.add('opacity-0', 'translate-y-3'); }, 2800);
     }
 
-    // Build true fractional/partial-fill SVG stars (e.g. 4.6 fills 4 full + 60% of 5th star)
     function renderFractionalStarsSvg(avg) {
       const score = avg || 0;
       const parts = [];
       for (let i = 1; i <= 5; i++) {
         const fillPct = Math.max(0, Math.min(100, Math.round((score - (i - 1)) * 100)));
         const gid = `fb-star-grad-${i}`;
-        parts.push(`
-          <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true">
-            <defs>
-              <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="${fillPct}%" stop-color="#F59E0B"/>
-                <stop offset="${fillPct}%" stop-color="#E2DDD3"/>
-              </linearGradient>
-            </defs>
-            <path fill="url(#${gid})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-        `);
+        parts.push(`<svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="${fillPct}%" stop-color="#F59E0B"/><stop offset="${fillPct}%" stop-color="#E2DDD3"/></linearGradient></defs><path fill="url(#${gid})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`);
       }
       return `<span dir="ltr" class="inline-flex items-center gap-0.5">${parts.join('')}</span>`;
     }
 
-    function setOpsFeedbackFilter(f) {
-      fbTypeFilter = f;
-      fbPage = 1;
-      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
-    }
-
-    function handleOpsFeedbackSearch(val) {
-      fbSearchQuery = (val || '').trim().toLowerCase();
-      fbPage = 1;
-      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
-    }
-
-    function handleOpsFeedbackStatusFilter(val) {
-      fbStatusFilter = val || 'all';
-      fbPage = 1;
-      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
-    }
-
-    function setOpsFeedbackPage(p) {
-      fbPage = Math.max(1, p);
-      if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData);
-    }
+    function setOpsFeedbackFilter(f) { fbTypeFilter = f; fbPage = 1; if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData); }
+    function handleOpsFeedbackSearch(val) { fbSearchQuery = (val || '').trim().toLowerCase(); fbPage = 1; if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData); }
+    function handleOpsFeedbackStatusFilter(val) { fbStatusFilter = val || 'all'; fbPage = 1; if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData); }
+    function setOpsFeedbackPage(p) { fbPage = Math.max(1, p); if (lastFeedbackData) renderFeedbackInbox(lastFeedbackData); }
 
     function renderFeedbackInbox(data) {
       const st = data.stats || {};
       const items = data.items || [];
+      const tabBadge = document.getElementById('ops-tab-fb-badge');
+      if (tabBadge) {
+        tabBadge.textContent = String(st.new_count || 0);
+        tabBadge.classList.toggle('hidden', !(st.new_count > 0));
+      }
 
-      // 4 KPI Cards
       const avgText = st.avg_rating !== null && st.avg_rating !== undefined ? st.avg_rating.toFixed(1) : '—';
       document.getElementById('fb-kpi-grid').innerHTML = `
-        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs">
           <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mb-2"><i class="fa-solid fa-star text-xs"></i></div>
-          <div class="flex items-center gap-2">
-            <span class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${esc(avgText)}<span class="text-sm font-semibold text-[#676C66] dark:text-[#94A3B8]"> /5</span></span>
-            ${renderFractionalStarsSvg(st.avg_rating)}
-          </div>
-          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiAvg'))}</div>
+          <div class="flex items-center gap-2"><span class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${esc(avgText)}<span class="text-sm font-semibold text-[#676C66] dark:text-[#94A3B8]"> /5</span></span>${renderFractionalStarsSvg(st.avg_rating)}</div>
+          <div class="text-xs font-bold mt-0.5">${esc(t('fbKpiAvg'))}</div>
           <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiAvgSub', st.rating_count || 0, st.recent_7d_avg_rating))}</div>
         </div>
-        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs">
           <div class="w-8 h-8 rounded-xl bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#B8522E] dark:text-[#22C55E] flex items-center justify-center mb-2"><i class="fa-solid fa-inbox text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.new_count || 0}</div>
-          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiNew'))}</div>
+          <div class="text-2xl font-extrabold tabular-nums">${st.new_count || 0}</div>
+          <div class="text-xs font-bold mt-0.5">${esc(t('fbKpiNew'))}</div>
           <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiNewSub', st.new_bugs || 0, st.new_suggestions || 0))}</div>
         </div>
-        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs">
           <div class="w-8 h-8 rounded-xl bg-[#FBF3EF] dark:bg-[#1A1E27] text-[#264D3A] dark:text-[#22C55E] flex items-center justify-center mb-2"><i class="fa-regular fa-lightbulb text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.suggestions_count || 0}</div>
-          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiSug'))}</div>
+          <div class="text-2xl font-extrabold tabular-nums">${st.suggestions_count || 0}</div>
+          <div class="text-xs font-bold mt-0.5">${esc(t('fbKpiSug'))}</div>
           <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiSugSub', st.planned_count || 0, st.reviewed_count || 0))}</div>
         </div>
-        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-sm">
+        <div class="bg-white dark:bg-[#15181F] rounded-2xl p-4 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs">
           <div class="w-8 h-8 rounded-xl bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#2F5D46] dark:text-[#34D399] flex items-center justify-center mb-2"><i class="fa-solid fa-quote-right text-xs"></i></div>
-          <div class="text-2xl font-extrabold text-[#1F2421] dark:text-[#F8FAFC] tabular-nums">${st.opt_in_count || 0}</div>
-          <div class="text-xs font-bold text-[#2F3631] dark:text-[#F8FAFC] mt-0.5">${esc(t('fbKpiOptIn'))}</div>
+          <div class="text-2xl font-extrabold tabular-nums">${st.opt_in_count || 0}</div>
+          <div class="text-xs font-bold mt-0.5">${esc(t('fbKpiOptIn'))}</div>
           <div class="text-[11px] text-[#676C66] dark:text-[#94A3B8] mt-0.5">${esc(t('fbKpiOptInSub', st.approved_public_count || 0, st.pending_public_count || 0))}</div>
         </div>
       `;
 
-      // Filter Pills
       const pillsDef = [
         { id: 'all', label: t('fbFilterAll'), count: items.length },
         { id: 'new', label: t('fbFilterNew'), count: st.new_count || 0 },
@@ -873,15 +1756,9 @@
       ];
       document.getElementById('fb-filter-pills').innerHTML = pillsDef.map(p => {
         const act = fbTypeFilter === p.id;
-        return `
-          <button type="button" onclick="setOpsFeedbackFilter('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 border ${act ? 'bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] border-transparent shadow-xs' : 'bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#2F3631] dark:text-[#F8FAFC] border-[#E2DDD3] dark:border-[#2A303C]'}">
-            <span>${esc(p.label)}</span>
-            <span class="px-1.5 rounded-full text-[10px] ${act ? 'bg-white/20 dark:bg-black/20' : 'bg-black/5 dark:bg-white/10'} tabular-nums">${p.count}</span>
-          </button>
-        `;
+        return `<button type="button" onclick="setOpsFeedbackFilter('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 border ${act ? 'bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] border-transparent shadow-xs' : 'bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#2F3631] dark:text-[#F8FAFC] border-[#E2DDD3] dark:border-[#2A303C]'}"><span>${esc(p.label)}</span><span class="px-1.5 rounded-full text-[10px] ${act ? 'bg-white/20 dark:bg-black/20' : 'bg-black/5 dark:bg-white/10'} tabular-nums">${p.count}</span></button>`;
       }).join('');
 
-      // Apply filters
       const filtered = items.filter(r => {
         if (fbTypeFilter === 'new' && r.status !== 'new') return false;
         if (['rating', 'suggestion', 'bug'].includes(fbTypeFilter) && r.type !== fbTypeFilter) return false;
@@ -898,10 +1775,8 @@
       const startIdx = (fbPage - 1) * FB_PAGE_SIZE;
       const pageItems = filtered.slice(startIdx, startIdx + FB_PAGE_SIZE);
 
-      // Build table rows strictly via DOM API + textContent (zero innerHTML on untrusted user text -> XSS-immune!)
       const tbody = document.getElementById('fb-tbody');
       tbody.innerHTML = '';
-
       if (!pageItems.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
@@ -924,114 +1799,49 @@
           done: 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7] border-[#B7D9C4] dark:border-[#34D399]/35',
           archived: 'bg-[#F3EFE7] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8] border-[#E2DDD3] dark:border-[#2A303C]'
         };
-        const pagePretty = {
-          active_trip: 'Active Trip', to_buy: 'To Buy', checkout_sweep: 'Checkout',
-          my_lists: 'My Lists', templates: 'Templates', stats: 'Stats'
-        };
-
         pageItems.forEach(r => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-[#FAF8F4]/70 dark:hover:bg-[#1A1E27]/50 transition-colors';
 
-          // 1. User
-          const tdUser = document.createElement('td');
-          tdUser.className = 'px-4 py-3 align-top';
-          const uName = document.createElement('div');
-          uName.className = 'font-bold text-[#1F2421] dark:text-[#F8FAFC]';
-          uName.dir = 'auto';
-          uName.textContent = r.user_display_name;
-          const uEmail = document.createElement('div');
-          uEmail.className = 'text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8]';
-          uEmail.dir = 'ltr';
-          uEmail.textContent = r.user_email;
+          const tdUser = document.createElement('td'); tdUser.className = 'px-4 py-3 align-top';
+          const uName = document.createElement('div'); uName.className = 'font-bold text-[#1F2421] dark:text-[#F8FAFC]'; uName.dir = 'auto'; uName.textContent = r.user_display_name;
+          const uEmail = document.createElement('div'); uEmail.className = 'text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8]'; uEmail.dir = 'ltr'; uEmail.textContent = r.user_email;
           tdUser.append(uName, uEmail);
 
-          // 2. Type & Rating
-          const tdType = document.createElement('td');
-          tdType.className = 'px-3 py-3 align-top whitespace-nowrap';
-          const badge = document.createElement('span');
-          badge.className = `inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${typeStyle[r.type] || typeStyle.rating}`;
-          badge.textContent = typeNames[r.type] || r.type;
+          const tdType = document.createElement('td'); tdType.className = 'px-3 py-3 align-top whitespace-nowrap';
+          const badge = document.createElement('span'); badge.className = `inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${typeStyle[r.type] || typeStyle.rating}`; badge.textContent = typeNames[r.type] || r.type;
           tdType.appendChild(badge);
-          if (r.rating) {
-            const stars = document.createElement('div');
-            stars.className = 'text-amber-500 text-xs mt-1 tracking-tight';
-            stars.dir = 'ltr';
-            stars.textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-            tdType.appendChild(stars);
-          }
+          if (r.rating) { const stars = document.createElement('div'); stars.className = 'text-amber-500 text-xs mt-1'; stars.dir = 'ltr'; stars.textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating); tdType.appendChild(stars); }
 
-          // 3. Message (strictly textContent + dir="auto"!)
-          const tdMsg = document.createElement('td');
-          tdMsg.className = 'px-3 py-3 align-top max-w-xs';
-          const msgDiv = document.createElement('div');
-          msgDiv.dir = 'auto';
-          msgDiv.className = 'text-xs text-[#1F2421] dark:text-[#F8FAFC] break-words line-clamp-2';
-          msgDiv.textContent = r.message || '—';
+          const tdMsg = document.createElement('td'); tdMsg.className = 'px-3 py-3 align-top max-w-xs';
+          const msgDiv = document.createElement('div'); msgDiv.dir = 'auto'; msgDiv.className = 'text-xs break-words line-clamp-2'; msgDiv.textContent = r.message || '—';
           tdMsg.appendChild(msgDiv);
-          if (r.admin_note) {
-            const noteDiv = document.createElement('div');
-            noteDiv.dir = 'auto';
-            noteDiv.className = 'text-[10px] text-[#B8522E] dark:text-[#22C55E] mt-1 truncate';
-            noteDiv.textContent = `Note: ${r.admin_note}`;
-            tdMsg.appendChild(noteDiv);
-          }
+          if (r.admin_note) { const nDiv = document.createElement('div'); nDiv.dir = 'auto'; nDiv.className = 'text-[10px] text-[#B8522E] dark:text-[#22C55E] mt-1 truncate'; nDiv.textContent = `Note: ${r.admin_note}`; tdMsg.appendChild(nDiv); }
 
-          // 4. Context
-          const tdCtx = document.createElement('td');
-          tdCtx.className = 'px-3 py-3 align-top whitespace-nowrap';
-          const ctxPill = document.createElement('span');
-          ctxPill.dir = 'ltr';
-          ctxPill.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3]/70 dark:border-[#2A303C]';
+          const tdCtx = document.createElement('td'); tdCtx.className = 'px-3 py-3 align-top whitespace-nowrap';
+          const ctxPill = document.createElement('span'); ctxPill.dir = 'ltr'; ctxPill.className = 'inline-block px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#FAF8F4] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8] border border-[#E2DDD3]/70 dark:border-[#2A303C]';
           const m = r.meta_json || {};
-          ctxPill.textContent = [pagePretty[r.page_context] || r.page_context || 'App', m.lang, m.theme].filter(Boolean).join(' · ');
+          ctxPill.textContent = [r.page_context || 'App', m.lang, m.theme].filter(Boolean).join(' · ');
           tdCtx.appendChild(ctxPill);
 
-          // 5. Consent
-          const tdConsent = document.createElement('td');
-          tdConsent.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
+          const tdConsent = document.createElement('td'); tdConsent.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
           const cSpan = document.createElement('span');
-          if (r.visibility === 'public_approved') {
-            cSpan.className = 'text-[11px] font-extrabold text-[#2F5D46] dark:text-[#34D399]';
-            cSpan.textContent = t('fbConsentApproved');
-          } else if (r.allow_public) {
-            cSpan.className = 'text-[11px] font-bold text-[#2F5D46] dark:text-[#34D399]';
-            cSpan.textContent = t('fbConsentOptIn');
-          } else {
-            cSpan.className = 'text-[11px] font-medium text-[#676C66] dark:text-[#94A3B8]';
-            cSpan.textContent = t('fbConsentPrivate');
-          }
+          if (r.visibility === 'public_approved') { cSpan.className = 'text-[11px] font-extrabold text-[#2F5D46] dark:text-[#34D399]'; cSpan.textContent = t('fbConsentApproved'); }
+          else if (r.allow_public) { cSpan.className = 'text-[11px] font-bold text-[#2F5D46] dark:text-[#34D399]'; cSpan.textContent = t('fbConsentOptIn'); }
+          else { cSpan.className = 'text-[11px] font-medium text-[#676C66] dark:text-[#94A3B8]'; cSpan.textContent = t('fbConsentPrivate'); }
           tdConsent.appendChild(cSpan);
 
-          // 6. Inline Status Dropdown
-          const tdSt = document.createElement('td');
-          tdSt.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
+          const tdSt = document.createElement('td'); tdSt.className = 'px-3 py-3 align-top text-center whitespace-nowrap';
           const sel = document.createElement('select');
           sel.className = `px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${statusStyle[r.status] || statusStyle.new}`;
-          [
-            ['new', t('fbStatusNew')],
-            ['reviewed', t('fbStatusReviewed')],
-            ['planned', t('fbStatusPlanned')],
-            ['done', t('fbStatusDone')],
-            ['archived', t('fbStatusArchived')]
-          ].forEach(([val, lbl]) => {
-            const opt = document.createElement('option');
-            opt.value = val;
-            opt.textContent = lbl;
-            if (val === r.status) opt.selected = true;
-            sel.appendChild(opt);
+          [['new', t('fbStatusNew')], ['reviewed', t('fbStatusReviewed')], ['planned', t('fbStatusPlanned')], ['done', t('fbStatusDone')], ['archived', t('fbStatusArchived')]].forEach(([val, lbl]) => {
+            const opt = document.createElement('option'); opt.value = val; opt.textContent = lbl; if (val === r.status) opt.selected = true; sel.appendChild(opt);
           });
           sel.onchange = () => updateOpsFeedbackStatus(r.id, sel.value);
           tdSt.appendChild(sel);
 
-          // 7. View / Note Action
-          const tdAct = document.createElement('td');
-          tdAct.className = 'px-4 py-3 align-top text-end whitespace-nowrap';
-          const vBtn = document.createElement('button');
-          vBtn.type = 'button';
-          vBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FAF8F4] dark:bg-[#1A1E27] hover:bg-[#FBF3EF] dark:hover:bg-[#222733] text-[#264D3A] dark:text-[#F8FAFC] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold transition-colors';
-          vBtn.textContent = t('fbViewNoteBtn');
-          vBtn.onclick = () => openOpsFeedbackModal(r.id);
+          const tdAct = document.createElement('td'); tdAct.className = 'px-4 py-3 align-top text-end whitespace-nowrap';
+          const vBtn = document.createElement('button'); vBtn.type = 'button'; vBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FAF8F4] dark:bg-[#1A1E27] border border-[#E2DDD3] dark:border-[#2A303C] text-[11px] font-semibold'; vBtn.textContent = t('fbViewNoteBtn'); vBtn.onclick = () => openOpsFeedbackModal(r.id);
           tdAct.appendChild(vBtn);
 
           tr.append(tdUser, tdType, tdMsg, tdCtx, tdConsent, tdSt, tdAct);
@@ -1039,22 +1849,11 @@
         });
       }
 
-      // Pagination Footer
       const pagEl = document.getElementById('fb-pagination');
       if (pagEl) {
-        if (!filtered.length) {
-          pagEl.innerHTML = '';
-        } else {
-          const showFrom = startIdx + 1;
-          const showTo = Math.min(filtered.length, startIdx + FB_PAGE_SIZE);
-          pagEl.innerHTML = `
-            <span>${esc(t('fbShowing', showFrom, showTo, filtered.length))}</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" ${fbPage <= 1 ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage - 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbPrev'))}</button>
-              <span class="px-2 font-bold tabular-nums">${fbPage} / ${totalPages}</span>
-              <button type="button" ${fbPage >= totalPages ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage + 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbNext'))}</button>
-            </div>
-          `;
+        if (!filtered.length) { pagEl.innerHTML = ''; }
+        else {
+          pagEl.innerHTML = `<span>${esc(t('fbShowing', startIdx + 1, Math.min(filtered.length, startIdx + FB_PAGE_SIZE), filtered.length))}</span><div class="flex items-center gap-1.5"><button type="button" ${fbPage <= 1 ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage - 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbPrev'))}</button><span class="px-2 font-bold tabular-nums">${fbPage} / ${totalPages}</span><button type="button" ${fbPage >= totalPages ? 'disabled' : ''} onclick="setOpsFeedbackPage(${fbPage + 1})" class="px-2.5 py-1 rounded-lg border border-[#E2DDD3] dark:border-[#2A303C] disabled:opacity-40 font-semibold">${esc(t('fbNext'))}</button></div>`;
         }
       }
     }
@@ -1077,10 +1876,7 @@
       document.getElementById('fb-detail-email').textContent = item.user_email;
       document.getElementById('fb-detail-date').textContent = formatDate(item.created_at);
       const m = item.meta_json || {};
-      document.getElementById('fb-detail-meta').textContent = [
-        item.page_context || 'app',
-        m.lang, m.theme, m.viewport, m.app_version
-      ].filter(Boolean).join(' · ');
+      document.getElementById('fb-detail-meta').textContent = [item.page_context || 'app', m.lang, m.theme, m.viewport, m.app_version].filter(Boolean).join(' · ');
       document.getElementById('fb-detail-message').textContent = item.message || '—';
       document.getElementById('fb-detail-status').value = item.status || 'new';
       const visWrap = document.getElementById('fb-detail-vis-wrap');
@@ -1094,19 +1890,14 @@
       const modal = document.getElementById('fb-detail-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
     function closeOpsFeedbackModal() {
       const modal = document.getElementById('fb-detail-modal');
       if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
     }
-
     async function submitOpsFeedbackDetail(e) {
       e.preventDefault();
       const id = document.getElementById('fb-detail-id').value;
-      const body = {
-        status: document.getElementById('fb-detail-status').value,
-        admin_note: document.getElementById('fb-detail-note').value
-      };
+      const body = { status: document.getElementById('fb-detail-status').value, admin_note: document.getElementById('fb-detail-note').value };
       const visSel = document.getElementById('fb-detail-visibility');
       if (visSel && !visSel.disabled) body.visibility = visSel.value;
       try {
@@ -1119,15 +1910,11 @@
       } catch (err) { showToast(err.message); }
     }
 
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeResetPwdModal(); closeOpsFeedbackModal(); } });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeResetPwdModal(); closeOpsFeedbackModal(); closeExportMenu(); } });
     window.onload = () => {
       applyLang();
-      loadTelemetry();
-      // Defeat Chromium aggressive autofill on Provision New User form
-      setTimeout(() => {
-        const f = document.getElementById('provision-user-form');
-        if (f) f.reset();
-      }, 150);
+      refreshAll(false);
+      setTimeout(() => { const f = document.getElementById('provision-user-form'); if (f) f.reset(); }, 150);
     };
   </script>
 </body>

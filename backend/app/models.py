@@ -438,3 +438,20 @@ class TripShareLink(Base):
 
     trip: Mapped["Trip"] = relationship("Trip")
     user: Mapped["User"] = relationship("User")
+
+
+class OpsEvent(Base):
+    """Lightweight privacy-safe product telemetry event (anonymous session hash, zero PII)."""
+
+    __tablename__ = "ops_events"
+    __table_args__ = (
+        Index("ix_ops_events_name_created", "event_name", "created_at"),
+        Index("ix_ops_events_created_at", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_name: Mapped[str] = mapped_column(String(48), nullable=False)
+    session_hash: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    is_admin_or_test: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    props: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

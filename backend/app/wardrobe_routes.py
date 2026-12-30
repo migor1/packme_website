@@ -18,6 +18,7 @@ from app.auth import get_current_user
 from app.config import get_settings
 from app.database import get_db
 from app.models import ChecklistItem, Trip, TripOutfit, TripOutfitItem, User, WardrobeItem, utcnow
+from app.ops_routes import is_admin_or_test_user, record_ops_event
 from app.schemas import (
     TripOutfitCreate,
     TripOutfitItemsAssignRequest,
@@ -404,6 +405,13 @@ def delete_wardrobe_item(
         .values(wardrobe_item_id=None)
     )
     db.execute(delete(TripOutfitItem).where(TripOutfitItem.wardrobe_item_id == wi.id))
+    record_ops_event(
+        db,
+        "wardrobe_item_deleted",
+        session_seed=str(user.id),
+        is_admin_or_test=is_admin_or_test_user(user),
+        props={"count": 1, "category": wi.category},
+    )
     db.delete(wi)
     db.commit()
     wardrobe_storage.delete_keys(keys)
@@ -434,6 +442,13 @@ def bulk_delete_wardrobe_items(
         .values(wardrobe_item_id=None)
     )
     db.execute(delete(TripOutfitItem).where(TripOutfitItem.wardrobe_item_id.in_(ids)))
+    record_ops_event(
+        db,
+        "wardrobe_item_deleted",
+        session_seed=str(user.id),
+        is_admin_or_test=is_admin_or_test_user(user),
+        props={"count": len(ids)},
+    )
     db.execute(delete(WardrobeItem).where(WardrobeItem.id.in_(ids), WardrobeItem.user_id == user.id))
     db.commit()
     wardrobe_storage.delete_keys(keys)

@@ -316,9 +316,17 @@
       }
     }
 
-    /* Hidden scrollbar utility for mobile swipe strips */
+    /* Hidden scrollbar utility & horizontal edge-fade hint for single-line swipe strips */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mc-scroll-fade-active {
+      -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+    }
+    [dir="rtl"] .mc-scroll-fade-active {
+      -webkit-mask-image: linear-gradient(to left, #000 92%, transparent 100%);
+      mask-image: linear-gradient(to left, #000 92%, transparent 100%);
+    }
 
     /* Shrink sticky header on mobile (<640px): brand + utility row scrolls away while nav & trip bar stay pinned */
     @media (max-width: 639px) {
@@ -1581,8 +1589,8 @@
           <!-- Family Travelers + Essentials / Morning Of / Hide Packed Strip -->
           <div id="family-filter-strip" class="flex flex-wrap items-center justify-between gap-2"></div>
 
-          <!-- Slim Hairline Category Filter Strip -->
-          <div id="category-jump-bar" class="flex items-center sm:flex-wrap gap-1 overflow-x-auto sm:overflow-visible no-scrollbar pb-0.5"></div>
+          <!-- Slim Hairline Category Filter Strip (always single clean row, scrollable if many custom categories) -->
+          <div id="category-jump-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 max-w-full"></div>
 
           <!-- Hairline Category Panels & Linear-Style Rows -->
           <section id="checklist-container" class="space-y-3.5"></section>
@@ -7452,7 +7460,7 @@
       if (currentView !== 'categorized') { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
 
-      let html = `<button type="button" onclick="setCategoryChip('all')" class="px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-colors ${activeCategoryChip === 'all' ? 'mc-pill-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'}">${escapeHtml(t('allCategoriesChip'))}</button>`;
+      let html = `<button type="button" onclick="setCategoryChip('all')" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-colors ${activeCategoryChip === 'all' ? 'mc-pill-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'}">${escapeHtml(t('allCategoriesChip'))}</button>`;
 
       const outboundAll = getOutboundItems();
       const allCatIds = getAllCategoryIds(outboundAll);
@@ -7479,14 +7487,14 @@
           : `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'bg-current opacity-70' : catRequired === 0 ? 'bg-[var(--text-faint)]' : 'bg-[#F59E0B]'}"></span>`;
 
         html += `
-          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-2 py-1 rounded-lg text-[11px] whitespace-nowrap border transition-colors inline-flex items-center gap-1 ${cls}">
+          <button type="button" onclick="setCategoryChip('${escapeHtml(cat.id).replace(/'/g, "\'")}')" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] whitespace-nowrap shrink-0 border transition-colors inline-flex items-center gap-1 ${cls}">
             ${indicatorHtml}
             <span dir="auto">${escapeHtml(cat.name)}</span>
             <span class="font-mono text-[10px] ${isCatDone && !isActive ? 'font-bold opacity-95' : 'opacity-75'} tabular-nums">${catPacked}/${catRequired}</span>
           </button>
         `;
       });
-      html += `<button type="button" onclick="openCustomCategoryModal()" class="px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors inline-flex items-center gap-1">${escapeHtml(t('addCustomCatChip'))}</button>`;
+      html += `<button type="button" onclick="openCustomCategoryModal()" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors inline-flex items-center gap-1">${escapeHtml(t('addCustomCatChip'))}</button>`;
       bar.innerHTML = html;
     }
 
