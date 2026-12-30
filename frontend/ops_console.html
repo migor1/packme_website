@@ -147,43 +147,45 @@
 
   <!-- Global Filter & Navigation Bar -->
   <div class="bg-white/90 dark:bg-[#15181F]/95 border-b border-[#E2DDD3] dark:border-[#2A303C] backdrop-blur-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-      <!-- 4 Clean Console Tabs -->
-      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
-        <button type="button" id="ops-tab-overview" onclick="setOpsTab('overview')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-2.5">
+      <!-- 4 Clean Console Tabs (never clipped on desktop; clean horizontal scroll on mobile 390px) -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-fade-x pb-0.5 2xl:shrink-0" role="tablist">
+        <button type="button" id="ops-tab-overview" onclick="setOpsTab('overview')" class="ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-chart-line text-[11px]"></i>
           <span data-i18n="tabOverview">סקירה ומשפכים</span>
         </button>
-        <button type="button" id="ops-tab-partner" onclick="setOpsTab('partner')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+        <button type="button" id="ops-tab-partner" onclick="setOpsTab('partner')" class="ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-handshake text-[11px]"></i>
           <span data-i18n="tabPartner">תובנות שותפים B2B</span>
         </button>
-        <button type="button" id="ops-tab-infra" onclick="setOpsTab('infra')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+        <button type="button" id="ops-tab-infra" onclick="setOpsTab('infra')" class="ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-server text-[11px]"></i>
           <span data-i18n="tabInfra">תשתיות ועלויות</span>
         </button>
-        <button type="button" id="ops-tab-users" onclick="setOpsTab('users')" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
+        <button type="button" id="ops-tab-users" onclick="setOpsTab('users')" class="ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-users-gear text-[11px]"></i>
           <span data-i18n="tabUsers">משתמשים ומשובים</span>
           <span id="ops-tab-fb-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#B8522E] text-white">0</span>
         </button>
       </nav>
 
-      <!-- Global Range, Test-Exclusion Toggle & Last Updated -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-        <div class="inline-flex items-center bg-[#FAF8F4] dark:bg-[#0E1014] p-0.5 rounded-xl border border-[#E2DDD3] dark:border-[#2A303C]">
-          <button type="button" id="range-7d" onclick="setRange('7d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">7d</button>
-          <button type="button" id="range-30d" onclick="setRange('30d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">30d</button>
-          <button type="button" id="range-90d" onclick="setRange('90d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">90d</button>
-          <button type="button" id="range-all" onclick="setRange('all')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors" data-i18n="rangeAll">הכל</button>
+      <!-- Global Range, Test-Exclusion Toggle & Last Updated (aligned cleanly on one row) -->
+      <div class="flex flex-wrap items-center justify-between 2xl:justify-end gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-[#FAF8F4] dark:bg-[#0E1014] p-0.5 rounded-xl border border-[#E2DDD3] dark:border-[#2A303C] shrink-0">
+            <button type="button" id="range-7d" onclick="setRange('7d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">7d</button>
+            <button type="button" id="range-30d" onclick="setRange('30d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">30d</button>
+            <button type="button" id="range-90d" onclick="setRange('90d')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">90d</button>
+            <button type="button" id="range-all" onclick="setRange('all')" class="range-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors" data-i18n="rangeAll">הכל</button>
+          </div>
+
+          <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] cursor-pointer select-none shrink-0">
+            <input id="exclude-test-toggle" type="checkbox" checked onchange="toggleExcludeTest(this.checked)" class="w-3.5 h-3.5 rounded accent-[#2F5D46] dark:accent-[#22C55E]" />
+            <span class="text-[11px] font-semibold text-[#2F3631] dark:text-[#E2E8F0] whitespace-nowrap" data-i18n="excludeTestLabel">הסתר מנהלים וטיולי בדיקה</span>
+          </label>
         </div>
 
-        <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#FAF8F4] dark:bg-[#0E1014] border border-[#E2DDD3] dark:border-[#2A303C] cursor-pointer select-none">
-          <input id="exclude-test-toggle" type="checkbox" checked onchange="toggleExcludeTest(this.checked)" class="w-3.5 h-3.5 rounded accent-[#2F5D46] dark:accent-[#22C55E]" />
-          <span class="text-[11px] font-semibold text-[#2F3631] dark:text-[#E2E8F0]" data-i18n="excludeTestLabel">הסתר מנהלים וטיולי בדיקה</span>
-        </label>
-
-        <span id="last-updated-label" class="text-[11px] font-mono text-[#676C66] dark:text-[#94A3B8] ms-auto lg:ms-0"></span>
+        <span id="last-updated-label" class="text-[11px] tabular-nums text-[#676C66] dark:text-[#94A3B8] whitespace-nowrap"></span>
       </div>
     </div>
   </div>
@@ -215,12 +217,15 @@
               <span data-i18n="growthChartTitle">צמיחה ופעילות לאורך זמן</span>
             </h2>
             <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2F5D46] dark:bg-[#34D399]"></span><span data-i18n="legNewUsers">משתמשים חדשים</span></span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#B8522E] dark:bg-[#F59E0B]"></span><span data-i18n="legNewTrips">טיולים חדשים</span></span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#A78BFA]"></span><span data-i18n="legCompleted">טיולים שהושלמו</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 rounded-full bg-[#2F5D46] dark:bg-[#34D399]"></span><span data-i18n="legNewUsers">משתמשים חדשים</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0 border-t-2 border-dashed border-[#B8522E] dark:border-[#F59E0B]"></span><span data-i18n="legNewTrips">טיולים חדשים</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0 border-t-2 border-dotted border-[#7C3AED] dark:border-[#A78BFA]"></span><span data-i18n="legCompleted">טיולים שהושלמו</span></span>
             </div>
           </div>
-          <div id="growth-svg-chart" dir="ltr" class="w-full overflow-x-auto no-scrollbar"></div>
+          <div class="relative">
+            <div id="growth-svg-chart" dir="ltr" class="w-full overflow-x-auto no-scrollbar"></div>
+            <div id="growth-svg-tooltip" class="hidden pointer-events-none absolute top-2 right-2 z-20 rounded-xl bg-[#1F2421]/95 dark:bg-[#0E1014]/95 text-white border border-white/15 shadow-lg px-3 py-2 text-[11px] font-mono space-y-0.5"></div>
+          </div>
         </div>
 
         <div class="lg:col-span-4 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
@@ -382,9 +387,12 @@
             </div>
           </div>
           <div class="pt-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 space-y-2">
-            <div class="text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8] flex items-center gap-1.5">
-              <i class="fa-solid fa-bolt text-[10px] text-[#2F5D46] dark:text-[#34D399]"></i>
-              <span data-i18n="eventsPipelineTitle">מצב איסוף אירועים (ops_events · אנונימי)</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#676C66] dark:text-[#94A3B8]">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-[10px] text-[#2F5D46] dark:text-[#34D399]"></i>
+                <span data-i18n="eventsPipelineTitle">מצב איסוף אירועים (ops_events · אנונימי)</span>
+              </span>
+              <span id="ops-events-excluded-note" class="hidden text-[10.5px] font-medium text-amber-700 dark:text-amber-300"></span>
             </div>
             <div id="ops-events-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
@@ -402,15 +410,19 @@
       <!-- Storage Audit + Database Size & Row Counts -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-bold text-sm text-[#1F2421] dark:text-[#F8FAFC] flex items-center gap-2">
               <i class="fa-solid fa-hard-drive text-[#7C3AED] dark:text-[#C4B5FD]"></i>
               <span data-i18n="storageAuditTitle">אחסון תמונות ארון ובקרת עלויות</span>
             </h2>
-            <span id="storage-backend-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ops-v-soft border"></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="storage-persist-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border"></span>
+              <span id="storage-backend-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ops-v-soft border"></span>
+            </div>
           </div>
           <div id="storage-stats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           <div id="storage-orphan-note" class="text-[11px] text-[#676C66] dark:text-[#94A3B8]"></div>
+          <div id="storage-prod-hint" class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8] pt-1 border-t border-[#E2DDD3]/60 dark:border-[#2A303C]/60"></div>
         </div>
 
         <div class="lg:col-span-6 bg-white dark:bg-[#15181F] rounded-2xl p-4 sm:p-5 border border-[#E2DDD3] dark:border-[#2A303C] shadow-xs space-y-4">
@@ -493,7 +505,12 @@
                 <th class="px-3 py-3 text-center" data-i18n="colMasters">תבניות</th>
                 <th class="px-3 py-3 text-center" data-i18n="colTrips">טיולים</th>
                 <th class="px-3 py-3 text-center" data-i18n="colItems">פריטים</th>
-                <th class="px-3 py-3 text-center" data-i18n="colActions">פעולות</th>
+                <th class="px-3 py-3 text-center">
+                  <span id="col-actions-header" class="inline-flex items-center gap-1 cursor-help" title="">
+                    <span data-i18n="colActions">פעולות</span>
+                    <i class="fa-regular fa-circle-question text-[10px] opacity-70"></i>
+                  </span>
+                </th>
                 <th class="px-3 py-3 text-start" data-i18n="colLastLogin">כניסה אחרונה</th>
                 <th class="px-4 py-3 text-end" data-i18n="colControls">ניהול</th>
               </tr>
@@ -670,9 +687,14 @@
         avgNightsLbl: 'ממוצע לילות לטיול', laundryRateLbl: 'טיולים עם מעקב כביסה',
         nightsUnit: (n) => `${n} לילות`, noDatesYet: 'ללא תאריכים',
         langDistTitle: 'התפלגות שפות', deviceThemeTitle: 'מכשירים ומצב תצוגה',
+        themeSubTitle: 'ערכת נושא (העדפת משתמש שמורה)', deviceSubTitle: 'סוג מכשיר (טלמטריית סשן)',
         lightModeLbl: 'בהיר', darkModeLbl: 'כהה', mobileLbl: 'מובייל', desktopLbl: 'דסקטופ',
-        notTrackedYet: 'טרם נמדד',
-        deviceHint: 'נמדד אוטומטית מהאירוע app_visited בביקורים הבאים.',
+        notTrackedYet: 'טרם נמדד', deltaNew: 'חדש',
+        deviceHint: 'מתעדכן אוטומטית מהאירוע app_visited בביקורים הבאים.',
+        excludedEventsNote: (n) => `(${n} אירועי מנהל/בדיקה או מחוץ לטווח הוסתרו)`,
+        persistVolumeOk: 'כונן EBS קבוע ✓', persistVolumeWarn: 'אחסון מקומי לא ממופה — עלול להימחק בפריסה',
+        prodS3Hint: 'למעבר ל-Cloudflare R2 / S3 בפרודקשן: הגדירו WARDROBE_STORAGE_BACKEND=s3, WARDROBE_S3_BUCKET ו-WARDROBE_S3_ENDPOINT_URL.',
+        actionsColTooltip: 'ספירת שינויי סטטוס אריזה (נארז / בוטל / לא נדרש / סימון מרובה). פריטי פתיחה אוטומטיים אינם נספרים עד לסימון בפועל.',
         // Funnels
         closetFunnelTitle: 'לוקים וארון (מעורבות וחיסכון בכפילויות)',
         packingSweepTitle: 'אריזה וסריקות יציאה', demoFunnelTitle: 'סרטון הדגמה (Watch Demo)',
@@ -766,9 +788,14 @@
         avgNightsLbl: 'Avg. trip duration', laundryRateLbl: 'Trips using Laundry Tracking',
         nightsUnit: (n) => `${n} nights`, noDatesYet: 'No dated trips',
         langDistTitle: 'Language Distribution', deviceThemeTitle: 'Device & Theme Split',
+        themeSubTitle: 'Theme (saved user preference)', deviceSubTitle: 'Device class (session telemetry)',
         lightModeLbl: 'Light', darkModeLbl: 'Dark', mobileLbl: 'Mobile', desktopLbl: 'Desktop',
-        notTrackedYet: 'Not tracked yet',
-        deviceHint: 'Auto-logged via app_visited on upcoming browser sessions.',
+        notTrackedYet: 'Not tracked yet', deltaNew: 'New',
+        deviceHint: 'Populated automatically via app_visited on upcoming browser sessions.',
+        excludedEventsNote: (n) => `(${n} admin/test or out-of-range ${n === 1 ? 'event' : 'events'} excluded)`,
+        persistVolumeOk: 'Persistent EBS mount ✓', persistVolumeWarn: 'Unmounted container disk — verify persistence',
+        prodS3Hint: 'To switch to Cloudflare R2 / S3 for prod, set WARDROBE_STORAGE_BACKEND=s3, WARDROBE_S3_BUCKET, and WARDROBE_S3_ENDPOINT_URL.',
+        actionsColTooltip: 'Counts post-signup packing status toggles (pack / unpack / skip / bulk check). Auto-seeded starter items stay at 0 until toggled.',
         closetFunnelTitle: 'Closet & Outfits (Adoption & Deduplication)',
         packingSweepTitle: 'Packing & Checkout Sweeps', demoFunnelTitle: 'Demo Video Tour',
         usersWithClosetLbl: 'Users with ≥ 1 saved garment',
@@ -856,8 +883,14 @@
         avgNightsLbl: 'Ср. длительность', laundryRateLbl: 'Поездки со стиркой',
         nightsUnit: (n) => `${n} ноч.`, noDatesYet: 'Нет дат',
         langDistTitle: 'Языки', deviceThemeTitle: 'Устройства и тема',
+        themeSubTitle: 'Тема (настройка пользователя)', deviceSubTitle: 'Тип устройства (телеметрия сессий)',
         lightModeLbl: 'Светлая', darkModeLbl: 'Тёмная', mobileLbl: 'Моб.', desktopLbl: 'ПК',
-        notTrackedYet: 'Ещё нет данных', deviceHint: 'Собирается через app_visited.',
+        notTrackedYet: 'Ещё нет данных', deltaNew: 'Новое',
+        deviceHint: 'Собирается автоматически через app_visited.',
+        excludedEventsNote: (n) => `(скрыто ${n} тест./админ. событий или вне периода)`,
+        persistVolumeOk: 'Постоянный том EBS ✓', persistVolumeWarn: 'Временный диск контейнера — проверьте том',
+        prodS3Hint: 'Для R2/S3 в prod задайте WARDROBE_STORAGE_BACKEND=s3, WARDROBE_S3_BUCKET и WARDROBE_S3_ENDPOINT_URL.',
+        actionsColTooltip: 'Считает изменения статуса вещей (собрано / снято / пропущено). Стартовые вещи при регистрации не учитываются.',
         closetFunnelTitle: 'Гардероб и образы', packingSweepTitle: 'Сборы и проверки выхода', demoFunnelTitle: 'Демо-видео',
         usersWithClosetLbl: 'Пользователи с вещами в гардеробе', avgMedianGarmentsLbl: 'Ср. / медиана вещей в гардеробе',
         nearCapLbl: (cap) => `Близко к лимиту (≥80% от ${cap})`,
@@ -974,7 +1007,10 @@
 
     function deltaBadgeHtml(delta, suffix = '%') {
       if (delta === null || delta === undefined) return '';
-      if (delta === 0) return `<span dir="ltr" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F3EFE7] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8]">0${suffix}</span>`;
+      if (delta === 'new') {
+        return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]">${esc(t('deltaNew'))}</span>`;
+      }
+      if (delta === 0) return `<span dir="ltr" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F3EFE7] dark:bg-[#1A1E27] text-[#676C66] dark:text-[#94A3B8]">—</span>`;
       const pos = delta > 0;
       const cls = pos
         ? 'bg-[#EEF5F1] dark:bg-[#34D399]/15 text-[#264D3A] dark:text-[#6EE7B7]'
@@ -994,6 +1030,8 @@
         const v = t(el.getAttribute('data-i18n-placeholder'));
         if (typeof v === 'string') el.setAttribute('placeholder', v);
       });
+      const actHdr = document.getElementById('col-actions-header');
+      if (actHdr) actHdr.title = t('actionsColTooltip');
       updateTabStyles();
       updateRangeStyles();
       if (lastAnalytics) renderAnalytics(lastAnalytics);
@@ -1028,8 +1066,8 @@
         const act = currentTab === id;
         if (btn) {
           btn.className = act
-            ? 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] shadow-xs transition-colors'
-            : 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 text-[#676C66] dark:text-[#94A3B8] hover:text-[#1F2421] dark:hover:text-white hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] transition-colors';
+            ? 'ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 bg-[#264D3A] dark:bg-[#22C55E] text-white dark:text-[#0E1014] shadow-xs transition-colors'
+            : 'ops-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 text-[#676C66] dark:text-[#94A3B8] hover:text-[#1F2421] dark:hover:text-white hover:bg-[#FAF8F4] dark:hover:bg-[#1A1E27] transition-colors';
         }
         if (panel) panel.classList.toggle('hidden', !act);
       });
@@ -1333,6 +1371,7 @@
       const deskPct = dev.total_sessions ? 100 - mobPct : 0;
       document.getElementById('device-theme-card').innerHTML = `
         <div class="space-y-2">
+          <div class="text-[10.5px] font-bold uppercase text-[#676C66] dark:text-[#94A3B8]">${esc(t('themeSubTitle'))}</div>
           <div class="flex justify-between text-xs font-semibold">
             <span><i class="fa-solid fa-sun text-amber-500 me-1"></i>${esc(t('lightModeLbl'))} ${lightPct}%</span>
             <span><i class="fa-solid fa-moon text-indigo-400 me-1"></i>${esc(t('darkModeLbl'))} ${darkPct}%</span>
@@ -1344,6 +1383,7 @@
           <div class="text-[10.5px] text-[#676C66] dark:text-[#94A3B8] tabular-nums">${th.light} / ${th.dark}</div>
         </div>
         <div class="pt-3 border-t border-[#E2DDD3]/70 dark:border-[#2A303C]/70 space-y-2">
+          <div class="text-[10.5px] font-bold uppercase text-[#676C66] dark:text-[#94A3B8]">${esc(t('deviceSubTitle'))}</div>
           ${dev.tracked ? `
             <div class="flex justify-between text-xs font-semibold">
               <span>${esc(t('mobileLbl'))} ${mobPct}%</span>
@@ -1489,6 +1529,16 @@
         `;
       }).join('');
 
+      const exclEv = (b.instrumentation && b.instrumentation.excluded_events_count) || 0;
+      const exclNote = document.getElementById('ops-events-excluded-note');
+      if (exclNote) {
+        if (exclEv > 0) {
+          exclNote.textContent = t('excludedEventsNote', exclEv);
+          exclNote.classList.remove('hidden');
+        } else {
+          exclNote.classList.add('hidden');
+        }
+      }
       document.getElementById('ops-events-pills').innerHTML = Object.entries((b.instrumentation && b.instrumentation.counts) || {}).map(([ev, cnt]) => `
         <span dir="ltr" class="px-2 py-0.5 rounded-lg text-[10.5px] font-mono font-semibold border ${cnt > 0 ? 'bg-[#EEF5F1] dark:bg-[#34D399]/15 border-[#B7D9C4] dark:border-[#34D399]/35 text-[#264D3A] dark:text-[#6EE7B7]' : 'bg-[#FAF8F4] dark:bg-[#0E1014] border-[#E2DDD3] dark:border-[#2A303C] text-[#676C66] dark:text-[#94A3B8]'}">${esc(ev)}: ${cnt}</span>
       `).join('');
@@ -1510,6 +1560,21 @@
 
       const st = inf.storage;
       document.getElementById('storage-backend-badge').textContent = st.backend || 'local';
+      const pBadge = document.getElementById('storage-persist-badge');
+      if (pBadge) {
+        if (st.backend === 'local') {
+          pBadge.classList.remove('hidden');
+          if (st.is_persistent_mount) {
+            pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#EEF5F1] dark:bg-[#34D399]/15 border-[#B7D9C4] dark:border-[#34D399]/35 text-[#264D3A] dark:text-[#6EE7B7]';
+            pBadge.textContent = t('persistVolumeOk');
+          } else {
+            pBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300';
+            pBadge.textContent = t('persistVolumeWarn');
+          }
+        } else {
+          pBadge.classList.add('hidden');
+        }
+      }
       document.getElementById('storage-stats-grid').innerHTML = [
         { lbl: t('stFiles'), val: String(st.total_files) },
         { lbl: t('stTotalMb'), val: `${st.total_mb} MB` },
@@ -1526,6 +1591,11 @@
       document.getElementById('storage-orphan-note').textContent = st.orphan_count > 0
         ? t('stOrphanWarn', st.orphan_count, audTs)
         : t('stOrphanOk', audTs);
+      const prodHint = document.getElementById('storage-prod-hint');
+      if (prodHint) {
+        prodHint.textContent = st.backend === 'local' ? t('prodS3Hint') : '';
+        prodHint.classList.toggle('hidden', st.backend !== 'local');
+      }
 
       const dbInfo = inf.database;
       document.getElementById('db-size-pill').textContent = `${(dbInfo.engine || 'db').toUpperCase()} · ${dbInfo.size_mb !== null ? `${dbInfo.size_mb} MB` : 'N/A'}`;
@@ -1551,9 +1621,28 @@
         : `<div class="text-[#2F5D46] dark:text-[#34D399] font-semibold flex items-center gap-2"><i class="fa-solid fa-circle-check"></i><span>${esc(t('no5xxOk'))}</span></div>`;
     }
 
+    let _growthChartSeries = [];
+    window.showGrowthPointTip = function (idx) {
+      const tip = document.getElementById('growth-svg-tooltip');
+      const p = _growthChartSeries[idx];
+      if (!tip || !p) return;
+      tip.innerHTML = `
+        <div class="font-bold text-white/90 border-b border-white/15 pb-0.5 mb-1">${esc(p.label)}</div>
+        <div class="flex items-center justify-between gap-3"><span class="text-[#86EFAC]">${esc(t('legNewUsers'))}</span><strong>${p.new_users}</strong></div>
+        <div class="flex items-center justify-between gap-3"><span class="text-[#FDBA74]">${esc(t('legNewTrips'))}</span><strong>${p.new_trips}</strong></div>
+        <div class="flex items-center justify-between gap-3"><span class="text-[#C4B5FD]">${esc(t('legCompleted'))}</span><strong>${p.completed_trips}</strong></div>
+      `;
+      tip.classList.remove('hidden');
+    };
+    window.hideGrowthPointTip = function () {
+      const tip = document.getElementById('growth-svg-tooltip');
+      if (tip) tip.classList.add('hidden');
+    };
+
     function renderGrowthSvgChart(series) {
       const wrap = document.getElementById('growth-svg-chart');
       if (!wrap) return;
+      _growthChartSeries = series || [];
       if (!series.length) {
         wrap.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-[#676C66]">${esc(t('noDataRange'))}</div>`;
         return;
@@ -1563,7 +1652,11 @@
       const maxVal = Math.max(2, ...series.flatMap(p => [p.new_users, p.new_trips, p.completed_trips]));
       const xAt = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
       const yAt = (v) => padT + plotH - (v / maxVal) * plotH;
-      const linePath = (key) => series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p[key]).toFixed(1)}`).join(' ');
+      // Subtle vertical separation (-2px) on New Trips when identical to New Users so overlapping lines never hide each other!
+      const yUsers = (p) => yAt(p.new_users);
+      const yTrips = (p) => yAt(p.new_trips) - (p.new_trips === p.new_users && p.new_trips > 0 ? 2.2 : 0);
+      const yComp = (p) => yAt(p.completed_trips) + (p.completed_trips === p.new_users && p.completed_trips > 0 ? 2.2 : 0);
+      const pathBy = (fn) => series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${fn(p).toFixed(1)}`).join(' ');
 
       const yTicks = [0, Math.round(maxVal / 2), maxVal];
       const stepLbl = Math.max(1, Math.ceil(series.length / 8));
@@ -1575,19 +1668,24 @@
           ? `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${esc(p.label)}</text>`
           : '';
       }).join('');
+      const colW = series.length > 1 ? plotW / (series.length - 1) : plotW;
 
       wrap.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[440px] h-48 text-[#676C66] dark:text-[#94A3B8]">
+        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[440px] h-48 text-[#676C66] dark:text-[#94A3B8]" onmouseleave="hideGrowthPointTip()">
           ${yTicks.map(v => `
             <line x1="${padL}" y1="${yAt(v).toFixed(1)}" x2="${W - padR}" y2="${yAt(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3" />
             <text x="${padL - 6}" y="${(yAt(v) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.7">${v}</text>
           `).join('')}
-          <path d="${linePath('new_users')}" fill="none" stroke="#2F5D46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="${linePath('new_trips')}" fill="none" stroke="#B8522E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="${linePath('completed_trips')}" fill="none" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${pathBy(yUsers)}" fill="none" stroke="#2F5D46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${pathBy(yTrips)}" fill="none" stroke="#B8522E" stroke-width="2.4" stroke-dasharray="7 3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${pathBy(yComp)}" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-dasharray="2.5 3.5" stroke-linecap="round" stroke-linejoin="round" />
           ${series.map((p, i) => `
-            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.new_trips).toFixed(1)}" r="3" fill="#B8522E"><title>${esc(p.label)} · Trips: ${p.new_trips}, Users: ${p.new_users}, Completed: ${p.completed_trips}</title></circle>
-            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.new_users).toFixed(1)}" r="2.8" fill="#2F5D46"><title>${esc(p.label)} · Users: ${p.new_users}, Trips: ${p.new_trips}</title></circle>
+            <circle cx="${xAt(i).toFixed(1)}" cy="${yUsers(p).toFixed(1)}" r="${p.new_users > 0 ? 3.2 : 2}" fill="#2F5D46" />
+            <circle cx="${xAt(i).toFixed(1)}" cy="${yTrips(p).toFixed(1)}" r="${p.new_trips > 0 ? 3.2 : 2}" fill="#B8522E" />
+            ${p.completed_trips > 0 ? `<circle cx="${xAt(i).toFixed(1)}" cy="${yComp(p).toFixed(1)}" r="3" fill="#7C3AED" />` : ''}
+            <rect x="${(xAt(i) - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" class="cursor-crosshair" onmouseenter="showGrowthPointTip(${i})">
+              <title>${esc(p.label)} · ${esc(t('legNewUsers'))}: ${p.new_users} | ${esc(t('legNewTrips'))}: ${p.new_trips} | ${esc(t('legCompleted'))}: ${p.completed_trips}</title>
+            </rect>
           `).join('')}
           ${xLabels}
         </svg>

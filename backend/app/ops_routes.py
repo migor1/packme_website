@@ -56,8 +56,14 @@ _CACHE_TTL_SECONDS = 45.0
 
 
 def _detect_git_sha() -> str:
-    env_sha = (os.getenv("APP_GIT_SHA") or os.getenv("GITHUB_SHA") or "").strip()
-    if env_sha:
+    env_sha = (
+        os.getenv("APP_GIT_SHA")
+        or os.getenv("GIT_SHA")
+        or os.getenv("APP_VERSION")
+        or os.getenv("GITHUB_SHA")
+        or ""
+    ).strip()
+    if env_sha and env_sha.lower() != "local":
         return env_sha[:10]
     try:
         out = subprocess.check_output(
@@ -297,11 +303,11 @@ def _pct(num: float, denom: float) -> float:
     return round((num / denom) * 100.0, 1)
 
 
-def _delta_pct(curr: float, prev: float | None) -> float | None:
+def _delta_pct(curr: float, prev: float | None) -> float | str | None:
     if prev is None:
         return None
     if prev == 0:
-        return 100.0 if curr > 0 else 0.0
+        return "new" if curr > 0 else None
     return round(((curr - prev) / prev) * 100.0, 1)
 
 
@@ -942,7 +948,8 @@ def compute_ops_analytics(
         for m in range(1, 13)
     ]
 
-    event_counts_all = Counter(e.event_name for e in filtered_events)
+    event_counts_range = Counter(e.event_name for e in events_in_range)
+    excluded_events_count = max(0, len(all_ops_events) - len(events_in_range))
     b2b = {
         "total_shopping_items_range": total_shop_rows,
         "outbound_clicks_total": len(click_events_range),
@@ -954,7 +961,10 @@ def compute_ops_analytics(
         "seasonality": seasonality,
         "instrumentation": {
             "ops_events_enabled": True,
-            "counts": {name: event_counts_all.get(name, 0) for name in sorted(ALLOWED_EVENT_NAMES)},
+            "total_events_all": len(all_ops_events),
+            "events_in_scope": len(events_in_range),
+            "excluded_events_count": excluded_events_count,
+            "counts": {name: event_counts_range.get(name, 0) for name in sorted(ALLOWED_EVENT_NAMES)},
         },
     }
 

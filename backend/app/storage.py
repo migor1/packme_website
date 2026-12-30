@@ -8,6 +8,7 @@ Supports:
 """
 
 from datetime import datetime, timedelta, timezone
+import os
 from pathlib import Path
 import uuid
 
@@ -266,8 +267,35 @@ class WardrobeStorage:
         avg_kb = round((sum(main_sizes) / len(main_sizes)) / 1024.0, 1) if main_sizes else (
             round((total_bytes / total_files) / 1024.0, 1) if total_files else 0.0
         )
+
+        # Detect whether local uploads directory is backed by a mounted persistent volume
+        is_persistent_mount = False
+        if self.backend == "s3":
+            is_persistent_mount = True
+        else:
+            env_flag = os.getenv("WARDROBE_STORAGE_PERSISTENT", "").strip().lower()
+            if env_flag in ("1", "true", "yes"):
+                is_persistent_mount = True
+            else:
+                try:
+                    root = self._local_root().resolve()
+                    if os.path.ismount(str(root)):
+                        is_persistent_mount = True
+                    else:
+                        mounts = Path("/proc/mounts")
+                        if mounts.exists():
+                            root_posix = root.as_posix()
+                            for line in mounts.read_text(encoding="utf-8", errors="ignore").splitlines():
+                                parts = line.split()
+                                if len(parts) >= 2 and parts[1] == root_posix:
+                                    is_persistent_mount = True
+                                    break
+                except Exception:
+                    pass
+
         return {
             "backend": self.backend,
+            "is_persistent_mount": is_persistent_mount,
             "total_files": total_files,
             "total_bytes": total_bytes,
             "total_mb": round(total_bytes / (1024.0 * 1024.0), 2),

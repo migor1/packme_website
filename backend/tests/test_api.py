@@ -1560,7 +1560,7 @@ def test_ops_analytics_partner_export_and_access_control(tmp_path, monkeypatch):
             ).json()
             assert guest_client.get(f"/api/shared/{sh['token']}").status_code == 200
 
-            # Lightweight fire-and-forget ops events
+            # Lightweight fire-and-forget ops events (both real user + admin to test excluded_events_count)
             assert user_client.post(
                 "/api/events",
                 json={"event_name": "app_visited", "session_id": "s1", "props": {"device": "mobile", "lang": "he", "theme": "dark"}},
@@ -1572,6 +1572,10 @@ def test_ops_analytics_partner_export_and_access_control(tmp_path, monkeypatch):
             assert user_client.post(
                 "/api/events",
                 json={"event_name": "demo_completed", "session_id": "s1", "props": {"lang": "he"}},
+            ).status_code == 202
+            assert admin_client.post(
+                "/api/events",
+                json={"event_name": "app_visited", "session_id": "admin-s1", "props": {"device": "desktop", "lang": "en", "theme": "light"}},
             ).status_code == 202
             assert user_client.post(
                 "/api/events",
@@ -1590,6 +1594,10 @@ def test_ops_analytics_partner_export_and_access_control(tmp_path, monkeypatch):
             assert an["kpis"]["returning_users_pct"] == 100.0
             assert an["kpis"]["shared_links_range"] == 1
             assert an["kpis"]["shared_link_unique_opens"] >= 1
+            # When previous period was 0, delta must be "new" (never misleading +100%)
+            assert an["kpis"]["trips_delta_pct"] == "new"
+            assert an["kpis"]["new_users_delta_pct"] == "new"
+            assert an["kpis"]["active_users_delta_pct"] == "new"
             # Deduplication value check
             cl = an["funnels"]["closet_outfits"]
             assert cl["total_outfit_garment_slots"] == 3
@@ -1608,21 +1616,27 @@ def test_ops_analytics_partner_export_and_access_control(tmp_path, monkeypatch):
             # Normalized Destination merged ("Crete, Greece" + "  crete, greece  " = 2)
             dest = next(d for d in an["b2b"]["top_destinations"] if d["destination"].lower() == "crete, greece")
             assert dest["trip_count"] == 2
-            # Infra stats + exact orphan detection (1 seeded orphan file!)
-            assert an["infra"]["database"]["table_counts"]["ops_events"] >= 4
+            # B2B instrumentation tracks excluded admin/test events transparently
+            inst = an["b2b"]["instrumentation"]
+            assert inst["total_events_all"] >= 5
+            assert inst["excluded_events_count"] >= 1
+            # Infra stats + exact orphan detection (1 seeded orphan file!) + persistence visibility
+            assert an["infra"]["database"]["table_counts"]["ops_events"] >= 5
             assert an["infra"]["storage"]["orphan_count"] == 1
+            assert isinstance(an["infra"]["storage"]["is_persistent_mount"], bool)
 
-            # 5. Partner exports (JSON, CSV, Markdown) MUST contain ZERO PII, emails, user IDs, photos, or private notes
-            for fmt in ("json", "csv", "markdown"):
-                exp = admin_client.get(f"/api/ops/partner-export?range=30d&exclude_test=true&format={fmt}")
-                assert exp.status_code == 200
-                body_text = exp.text
-                assert "real.family@donepacking.app" not in body_text
-                assert "admin@donepacking.app" not in body_text
-                assert real_user_id not in body_text
-                assert "SUPER_SECRET_HOME_ALARM_CODE_9988" not in body_text
-                assert "/api/wardrobe/media/" not in body_text
-                assert "Kids Sunscreen" in body_text or "kids sunscreen" in body_text.lower()
+            # 5. Partner exports (JSON, CSV, Markdown) MUST contain ZERO PII even when exclude_test=false
+            for excl in ("true", "false"):
+                for fmt in ("json", "csv", "markdown"):
+                    exp = admin_client.get(f"/api/ops/partner-export?range=30d&exclude_test={excl}&format={fmt}")
+                    assert exp.status_code == 200
+                    body_text = exp.text
+                    assert "real.family@donepacking.app" not in body_text
+                    assert "admin@donepacking.app" not in body_text
+                    assert real_user_id not in body_text
+                    assert "SUPER_SECRET_HOME_ALARM_CODE_9988" not in body_text
+                    assert "/api/wardrobe/media/" not in body_text
+                    assert "Kids Sunscreen" in body_text or "kids sunscreen" in body_text.lower()
     finally:
         monkeypatch.delenv("WARDROBE_LOCAL_DIR", raising=False)
         get_settings.cache_clear()
