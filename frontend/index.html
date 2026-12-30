@@ -320,6 +320,21 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Shrink sticky header on mobile (<640px): brand + utility row scrolls away while nav & trip bar stay pinned */
+    @media (max-width: 639px) {
+      header.mc-header {
+        top: var(--mc-mobile-header-top, -48px);
+      }
+      .mc-scroll-fade-active {
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+      }
+      [dir="rtl"] .mc-scroll-fade-active {
+        -webkit-mask-image: linear-gradient(to left, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to left, #000 88%, transparent 100%);
+      }
+    }
+
     /* Prevent Latin uppercase tracking from stretching Hebrew letters in RTL */
     [dir="rtl"] .tracking-wider,
     [dir="rtl"] .tracking-wide,
@@ -1142,8 +1157,8 @@
         </button>
 
         <!-- Primary Navigation Tabs + Inline Trip Switcher & + New Trip -->
-        <div class="order-3 xl:order-2 w-full xl:w-auto flex flex-wrap items-center justify-between xl:justify-center gap-2">
-          <nav class="mc-nav-shell inline-flex items-center gap-0.5 overflow-x-auto max-w-full">
+        <div id="mc-nav-trip-row" class="order-3 xl:order-2 w-full xl:w-auto flex flex-wrap items-center justify-between xl:justify-center gap-2">
+          <nav class="mc-nav-shell inline-flex items-center gap-0.5 overflow-x-auto no-scrollbar max-w-full">
             <button id="nav-checklist" onclick="switchSection('checklist')" class="mc-nav-item mc-nav-item--active px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
               <span data-i18n="navChecklist">טיול פעיל</span>
             </button>
@@ -1369,24 +1384,22 @@
           <section class="mc-card p-2.5 sm:p-3 space-y-2.5">
             <!-- Row 1: Status Tabs (start) · View Mode Icons (end) -->
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="inline-flex flex-wrap items-center bg-[var(--bg-canvas)] p-1 rounded-lg border border-[var(--border-hairline)] gap-0.5 max-w-full">
-                <button id="tab-all" type="button" onclick="setFilter('all')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]">
+              <div class="grid grid-cols-2 sm:inline-flex items-center bg-[var(--bg-canvas)] p-1 rounded-lg border border-[var(--border-hairline)] gap-1 sm:gap-0.5 w-full sm:w-auto max-w-full">
+                <button id="tab-all" type="button" onclick="setFilter('all')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center justify-between sm:justify-start gap-1.5 bg-[var(--bg-surface-hover)] text-[var(--text-primary)]">
                   <span data-i18n="filterAll">הכל</span>
                   <span id="badge-all" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-[var(--border-hairline)] text-[var(--text-primary)] tabular-nums">0</span>
                 </button>
-                <button id="tab-unpacked" type="button" onclick="setFilter('unpacked')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                  <span id="tab-unpacked-dot" class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
-                  <span data-i18n="filterRemaining">נותר לארוז</span>
-                  <span id="badge-unpacked" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-500 tabular-nums">0</span>
+                <button id="tab-unpacked" type="button" onclick="setFilter('unpacked')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center justify-between sm:justify-start gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  <span class="inline-flex items-center gap-1.5 min-w-0"><span id="tab-unpacked-dot" class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0"></span><span data-i18n="filterRemaining" class="truncate">נותר לארוז</span></span>
+                  <span id="badge-unpacked" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-500 tabular-nums shrink-0">0</span>
                 </button>
-                <button id="tab-packed" type="button" onclick="setFilter('packed')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                  <i class="fa-solid fa-check text-[10px] text-[var(--accent-done)]"></i>
-                  <span data-i18n="filterPacked">נארז</span>
-                  <span id="badge-packed" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] tabular-nums">0</span>
+                <button id="tab-packed" type="button" onclick="setFilter('packed')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center justify-between sm:justify-start gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  <span class="inline-flex items-center gap-1.5 min-w-0"><i class="fa-solid fa-check text-[10px] text-[var(--accent-done)] shrink-0"></i><span data-i18n="filterPacked" class="truncate">נארז</span></span>
+                  <span id="badge-packed" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-[var(--accent-done-bg)] text-[var(--status-packed-text)] tabular-nums shrink-0">0</span>
                 </button>
-                <button id="tab-skipped" type="button" onclick="setFilter('skipped')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                  <span data-i18n="filterSkipped">לא נדרש</span>
-                  <span id="badge-skipped" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-slate-500/15 text-[var(--text-muted)] tabular-nums">0</span>
+                <button id="tab-skipped" type="button" onclick="setFilter('skipped')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-all flex items-center justify-between sm:justify-start gap-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  <span data-i18n="filterSkipped" class="truncate">לא נדרש</span>
+                  <span id="badge-skipped" class="font-mono px-1.5 py-0.5 rounded text-[10px] bg-slate-500/15 text-[var(--text-muted)] tabular-nums shrink-0">0</span>
                 </button>
               </div>
 
@@ -3035,7 +3048,7 @@
   </div>
 
   <!-- Accessible Confirmation / AlertDialog Modal -->
-  <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+  <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
     <div class="bg-white dark:bg-[#15181F] w-full max-w-md rounded-2xl border border-[#E2DDD3] dark:border-[#2A303C] shadow-2xl p-5 space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
@@ -3707,6 +3720,7 @@
         clockCheckoutIn: (d) => `צ׳ק-אאוט בעוד ${d} ימים`,
         clockCheckoutToday: 'יום צ׳ק-אאוט היום',
         clockTripEnded: 'הטיול הסתיים',
+        clockTripPastUnpacked: (n) => `תאריך החזרה עבר · נותרו ${n}`,
         clockTzUpdatedToast: (tz) => `אזור זמן הטיול עודכן ל-${tz}`,
         tripTzLabel: 'אזור זמן ביעד (אופציונלי)',
         tripTzAutoOption: 'אוטומטי — לפי שעון המכשיר (בית)',
@@ -4501,6 +4515,7 @@
         clockCheckoutIn: (d) => `Выезд через ${d} дн.`,
         clockCheckoutToday: 'Выезд сегодня',
         clockTripEnded: 'Поездка завершена',
+        clockTripPastUnpacked: (n) => `Даты прошли · осталось ${n}`,
         clockTzUpdatedToast: (tz) => `Часовой пояс поездки: ${tz}`,
         tripTzLabel: 'Часовой пояс поездки (необяз.)',
         tripTzAutoOption: 'Авто — как на устройстве (Дом)',
@@ -5298,6 +5313,7 @@
         clockCheckoutIn: (d) => `Checkout in ${d}d`,
         clockCheckoutToday: 'Checkout today',
         clockTripEnded: 'Trip completed',
+        clockTripPastUnpacked: (n) => `Past dates · ${n} left`,
         clockTzUpdatedToast: (tz) => `Trip timezone set to ${tz}`,
         tripTzLabel: 'Trip / Hotel Timezone (optional)',
         tripTzAutoOption: 'Auto — same as device (Home)',
@@ -7428,7 +7444,7 @@
         </div>
       `;
 
-      strip.innerHTML = `<div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full">${leftHtml}</div>${rightHtml}`;
+      strip.innerHTML = `<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full">${leftHtml}</div>${rightHtml}`;
     }
 
     function renderCategoryJumpBar() {
@@ -7485,10 +7501,11 @@
       const displayNote = getLocalizedItemNote(item);
 
       const outLaundryOverdue = outBatchOnly ? getLaundryOverdueInfo(outBatchOnly) : { isOverdue: false };
+      const isolateTicketHtml = (txt) => escapeHtml(txt).replace(/(#[0-9A-Za-z_-]+(?:\s*,\s*#[0-9A-Za-z_-]+)*)/g, '<bdi dir="ltr">$1</bdi>');
       const outLaundryBadgeHtml = outBatchOnly
         ? outLaundryOverdue.isOverdue
-          ? `<button type="button" onclick="event.stopPropagation(); openCheckoutSweepModal('laundry_cleaners', '${outBatchOnly.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-overdue-bg)] text-[#EF4444] border border-[var(--accent-overdue-border)] hover:opacity-90 transition-opacity"><i class="fa-solid fa-bell text-[9px]"></i>${escapeHtml(t('laundryOverdueBadgeActive', outBatchOnly.ticket_number))}</button>`
-          : `<button type="button" onclick="event.stopPropagation(); openCheckoutSweepModal('laundry_cleaners', '${outBatchOnly.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent-warn-bg)] text-[#D97706] dark:text-[#F59E0B] border border-[var(--accent-warn-border)] hover:opacity-90 transition-opacity">${escapeHtml(t('laundryAtBadgeActive', outBatchOnly.ticket_number))}</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); openCheckoutSweepModal('laundry_cleaners', '${outBatchOnly.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-overdue-bg)] text-[#EF4444] border border-[var(--accent-overdue-border)] hover:opacity-90 transition-opacity"><i class="fa-solid fa-bell text-[9px]"></i><span>${isolateTicketHtml(t('laundryOverdueBadgeActive', outBatchOnly.ticket_number))}</span></button>`
+          : `<button type="button" onclick="event.stopPropagation(); openCheckoutSweepModal('laundry_cleaners', '${outBatchOnly.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent-warn-bg)] text-[#D97706] dark:text-[#F59E0B] border border-[var(--accent-warn-border)] hover:opacity-90 transition-opacity"><span>${isolateTicketHtml(t('laundryAtBadgeActive', outBatchOnly.ticket_number))}</span></button>`
         : outLaundryBatch
           ? `<button type="button" onclick="event.stopPropagation(); openCheckoutSweepModal('laundry_cleaners', '${outLaundryBatch.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30">${escapeHtml(t('laundryReturnedBadgeShort'))}</button>`
           : '';
@@ -9700,6 +9717,52 @@
 
     function formatDurationCompact(absMins) {
       const safe = Math.max(1, Math.round(absMins));
+      const lang = (typeof currentLang !== 'undefined') ? currentLang : 'en';
+      if (lang === 'he') {
+        if (safe < 60) return `${safe} דק׳`;
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h >= 24) {
+          const d = Math.floor(h / 24);
+          const remH = h % 24;
+          const dLbl = d === 1 ? 'יום' : `${d} ימים`;
+          return remH ? `${dLbl} ו-${remH} שע׳` : dLbl;
+        }
+        return m ? `${h} שע׳ ${m} דק׳` : `${h} שע׳`;
+      }
+      if (lang === 'ru') {
+        if (safe < 60) return `${safe} мин`;
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h >= 24) {
+          const d = Math.floor(h / 24);
+          const remH = h % 24;
+          return remH ? `${d} д ${remH} ч` : `${d} д`;
+        }
+        return m ? `${h} ч ${m} мин` : `${h} ч`;
+      }
+      if (lang === 'fr') {
+        if (safe < 60) return `${safe} min`;
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h >= 24) {
+          const d = Math.floor(h / 24);
+          const remH = h % 24;
+          return remH ? `${d}j ${remH}h` : `${d}j`;
+        }
+        return m ? `${h}h ${m}min` : `${h}h`;
+      }
+      if (lang === 'es') {
+        if (safe < 60) return `${safe} min`;
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h >= 24) {
+          const d = Math.floor(h / 24);
+          const remH = h % 24;
+          return remH ? `${d}d ${remH}h` : `${d}d`;
+        }
+        return m ? `${h}h ${m}min` : `${h}h`;
+      }
       if (safe < 60) return `${safe}m`;
       const h = Math.floor(safe / 60);
       const m = safe % 60;
@@ -9821,7 +9884,10 @@
           const endDiff = Math.round((parseDay(activeTrip.end_date) - todayMs) / 86400000);
           if (endDiff > 0) return t('clockCheckoutIn', endDiff);
           if (endDiff === 0) return t('clockCheckoutToday');
-          return t('clockTripEnded');
+          const outbound = (typeof getOutboundItems === 'function') ? getOutboundItems() : [];
+          const unpackedLeft = outbound.filter(i => i.status === 'pending').length;
+          if (activeTrip.status === 'archived' || unpackedLeft === 0) return t('clockTripEnded');
+          return t('clockTripPastUnpacked', unpackedLeft);
         }
       } catch (_) {}
       return '';
@@ -10818,7 +10884,7 @@
 
       if (coActiveAlert || (coState.conflicts && coState.conflicts.length > 0)) {
         const conflictNote = coState.conflicts.length
-          ? `<div class="text-[10.5px] font-semibold text-[#B45309] dark:text-[#FBBF24] mt-0.5">${escapeHtml(t('coConflictPlainLine', coState.conflicts[0].ticket))}</div>`
+          ? `<div class="text-[10.5px] font-semibold text-[#B45309] dark:text-[#FBBF24] mt-0.5">${escapeHtml(t('coConflictPlainLine', coState.conflicts[0].ticket)).replace(/(#[0-9A-Za-z_-]+)/g, '<bdi dir="ltr">$1</bdi>')}</div>`
           : '';
         actionRows.push(`
           <button type="button" onclick="openCheckoutSweepModal('all')" class="w-full text-start px-2 py-1.5 rounded-lg hover:bg-[var(--bg-surface-hover)] flex items-center justify-between gap-2 transition-colors ${coState.variant === 'overdue' || coState.variant === 'urgent' ? 'text-[#C2410C] dark:text-[#EF4444] font-semibold' : 'text-[var(--text-body)]'}">
@@ -10836,11 +10902,13 @@
 
       if (openLaundry.length > 0) {
         const tickets = openLaundry.map(b => b.ticket_number ? `#${String(b.ticket_number).replace(/^#/, '')}` : null).filter(Boolean).slice(0, 3).join(', ');
+        const laundryBaseTxt = escapeHtml(t('mcAttnLaundryRow', openLaundry.length, ''));
+        const laundryTicketsHtml = tickets ? ` <bdi dir="ltr">(${escapeHtml(tickets)})</bdi>` : '';
         actionRows.push(`
           <button type="button" onclick="openCheckoutSweepModal('laundry_cleaners')" class="w-full text-start px-2 py-1.5 rounded-lg hover:bg-white/5 flex items-center justify-between gap-2 transition-colors ${overdueLaundry.length > 0 ? 'text-[#EF4444] font-semibold' : 'text-[var(--text-body)]'}">
             <span class="flex items-center gap-2 min-w-0">
               <span class="w-1.5 h-1.5 rounded-full shrink-0 ${overdueLaundry.length > 0 ? 'bg-[#EF4444]' : 'bg-[#F59E0B]'}"></span>
-              <span dir="auto" class="truncate">${escapeHtml(t('mcAttnLaundryRow', openLaundry.length, tickets))}</span>
+              <span dir="auto" class="truncate">${laundryBaseTxt}${laundryTicketsHtml}</span>
             </span>
             <i class="fa-solid fa-chevron-right rtl:rotate-180 text-[9px] opacity-55 shrink-0"></i>
           </button>
@@ -11295,7 +11363,7 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0 flex-1 space-y-1.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span dir="auto" class="text-xs sm:text-sm font-bold text-[#1F2421] dark:text-[#F8FAFC] break-words">${escapeHtml(summaryParts.join(' • '))}</span>
+                <span dir="auto" class="text-xs sm:text-sm font-bold text-[#1F2421] dark:text-[#F8FAFC] break-words">${escapeHtml(summaryParts.join(' • ')).replace(/(#[0-9A-Za-z_-]+)/g, '<bdi dir="ltr">$1</bdi>')}</span>
                 ${overdueInfo.state === 'overdue'
                   ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-xs"><i class="fa-solid fa-bell text-[9px]"></i>${escapeHtml(formatLaundryTimingBadgeText(overdueInfo))}</span>`
                   : overdueInfo.state === 'due_today'
@@ -11677,7 +11745,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                           <span dir="auto" class="text-sm font-semibold break-words ${isLockedLaundry ? 'text-[#676C66] dark:text-[#94A3B8]' : isSwept ? 'line-through text-[#264D3A] dark:text-[#6EE7B7]' : 'text-[#1F2421] dark:text-[#F8FAFC]'}">${escapeHtml(displayText)}</span>
                           ${isLockedLaundry
-                            ? `<span onclick="event.stopPropagation(); jumpToLaundryBatch('${outBatch.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="cursor-pointer px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 hover:opacity-90 transition-opacity ${isOverdueLaundry ? 'bg-rose-600 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700'}"><i class="fa-solid ${isOverdueLaundry ? 'fa-bell' : 'fa-soap'} text-[9px]"></i>${escapeHtml(isOverdueLaundry ? t('laundryOverdueItemBadge') : t('laundryOutBadgeShort'))}${outBatch.ticket_number ? ` ${escapeHtml(outBatch.ticket_number)}` : ''}</span>`
+                            ? `<span onclick="event.stopPropagation(); jumpToLaundryBatch('${outBatch.id}')" title="${escapeHtml(t('laundryWaitingReturnTooltip'))}" class="cursor-pointer px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 hover:opacity-90 transition-opacity ${isOverdueLaundry ? 'bg-rose-600 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700'}"><i class="fa-solid ${isOverdueLaundry ? 'fa-bell' : 'fa-soap'} text-[9px]"></i>${escapeHtml(isOverdueLaundry ? t('laundryOverdueItemBadge') : t('laundryOutBadgeShort'))}${outBatch.ticket_number ? ` <bdi dir="ltr">${escapeHtml(outBatch.ticket_number)}</bdi>` : ''}</span>`
                             : retBatch
                               ? `<span onclick="event.stopPropagation(); jumpToLaundryBatch('${retBatch.id}')" class="cursor-pointer px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBF3EF] dark:bg-[#22C55E]/20 text-[#264D3A] dark:text-[#22C55E] border border-[#22C55E]/40 inline-flex items-center gap-1 hover:opacity-90 transition-opacity"><i class="fa-solid fa-soap text-[9px]"></i>${escapeHtml(t('laundryReturnedBadgeShort'))}</span>`
                               : ''
@@ -13742,6 +13810,7 @@
     };
   </script>
   <script src="/features-family.js"></script>
+  <script src="/features-wardrobe.js"></script>
   <div id="packme-print-sheet" class="hidden" aria-hidden="true"></div>
 </body>
 </html>

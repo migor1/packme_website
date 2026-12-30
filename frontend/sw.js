@@ -1,9 +1,10 @@
-const CACHE_NAME = 'donepacking-static-v1';
+const CACHE_NAME = 'donepacking-static-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/i18n-extra.js',
   '/features-family.js',
+  '/features-wardrobe.js',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',

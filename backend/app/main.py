@@ -37,8 +37,11 @@ from app.models import (
     PackingEvent,
     ShoppingItem,
     Trip,
+    TripOutfit,
+    TripOutfitItem,
     TripShareLink,
     User,
+    WardrobeItem,
     utcnow,
 )
 from app.presets import (
@@ -57,6 +60,7 @@ from app.schemas import (
     ChangePasswordRequest,
     ChecklistItemBulkCreate,
     ChecklistItemCreate,
+    ChecklistItemOutfitRef,
     ChecklistItemResponse,
     ChecklistItemUpdate,
     CreateTripFromMasterRequest,
@@ -118,6 +122,8 @@ from app.seed import (
     seed_default_items_for_master_list,
     seed_default_items_for_trip,
 )
+from app.storage import wardrobe_storage
+from app.wardrobe_routes import router as wardrobe_router
 
 CATEGORY_ORDER = ["clothing", "electronics", "toiletries", "flight"]
 
@@ -162,6 +168,8 @@ async def lifespan(_app: FastAPI):
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN is_essential BOOLEAN NOT NULL DEFAULT 0"))
             if "bag_id" not in cols:
                 conn.execute(text("ALTER TABLE checklist_items ADD COLUMN bag_id VARCHAR(40)"))
+            if "wardrobe_item_id" not in cols:
+                conn.execute(text("ALTER TABLE checklist_items ADD COLUMN wardrobe_item_id CHAR(32)"))
             lb_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(laundry_batches)")).fetchall()}
             if lb_cols and "expected_timezone" not in lb_cols:
                 conn.execute(
@@ -209,6 +217,7 @@ app = FastAPI(
     redoc_url="/redoc" if _expose_docs else None,
     openapi_url="/openapi.json" if _expose_docs else None,
 )
+app.include_router(wardrobe_router)
 
 
 @app.middleware("http")
@@ -401,9 +410,28 @@ def serialize_trip_detail(trip: Trip) -> TripDetailResponse:
         for si in (trip.shopping_items or [])
         if not (si.trip_item is not None and si.trip_item.status == "skipped")
     ]
+    # Build O(N) lookup of outfit references per wardrobe_item_id on this trip
+    outfit_refs_by_wi: dict[uuid.UUID, list[ChecklistItemOutfitRef]] = defaultdict(list)
+    for o in (trip.outfits or []):
+        for link in (o.items or []):
+            outfit_refs_by_wi[link.wardrobe_item_id].append(
+                ChecklistItemOutfitRef(outfit_id=o.id, day_index=o.day_index, occasion=o.occasion)
+            )
+
+    serialized_items: list[ChecklistItemResponse] = []
+    for ci in trip.items:
+        resp = ChecklistItemResponse.model_validate(ci)
+        if ci.wardrobe_item_id and ci.wardrobe_item is not None:
+            wi = ci.wardrobe_item
+            resp.wardrobe_thumb_url = wardrobe_storage.get_read_url(wi.id, wi.thumb_key or wi.image_key, "thumb")
+            resp.wardrobe_image_url = wardrobe_storage.get_read_url(wi.id, wi.image_key, "full")
+        if ci.wardrobe_item_id:
+            resp.outfit_refs = outfit_refs_by_wi.get(ci.wardrobe_item_id, [])
+        serialized_items.append(resp)
+
     return TripDetailResponse(
         **summary.model_dump(),
-        items=[ChecklistItemResponse.model_validate(i) for i in trip.items],
+        items=serialized_items,
         laundry_batches=active_batches,
         shopping_items=visible_shopping,
     )
@@ -435,12 +463,13 @@ def get_owned_trip_or_404(db: Session, trip_id: uuid.UUID, user: User) -> Trip:
     stmt = (
         select(Trip)
         .options(
-            selectinload(Trip.items),
+            selectinload(Trip.items).selectinload(ChecklistItem.wardrobe_item),
             selectinload(Trip.source_master_list),
             selectinload(Trip.laundry_batches)
             .selectinload(LaundryBatch.linked_items)
             .selectinload(LaundryBatchItem.item),
             selectinload(Trip.shopping_items).selectinload(ShoppingItem.trip_item),
+            selectinload(Trip.outfits).selectinload(TripOutfit.items),
         )
         .where(Trip.id == trip_id, Trip.user_id == user.id)
     )
@@ -836,12 +865,18 @@ def delete_my_account(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cannot delete the only active administrator account.",
             )
-    # Explicit child cleanup for SQLite parity (PostgreSQL also enforces ON DELETE CASCADE / SET NULL)
+    # Purge private wardrobe photos from object storage and clean child rows (SQLite parity)
+    user_wardrobe = db.scalars(select(WardrobeItem).where(WardrobeItem.user_id == user.id)).all()
+    wardrobe_keys: list[str | None] = []
+    for wi in user_wardrobe:
+        wardrobe_keys.append(wi.image_key)
+        wardrobe_keys.append(wi.thumb_key)
     db.execute(delete(TripShareLink).where(TripShareLink.user_id == user.id))
     db.execute(delete(PackingEvent).where(PackingEvent.user_id == user.id))
     db.execute(update(Feedback).where(Feedback.user_id == user.id).values(user_id=None))
     db.delete(user)
     db.commit()
+    wardrobe_storage.delete_keys(wardrobe_keys)
     clear_session_cookie(response)
     return {"ok": True}
 
@@ -3316,6 +3351,10 @@ if _frontend_dir.exists():
     @app.get("/features-family.js", include_in_schema=False)
     def serve_features_family():
         return FileResponse(_frontend_dir / "features-family.js", media_type="application/javascript")
+
+    @app.get("/features-wardrobe.js", include_in_schema=False)
+    def serve_features_wardrobe():
+        return FileResponse(_frontend_dir / "features-wardrobe.js", media_type="application/javascript")
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

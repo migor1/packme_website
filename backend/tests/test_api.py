@@ -1173,6 +1173,277 @@ def test_user_data_export_and_self_delete_account():
         ).status_code == 401
 
 
+def test_private_wardrobe_and_daily_outfit_planner_workflow(tmp_path, monkeypatch):
+    """End-to-end verification of My Closet + Day-by-Day Outfit Planner + Deduplicated Packing Sync."""
+    from datetime import timedelta
+    import uuid
+    from app.config import get_settings
+    from app.database import SessionLocal
+    from app.models import WardrobeItem, utcnow
+
+    monkeypatch.setenv("WARDROBE_STORAGE_BACKEND", "local")
+    monkeypatch.setenv("WARDROBE_LOCAL_DIR", str(tmp_path / "wardrobe_store"))
+    get_settings.cache_clear()
+
+    # Valid minimal RIFF/WEBP payload (28 bytes)
+    valid_webp = b"RIFF\x14\x00\x00\x00WEBPVP8 \x08\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+    fake_payload = b"NOT_AN_IMAGE_PAYLOAD_1234567890"
+
+    try:
+        with TestClient(app) as admin_client, TestClient(app) as other_client:
+            # 1. Login as admin and create a second user to verify strict cross-user isolation
+            assert admin_client.post(
+                "/api/auth/login",
+                json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
+            ).status_code == 200
+            assert admin_client.post(
+                "/api/internal/ops-secret99x/users",
+                json={
+                    "email": "closet-other@donepacking.app",
+                    "password": "OtherUser123!",
+                    "display_name": "Other Closet User",
+                    "role": "user",
+                },
+            ).status_code == 201
+            assert other_client.post(
+                "/api/auth/login",
+                json={"email": "closet-other@donepacking.app", "password": "OtherUser123!"},
+            ).status_code == 200
+
+            # 2. Request presigned upload URLs (same 3-step contract as R2/S3)
+            up_req = admin_client.post(
+                "/api/wardrobe/upload-url",
+                json={"content_type": "image/webp", "main_size": len(valid_webp), "thumb_size": len(valid_webp)},
+            )
+            assert up_req.status_code == 200
+            up_info = up_req.json()
+            assert up_info["image_key"].endswith("_full.webp")
+            assert up_info["thumb_key"].endswith("_thumb.webp")
+
+            # Reject spoofed magic bytes with 400
+            bad_put = admin_client.put(
+                up_info["image_upload_url"],
+                content=fake_payload,
+                headers={"Content-Type": "image/webp"},
+            )
+            assert bad_put.status_code == 400
+
+            # Cross-user upload token reuse must be forbidden (403)
+            cross_put = other_client.put(
+                up_info["image_upload_url"],
+                content=valid_webp,
+                headers={"Content-Type": "image/webp"},
+            )
+            assert cross_put.status_code == 403
+
+            # Owner uploads valid compressed main + thumb WebP blobs
+            assert admin_client.put(
+                up_info["image_upload_url"], content=valid_webp, headers={"Content-Type": "image/webp"}
+            ).status_code == 200
+            assert admin_client.put(
+                up_info["thumb_upload_url"], content=valid_webp, headers={"Content-Type": "image/webp"}
+            ).status_code == 200
+
+            # 3. Create garments in My Closet (1 with photo, 2 text-only)
+            skirt = admin_client.post(
+                "/api/wardrobe/items",
+                json={
+                    "id": up_info["item_id"],
+                    "name": "Black Satin Skirt",
+                    "category": "bottom",
+                    "tags": ["Evening", "Black", "evening"],
+                    "image_key": up_info["image_key"],
+                    "thumb_key": up_info["thumb_key"],
+                },
+            )
+            assert skirt.status_code == 201
+            skirt_data = skirt.json()
+            assert skirt_data["tags"] == ["evening", "black"]
+            assert skirt_data["thumb_url"] == f"/api/wardrobe/media/{skirt_data['id']}/thumb"
+
+            heels = admin_client.post(
+                "/api/wardrobe/items",
+                json={"name": "Strappy Black Heels", "category": "shoes", "tags": ["evening"]},
+            ).json()
+            old_sweater = admin_client.post(
+                "/api/wardrobe/items",
+                json={"name": "Old Winter Sweater", "category": "top", "tags": ["winter"]},
+            ).json()
+
+            # 4. Private media ownership isolation: owner gets 200 WebP, other user gets 404, unauth gets 401
+            media_ok = admin_client.get(skirt_data["thumb_url"])
+            assert media_ok.status_code == 200
+            assert media_ok.headers["content-type"].startswith("image/webp")
+            assert other_client.get(skirt_data["thumb_url"]).status_code == 404
+            with TestClient(app) as anon:
+                assert anon.get(skirt_data["thumb_url"]).status_code == 401
+
+            # 5. Create a trip and assign the SAME Black Satin Skirt to TWO outfits (Day 1 Dinner & Day 3 Morning)
+            trip = admin_client.post(
+                "/api/trips",
+                json={"title": "Rome Long Weekend", "seed_defaults": False, "start_date": "2026-10-14", "end_date": "2026-10-17"},
+            ).json()
+            trip_id = trip["id"]
+
+            outfit1 = admin_client.post(
+                f"/api/trips/{trip_id}/outfits",
+                json={
+                    "day_index": 1,
+                    "occasion": "Dinner",
+                    "notes": "Trattoria reservation",
+                    "wardrobe_item_ids": [skirt_data["id"], heels["id"]],
+                },
+            )
+            assert outfit1.status_code == 201
+            outfit1_id = outfit1.json()["id"]
+            assert len(outfit1.json()["items"]) == 2
+
+            outfit2 = admin_client.post(
+                f"/api/trips/{trip_id}/outfits",
+                json={
+                    "day_index": 3,
+                    "occasion": "Morning",
+                    "wardrobe_item_ids": [skirt_data["id"]],
+                },
+            )
+            assert outfit2.status_code == 201
+            outfit2_id = outfit2.json()["id"]
+
+            # 6. Deduplication invariant: Black Satin Skirt appears EXACTLY ONCE in checklist_items with 2 outfit_refs!
+            trip_detail = admin_client.get(f"/api/trips/{trip_id}").json()
+            skirt_rows = [it for it in trip_detail["items"] if it["wardrobe_item_id"] == skirt_data["id"]]
+            assert len(skirt_rows) == 1
+            skirt_row = skirt_rows[0]
+            assert skirt_row["text"] == "Black Satin Skirt"
+            assert skirt_row["category"] == "clothing"
+            assert skirt_row["wardrobe_thumb_url"] == f"/api/wardrobe/media/{skirt_data['id']}/thumb"
+            assert len(skirt_row["outfit_refs"]) == 2
+            assert {(r["day_index"], r["occasion"]) for r in skirt_row["outfit_refs"]} == {
+                (1, "Dinner"),
+                (3, "Morning"),
+            }
+
+            # 6b. Closet list exposes accurate cross-trip outfit_count per garment
+            closet_now = admin_client.get("/api/wardrobe/items").json()["items"]
+            closet_by_id = {w["id"]: w for w in closet_now}
+            assert closet_by_id[skirt_data["id"]]["outfit_count"] == 2
+            assert closet_by_id[heels["id"]]["outfit_count"] == 1
+            assert closet_by_id[old_sweater["id"]]["outfit_count"] == 0
+
+            # 7. Public /s/{token} share link must NEVER leak private wardrobe photo URLs
+            share = admin_client.post(
+                f"/api/trips/{trip_id}/share-links",
+                json={"scope_type": "checklist", "label": "Partner"},
+            ).json()
+            with TestClient(app) as guest:
+                shared_data = guest.get(f"/api/shared/{share['token']}").json()
+                shared_skirt = next(i for i in shared_data["items"] if i["text"] == "Black Satin Skirt")
+                assert shared_skirt.get("wardrobe_thumb_url") is None
+                assert shared_skirt.get("wardrobe_image_url") is None
+
+            # 8. Remove skirt from Outfit 1 -> still used in Outfit 2 (remaining_outfit_uses == 1), stays on packing list
+            rem1 = admin_client.delete(f"/api/outfits/{outfit1_id}/items/{skirt_data['id']}")
+            assert rem1.status_code == 200
+            assert rem1.json()["remaining_outfit_uses"] == 1
+            assert rem1.json()["auto_removed_from_packing"] is False
+
+            # Remove heels from Outfit 1 (last outfit using heels) with remove_from_packing=true -> auto-removed
+            rem_heels = admin_client.delete(
+                f"/api/outfits/{outfit1_id}/items/{heels['id']}?remove_from_packing=true"
+            )
+            assert rem_heels.status_code == 200
+            assert rem_heels.json()["remaining_outfit_uses"] == 0
+            assert rem_heels.json()["auto_removed_from_packing"] is True
+
+            # Verify heels removed from checklist while skirt remains with 1 outfit_ref
+            after_rem = admin_client.get(f"/api/trips/{trip_id}").json()
+            assert not any(i["wardrobe_item_id"] == heels["id"] for i in after_rem["items"])
+            skirt_after_rem = next(i for i in after_rem["items"] if i["wardrobe_item_id"] == skirt_data["id"])
+            assert len(skirt_after_rem["outfit_refs"]) == 1
+
+            # 9. Direct Sprint-1 pack-from-wardrobe is also deduplicated
+            pack_direct = admin_client.post(
+                f"/api/trips/{trip_id}/pack-from-wardrobe",
+                json={"wardrobe_item_ids": [skirt_data["id"], heels["id"]]},
+            )
+            assert pack_direct.status_code == 200
+            assert pack_direct.json()["synced_count"] == 2
+            after_direct = admin_client.get(f"/api/trips/{trip_id}").json()
+            assert len([i for i in after_direct["items"] if i["wardrobe_item_id"] == skirt_data["id"]]) == 1
+            assert len([i for i in after_direct["items"] if i["wardrobe_item_id"] == heels["id"]]) == 1
+
+            # 10. Deleting Black Satin Skirt from Closet purges local image files AND preserves historical checklist row (SET NULL)
+            stored_full = tmp_path / "wardrobe_store" / up_info["image_key"]
+            stored_thumb = tmp_path / "wardrobe_store" / up_info["thumb_key"]
+            assert stored_full.exists() and stored_thumb.exists()
+
+            assert admin_client.delete(f"/api/wardrobe/items/{skirt_data['id']}").status_code == 204
+            assert not stored_full.exists() and not stored_thumb.exists()
+
+            after_del = admin_client.get(f"/api/trips/{trip_id}").json()
+            preserved_row = next(i for i in after_del["items"] if i["text"] == "Black Satin Skirt")
+            assert preserved_row["wardrobe_item_id"] is None
+            assert preserved_row["wardrobe_thumb_url"] is None
+            # Outfit 2 cascaded cleanly (no broken item reference)
+            outfits_after = admin_client.get(f"/api/trips/{trip_id}/outfits").json()
+            o2_after = next(o for o in outfits_after if o["id"] == outfit2_id)
+            assert o2_after["items"] == []
+
+            # 11. "Unused in 6+ months" filter + bulk delete
+            with SessionLocal() as db:
+                stale_row = db.get(WardrobeItem, uuid.UUID(old_sweater["id"]))
+                assert stale_row is not None
+                stale_row.created_at = utcnow() - timedelta(days=210)
+                stale_row.last_used_at = None
+                db.commit()
+
+            stale_res = admin_client.get("/api/wardrobe/items?unused_months=6").json()
+            stale_ids = {w["id"] for w in stale_res["items"]}
+            assert old_sweater["id"] in stale_ids
+            assert heels["id"] not in stale_ids  # heels was just packed, so last_used_at is fresh
+
+            bulk_del = admin_client.post(
+                "/api/wardrobe/items/bulk-delete",
+                json={"ids": [old_sweater["id"], heels["id"]]},
+            )
+            assert bulk_del.status_code == 200
+            assert bulk_del.json()["deleted"] == 2
+            assert admin_client.get("/api/wardrobe/items").json()["total_count"] == 0
+
+            # 12. Deleting a user's account purges their stored wardrobe photos from disk
+            other_up = other_client.post(
+                "/api/wardrobe/upload-url",
+                json={"content_type": "image/webp", "main_size": len(valid_webp), "thumb_size": len(valid_webp)},
+            ).json()
+            assert other_client.put(
+                other_up["image_upload_url"], content=valid_webp, headers={"Content-Type": "image/webp"}
+            ).status_code == 200
+            assert other_client.put(
+                other_up["thumb_upload_url"], content=valid_webp, headers={"Content-Type": "image/webp"}
+            ).status_code == 200
+            assert other_client.post(
+                "/api/wardrobe/items",
+                json={
+                    "id": other_up["item_id"],
+                    "name": "Linen Shirt",
+                    "category": "top",
+                    "image_key": other_up["image_key"],
+                    "thumb_key": other_up["thumb_key"],
+                },
+            ).status_code == 201
+            other_file = tmp_path / "wardrobe_store" / other_up["image_key"]
+            assert other_file.exists()
+
+            assert other_client.request(
+                "DELETE", "/api/users/me", json={"current_password": "OtherUser123!"}
+            ).status_code == 200
+            assert not other_file.exists()
+    finally:
+        monkeypatch.delenv("WARDROBE_LOCAL_DIR", raising=False)
+        get_settings.cache_clear()
+
+
+
 
 
 

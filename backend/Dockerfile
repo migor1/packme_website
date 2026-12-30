@@ -21,8 +21,9 @@ COPY backend/app /app/app
 # Copy frontend assets so container can also serve static files directly if needed
 COPY frontend /app/frontend
 
-# Run as non-root user
-RUN adduser --disabled-password --gecos "" appuser \
+# Run as deterministic non-root UID 1000 so persistent host EBS mount (/mnt/pgdata/wardrobe_media) matches cleanly
+RUN adduser --uid 1000 --disabled-password --gecos "" appuser \
+    && mkdir -p /app/local_wardrobe_media \
     && chown -R appuser:appuser /app
 USER appuser
 

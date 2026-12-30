@@ -30,6 +30,8 @@
       scaleRuleDiapers: 'חיתולים',
       scaleRuleSpare: 'החלפה',
       scaleRuleSwim: 'שחייה',
+      scaleWardrobeKeptNote: (n) => n === 1 ? 'פריט 1 מהארון / לוקים נשאר אוטומטית בכמות ×1' : `${n} פריטים מהארון / לוקים נשארים אוטומטית בכמות ×1`,
+      scaleInOutfitsHint: (n) => `+${n} בלוקים`,
 
       leaveHomeRailBtn: 'לפני שיוצאים מהבית',
       sweepTabHome: 'לפני יציאה מהבית',
@@ -116,6 +118,8 @@
       scaleRuleDiapers: 'Подгузники',
       scaleRuleSpare: 'Сменка',
       scaleRuleSwim: 'Плавание',
+      scaleWardrobeKeptNote: (n) => `Вещи из гардероба / образов (${n}) остаются в количестве ×1`,
+      scaleInOutfitsHint: (n) => `+${n} в образах`,
 
       leaveHomeRailBtn: 'Перед выходом из дома',
       sweepTabHome: 'Перед выходом из дома',
@@ -202,6 +206,8 @@
       scaleRuleDiapers: 'Diapers',
       scaleRuleSpare: 'Spare',
       scaleRuleSwim: 'Swim',
+      scaleWardrobeKeptNote: (n) => `${n} item${n === 1 ? '' : 's'} from My Closet / Outfits stay${n === 1 ? 's' : ''} at ×1`,
+      scaleInOutfitsHint: (n) => `+${n} in Outfits`,
 
       leaveHomeRailBtn: 'Leaving Home',
       sweepTabHome: 'Leaving Home',
@@ -288,6 +294,8 @@
       scaleRuleDiapers: 'Couches',
       scaleRuleSpare: 'Rechange',
       scaleRuleSwim: 'Bain',
+      scaleWardrobeKeptNote: (n) => `${n} pièce${n === 1 ? '' : 's'} du dressing / tenues reste${n === 1 ? '' : 'nt'} à ×1`,
+      scaleInOutfitsHint: (n) => `+${n} en tenues`,
 
       leaveHomeRailBtn: 'Avant de quitter la maison',
       sweepTabHome: 'Avant de quitter la maison',
@@ -374,6 +382,8 @@
       scaleRuleDiapers: 'Pañales',
       scaleRuleSpare: 'Repuesto',
       scaleRuleSwim: 'Baño',
+      scaleWardrobeKeptNote: (n) => `${n} prenda${n === 1 ? '' : 's'} de Mi armario / Looks se mantiene${n === 1 ? '' : 'n'} en ×1`,
+      scaleInOutfitsHint: (n) => `+${n} en looks`,
 
       leaveHomeRailBtn: 'Antes de salir de casa',
       sweepTabHome: 'Antes de salir de casa',
@@ -481,11 +491,21 @@
   }
 
   function classifyScalableRule(item) {
+    // 0. Specific photographed garments from My Closet / Outfits are unique physical pieces — always stay x1
+    if (item && item.wardrobe_item_id) return null;
+
     const key = (item.preset_key || '').toLowerCase();
     const raw = `${item.text || ''} ${getLocalizedItemText(item) || ''}`.toLowerCase();
 
-    // 1. Diapers (consumable, ~5/day)
-    if (/diaper|חיתול|подгузн|памперс|couche|pañal/.test(raw) && !/swim|שחיי|плаван|bain|agua/.test(raw)) {
+    // 1. Diapers (consumable, ~5/day) — never misclassify wipes, zip bags, rash cream, changing pads, or burp cloths
+    if (['demo_kids_wipes', 'bt_wipes_pad', 'bt_rash_cream', 'bt_clothes', 'pool_swim_diapers'].includes(key)) {
+      // Allow bt_clothes to fall through to spare clothes check below, but never diapers
+      if (key !== 'bt_clothes') return null;
+    } else if (
+      ['bt_diapers', 'slp_diapers'].includes(key) ||
+      (/diaper|חיתול|подгузн|памперс|couche|pañal/.test(raw) &&
+        !/swim|wipes|zip bag|cream|rash|pad|tetra|שחיי|מגבונ|שקיו|משחת|טטרה|плаван|салфетк|крем|пакет|bain|lingettes|crème|agua|toallit|crema/.test(raw))
+    ) {
       return { rule: 'diapers', labelKey: 'scaleRuleDiapers' };
     }
     // 2. Underwear & socks (daily)
@@ -513,9 +533,11 @@
         /\b(t-?shirts?|shirts?|tops?|tees?|polo|thermal)\b|חולצ|גופי|תרמי|טרמי|футболк|рубаш|майк|термобель|chemise|camiseta|camisa/.test(raw)) {
       return { rule: 'tops', labelKey: 'scaleRuleTops' };
     }
-    // 7. Pants / jeans / shorts
-    if (['gen_pants', 'gen_shorts', 'classic_7', 'classic_10', 'classic_12', 'beach_shorts', 'city_jeans'].includes(key) ||
-        /\b(pants|jeans|shorts|trousers)\b|מכנס|ג׳ינס|ג'ינס|брюк|джинс|шорт|pantalon|vaquero/.test(raw)) {
+    // 7. Pants / jeans / shorts — exclude waterproof/ski/snow/rain outerwear pants (worn all trip, stay x1)
+    if (key === 'ski_pants') return null;
+    if ((['gen_pants', 'gen_shorts', 'classic_7', 'classic_10', 'classic_12', 'beach_shorts', 'city_jeans'].includes(key) ||
+        /\b(pants|jeans|shorts|trousers)\b|מכנס|ג׳ינס|ג'ינס|брюк|джинс|шорт|pantalon|vaquero/.test(raw)) &&
+        !/\b(ski|snow|waterproof|rain)\b|סקי|שלג|גשם|лыж|дожд|imperméable|neige|nieve|impermeable/.test(raw)) {
       return { rule: 'bottoms', labelKey: 'scaleRuleBottoms' };
     }
     return null;
@@ -642,9 +664,18 @@
       if (!cls) return;
       const suggested = computeSuggestedQty(cls.rule, scaleModalState.nights, scaleModalState.laundryMidway, scaleModalState.kidBuffer);
       const target = scaleModalState.overrides[it.id] !== undefined ? scaleModalState.overrides[it.id] : suggested;
-      out.push({ item: it, ruleLabel: t(cls.labelKey), currentQty: Math.max(1, it.qty_required || 1), targetQty: target });
+      out.push({ item: it, rule: cls.rule, ruleLabel: t(cls.labelKey), currentQty: Math.max(1, it.qty_required || 1), targetQty: target });
     });
     return out;
+  }
+
+  function getScopedWardrobeItems() {
+    return getOutboundItems().filter(it => {
+      if (!it.wardrobe_item_id || it.status === 'skipped') return false;
+      if (scaleModalState.traveler === '__shared__' && it.traveler) return false;
+      if (scaleModalState.traveler !== 'all' && scaleModalState.traveler !== '__shared__' && it.traveler !== scaleModalState.traveler) return false;
+      return true;
+    });
   }
 
   function updateScaleApplyBtnCount() {
@@ -677,28 +708,46 @@
     });
 
     const cands = getScaleCandidates();
+    const wardrobeItems = getScopedWardrobeItems();
     const headEl = document.getElementById('scale-preview-heading');
     if (headEl) headEl.textContent = t('scalePreviewHeading', cands.length);
     const listEl = document.getElementById('scale-preview-list');
     if (listEl) {
+      const closetNoteHtml = wardrobeItems.length > 0
+        ? `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#EEF6F1] dark:bg-[#22C55E]/10 border border-[#9ECDB2]/70 dark:border-[#22C55E]/25 text-[11px] font-medium text-[#1B432F] dark:text-[#86EFAC]">
+             <i class="fa-solid fa-shirt text-[10px] text-[#2F5D46] dark:text-[#4ADE80] shrink-0"></i>
+             <span>${escapeHtml(t('scaleWardrobeKeptNote', wardrobeItems.length))}</span>
+           </div>`
+        : '';
+
       if (!cands.length) {
-        listEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] text-center py-5 px-3">${escapeHtml(t('scaleEmptyHint'))}</div>`;
+        listEl.innerHTML = closetNoteHtml + `<div class="text-xs text-[var(--text-muted)] text-center py-5 px-3">${escapeHtml(t('scaleEmptyHint'))}</div>`;
       } else {
-        listEl.innerHTML = cands.map(c => {
+        listEl.innerHTML = closetNoteHtml + cands.map(c => {
           const checked = !scaleModalState.unchecked[c.item.id];
           const changed = c.targetQty !== c.currentQty;
           const travDot = c.item.traveler
             ? `<span class="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]"><span class="w-1.5 h-1.5 rounded-full" style="background-color:${getTravelerColor(c.item.traveler)}"></span>${escapeHtml(c.item.traveler)}</span>`
             : '';
+          let outfitHintHtml = '';
+          if (['tops', 'bottoms', 'swim'].includes(c.rule) && wardrobeItems.length > 0) {
+            const relevantCount = c.item.traveler
+              ? wardrobeItems.filter(w => w.traveler === c.item.traveler).length
+              : wardrobeItems.length;
+            if (relevantCount > 0) {
+              outfitHintHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 text-[9.5px] font-semibold"><i class="fa-solid fa-shirt text-[8px]"></i>${escapeHtml(t('scaleInOutfitsHint', relevantCount))}</span>`;
+            }
+          }
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
               <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                 <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScaleRowInclude('${c.item.id}', this.checked)" class="w-4 h-4 rounded accent-[#2F5D46] shrink-0" />
                 <div class="min-w-0 flex-1">
                   <div dir="auto" class="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">${escapeHtml(getLocalizedItemText(c.item))}</div>
-                  <div class="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                  <div class="flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
                     <span>${escapeHtml(c.ruleLabel)}</span>
                     ${travDot}
+                    ${outfitHintHtml}
                   </div>
                 </div>
               </label>
@@ -2676,7 +2725,7 @@
     renderTourSubtitleBar(activeCueText);
   }
 
-  const TOUR_MEDIA_VER = '3';
+  const TOUR_MEDIA_VER = '4';
 
   function withMediaVer(url) {
     if (!url) return url;

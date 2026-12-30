@@ -283,6 +283,12 @@ class ChecklistItemUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=500)
 
 
+class ChecklistItemOutfitRef(BaseModel):
+    outfit_id: uuid.UUID
+    day_index: int
+    occasion: str
+
+
 class ChecklistItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -290,6 +296,10 @@ class ChecklistItemResponse(BaseModel):
     trip_id: uuid.UUID
     original_order: int | None
     preset_key: str | None = None
+    wardrobe_item_id: uuid.UUID | None = None
+    wardrobe_thumb_url: str | None = None
+    wardrobe_image_url: str | None = None
+    outfit_refs: list[ChecklistItemOutfitRef] = Field(default_factory=list)
     text: str
     category: str
     status: str
@@ -746,3 +756,113 @@ class SharedItemPatchRequest(BaseModel):
     # To Buy fields
     quantity: int | None = Field(default=None, ge=1, le=99)
     spec_note: str | None = Field(default=None, max_length=500)
+
+
+# --- Private Visual Wardrobe & Day-by-Day Outfit Planner Schemas ---
+
+WardrobeCategory = Literal["top", "bottom", "dress", "shoes", "outerwear", "swimwear", "accessory"]
+
+
+class WardrobeUploadUrlRequest(BaseModel):
+    content_type: Literal["image/webp", "image/jpeg"] = "image/webp"
+    main_size: int | None = Field(default=None, ge=1, le=563200)
+    thumb_size: int | None = Field(default=None, ge=1, le=163840)
+
+
+class WardrobeUploadUrlResponse(BaseModel):
+    item_id: uuid.UUID
+    image_key: str
+    thumb_key: str
+    image_upload_url: str
+    thumb_upload_url: str
+    content_type: str
+    expires_in: int
+
+
+class WardrobeItemCreate(BaseModel):
+    id: uuid.UUID | None = None
+    name: str = Field(min_length=1, max_length=200)
+    category: WardrobeCategory = "top"
+    tags: list[str] = Field(default_factory=list, max_length=12)
+    traveler: str | None = Field(default=None, max_length=60)
+    image_key: str | None = Field(default=None, max_length=320)
+    thumb_key: str | None = Field(default=None, max_length=320)
+
+
+class WardrobeItemUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    category: WardrobeCategory | None = None
+    tags: list[str] | None = Field(default=None, max_length=12)
+    traveler: str | None = Field(default=None, max_length=60)
+    image_key: str | None = Field(default=None, max_length=320)
+    thumb_key: str | None = Field(default=None, max_length=320)
+
+
+class WardrobeItemResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    category: str
+    tags: list[str] = Field(default_factory=list)
+    traveler: str | None = None
+    image_url: str | None = None
+    thumb_url: str | None = None
+    outfit_count: int = 0
+    created_at: datetime
+    last_used_at: datetime | None = None
+
+
+class WardrobeListResponse(BaseModel):
+    items: list[WardrobeItemResponse]
+    total_count: int
+    max_items: int
+    storage_backend: str
+
+
+class WardrobeBulkDeleteRequest(BaseModel):
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=120)
+
+
+class WardrobePackToTripRequest(BaseModel):
+    wardrobe_item_ids: list[uuid.UUID] = Field(min_length=1, max_length=50)
+    traveler: str | None = Field(default=None, max_length=60)
+
+
+class TripOutfitCreate(BaseModel):
+    day_index: int = Field(default=1, ge=1, le=60)
+    occasion: str = Field(default="Morning", min_length=1, max_length=80)
+    traveler: str | None = Field(default=None, max_length=60)
+    notes: str = Field(default="", max_length=500)
+    sort_order: int = Field(default=0, ge=0, le=500)
+    wardrobe_item_ids: list[uuid.UUID] = Field(default_factory=list, max_length=30)
+
+
+class TripOutfitUpdate(BaseModel):
+    day_index: int | None = Field(default=None, ge=1, le=60)
+    occasion: str | None = Field(default=None, min_length=1, max_length=80)
+    traveler: str | None = Field(default=None, max_length=60)
+    notes: str | None = Field(default=None, max_length=500)
+    sort_order: int | None = Field(default=None, ge=0, le=500)
+
+
+class TripOutfitItemsAssignRequest(BaseModel):
+    wardrobe_item_ids: list[uuid.UUID] = Field(min_length=1, max_length=30)
+
+
+class TripOutfitResponse(BaseModel):
+    id: uuid.UUID
+    trip_id: uuid.UUID
+    day_index: int
+    occasion: str
+    traveler: str | None = None
+    notes: str = ""
+    sort_order: int = 0
+    items: list[WardrobeItemResponse] = Field(default_factory=list)
+    created_at: datetime
+
+
+class TripOutfitRemoveItemResult(BaseModel):
+    outfit: TripOutfitResponse
+    remaining_outfit_uses: int
+    checklist_item_id: uuid.UUID | None = None
+    checklist_item_status: str | None = None
+    auto_removed_from_packing: bool = False

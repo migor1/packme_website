@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Text,
     Uuid,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -45,6 +46,9 @@ class User(Base):
         "MasterList", back_populates="user", cascade="all, delete-orphan"
     )
     trips: Mapped[list["Trip"]] = relationship("Trip", back_populates="user", cascade="all, delete-orphan")
+    wardrobe_items: Mapped[list["WardrobeItem"]] = relationship(
+        "WardrobeItem", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class MasterList(Base):
@@ -142,6 +146,12 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="ShoppingItem.created_at.asc()",
     )
+    outfits: Mapped[list["TripOutfit"]] = relationship(
+        "TripOutfit",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="TripOutfit.day_index.asc(), TripOutfit.sort_order.asc(), TripOutfit.created_at.asc()",
+    )
 
 
 class ChecklistItem(Base):
@@ -149,6 +159,14 @@ class ChecklistItem(Base):
     __table_args__ = (
         Index("ix_checklist_items_trip_status", "trip_id", "status"),
         Index("ix_checklist_items_user_category", "user_id", "category"),
+        Index(
+            "ix_unique_trip_wardrobe_item",
+            "trip_id",
+            "wardrobe_item_id",
+            unique=True,
+            sqlite_where=text("wardrobe_item_id IS NOT NULL"),
+            postgresql_where=text("wardrobe_item_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -157,6 +175,9 @@ class ChecklistItem(Base):
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    wardrobe_item_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("wardrobe_items.id", ondelete="SET NULL"), nullable=True, index=True
     )
     original_order: Mapped[int | None] = mapped_column(Integer, nullable=True)
     preset_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
@@ -176,6 +197,78 @@ class ChecklistItem(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     trip: Mapped["Trip"] = relationship("Trip", back_populates="items")
+    wardrobe_item: Mapped["WardrobeItem | None"] = relationship("WardrobeItem")
+
+
+class WardrobeItem(Base):
+    """User's private reusable visual wardrobe garment (compressed WebP stored privately)."""
+
+    __tablename__ = "wardrobe_items"
+    __table_args__ = (
+        Index("ix_wardrobe_items_user_category", "user_id", "category"),
+        Index("ix_wardrobe_items_user_last_used", "user_id", "last_used_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False, default="top")  # top|bottom|dress|shoes|outerwear|swimwear|accessory
+    tags: Mapped[list] = mapped_column(JSONType, nullable=False, default=list)
+    traveler: Mapped[str | None] = mapped_column(String(60), nullable=True, default=None)
+    image_key: Mapped[str | None] = mapped_column(String(320), nullable=True, default=None)
+    thumb_key: Mapped[str | None] = mapped_column(String(320), nullable=True, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+
+    user: Mapped["User"] = relationship("User", back_populates="wardrobe_items")
+
+
+class TripOutfit(Base):
+    """Day + Occasion outfit slot inside a specific trip (e.g. Day 1 · Dinner)."""
+
+    __tablename__ = "trip_outfits"
+    __table_args__ = (
+        Index("ix_trip_outfits_trip_day", "trip_id", "day_index", "sort_order"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("trips.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    day_index: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    occasion: Mapped[str] = mapped_column(String(80), nullable=False, default="Morning")
+    traveler: Mapped[str | None] = mapped_column(String(60), nullable=True, default=None)
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    trip: Mapped["Trip"] = relationship("Trip", back_populates="outfits")
+    items: Mapped[list["TripOutfitItem"]] = relationship(
+        "TripOutfitItem",
+        back_populates="outfit",
+        cascade="all, delete-orphan",
+    )
+
+
+class TripOutfitItem(Base):
+    """Many-to-many link between a TripOutfit slot and reusable WardrobeItem garments."""
+
+    __tablename__ = "trip_outfit_items"
+
+    outfit_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("trip_outfits.id", ondelete="CASCADE"), primary_key=True
+    )
+    wardrobe_item_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("wardrobe_items.id", ondelete="CASCADE"), primary_key=True
+    )
+
+    outfit: Mapped["TripOutfit"] = relationship("TripOutfit", back_populates="items")
+    wardrobe_item: Mapped["WardrobeItem"] = relationship("WardrobeItem")
 
 
 class PackingEvent(Base):

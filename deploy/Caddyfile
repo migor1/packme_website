@@ -11,7 +11,7 @@
 	}
 
 	# Ensure PWA shell & service worker always revalidate cleanly
-	@nocache path / /index.html /i18n-extra.js /features-family.js /sw.js /manifest.webmanifest
+	@nocache path / /index.html /i18n-extra.js /features-family.js /features-wardrobe.js /sw.js /manifest.webmanifest
 	header @nocache Cache-Control "no-cache, must-revalidate"
 
 	# Reverse proxy both API and bundled frontend to FastAPI container
@@ -24,7 +24,7 @@
 :8080 {
 	encode gzip zstd
 
-	@nocache path / /index.html /i18n-extra.js /features-family.js /sw.js /manifest.webmanifest
+	@nocache path / /index.html /i18n-extra.js /features-family.js /features-wardrobe.js /sw.js /manifest.webmanifest
 	header @nocache Cache-Control "no-cache, must-revalidate"
 
 	reverse_proxy backend:8000 {

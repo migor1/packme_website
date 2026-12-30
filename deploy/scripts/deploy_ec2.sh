@@ -51,10 +51,12 @@ else
   echo "[deploy] TS_AUTHKEY not configured yet — running without Tailscale sidecar"
 fi
 
-echo "[deploy] Ensuring persistent PostgreSQL data directory ownership (UID/GID 70 for postgres:17-alpine)..."
-mkdir -p /mnt/pgdata/postgres "${PRE_DEPLOY_DIR}"
+echo "[deploy] Ensuring persistent PostgreSQL & Wardrobe data directories..."
+mkdir -p /mnt/pgdata/postgres /mnt/pgdata/wardrobe_media "${PRE_DEPLOY_DIR}"
 chown -R 70:70 /mnt/pgdata/postgres
 chmod 700 /mnt/pgdata/postgres
+chown -R 1000:1000 /mnt/pgdata/wardrobe_media
+chmod 750 /mnt/pgdata/wardrobe_media
 
 # Pre-migration safety snapshot (keep latest 2 dumps on persistent volume)
 if docker compose "${COMPOSE_ARGS[@]}" ps --status running db 2>/dev/null | grep -q db; then

@@ -30,6 +30,7 @@ override.tf.json
 *.db
 *.sqlite3
 pgdata/
+local_wardrobe_media/
 
 # Large generated demo media (hosted in shared Media S3 + CloudFront CDN)
 frontend/media/*.mp4

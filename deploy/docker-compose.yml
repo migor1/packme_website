@@ -54,6 +54,15 @@ services:
       ADMIN_PORTAL_SLUG: ${ADMIN_PORTAL_SLUG:-ops-k9m4v2x8}
       INTRO_VIDEO_URL: ${INTRO_VIDEO_URL:-}
       INTRO_VIDEO_POSTER_URL: ${INTRO_VIDEO_POSTER_URL:-}
+      WARDROBE_STORAGE_BACKEND: ${WARDROBE_STORAGE_BACKEND:-local}
+      WARDROBE_LOCAL_DIR: /app/local_wardrobe_media
+      WARDROBE_S3_BUCKET: ${WARDROBE_S3_BUCKET:-}
+      WARDROBE_S3_ENDPOINT_URL: ${WARDROBE_S3_ENDPOINT_URL:-}
+      WARDROBE_S3_REGION: ${WARDROBE_S3_REGION:-auto}
+      WARDROBE_S3_ACCESS_KEY_ID: ${WARDROBE_S3_ACCESS_KEY_ID:-}
+      WARDROBE_S3_SECRET_ACCESS_KEY: ${WARDROBE_S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - /mnt/pgdata/wardrobe_media:/app/local_wardrobe_media
     networks:
       - internal
 
