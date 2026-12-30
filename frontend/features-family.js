@@ -1,4 +1,4 @@
-/* SetAndZip Family Prep Features Module:
+/* DonePacking Family Prep Features Module:
  *  1. Auto-Scale Quantities by Nights (+ Midway Laundry + Kid Spill Buffer)
  *  2. Leave Home Check (Before You Lock the Door — Twin to Hotel Room Check)
  *  3. 5-Language Localization Pack for Scale, Leave Home, and Everyday Mini-Templates
@@ -747,15 +747,17 @@
   // FEATURE #2: LEAVE HOME CHECK (TWIN TO HOTEL ROOM CHECK)
   // =========================================================================
   let currentSweepMode = 'hotel'; // 'home' | 'hotel'
-  const LH_CUSTOM_KEY = 'setandzip_leave_home_custom_tasks_v1';
+  const LH_CUSTOM_KEY = 'donepacking_leave_home_custom_tasks_v1';
+  const LH_CUSTOM_LEGACY_KEY = 'setandzip_leave_home_custom_tasks_v1';
 
   function getLeaveHomeStorageKey() {
-    return `setandzip_leave_home_checked_${activeTrip ? activeTrip.id : 'default'}`;
+    return `donepacking_leave_home_checked_${activeTrip ? activeTrip.id : 'default'}`;
   }
 
   function loadLeaveHomeChecked() {
     try {
-      const raw = localStorage.getItem(getLeaveHomeStorageKey());
+      const k = getLeaveHomeStorageKey();
+      const raw = localStorage.getItem(k) || localStorage.getItem(k.replace(/^donepacking_/, 'setandzip_'));
       return new Set(raw ? JSON.parse(raw) : []);
     } catch (_) { return new Set(); }
   }
@@ -766,7 +768,7 @@
 
   function loadCustomLeaveHomeTasks() {
     try {
-      const raw = localStorage.getItem(LH_CUSTOM_KEY);
+      const raw = localStorage.getItem(LH_CUSTOM_KEY) || localStorage.getItem(LH_CUSTOM_LEGACY_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr.filter(x => x && x.id && x.text) : [];
     } catch (_) { return []; }
@@ -1953,19 +1955,19 @@
 
   /* --- 6A. Online / Offline Status Banner --- */
   function ensureOfflineBannerEl() {
-    let banner = document.getElementById('setandzip-offline-banner');
+    let banner = document.getElementById('donepacking-offline-banner');
     if (banner) return banner;
     banner = document.createElement('div');
-    banner.id = 'setandzip-offline-banner';
+    banner.id = 'donepacking-offline-banner';
     banner.className = 'hidden sticky top-0 z-[60] w-full bg-amber-500/15 backdrop-blur-md border-b border-amber-500/35 text-[#92400E] dark:text-[#FCD34D] text-xs font-semibold px-4 py-2 text-center';
-    banner.innerHTML = `<span class="inline-flex items-center gap-2"><i class="fa-solid fa-wifi text-[11px] opacity-80"></i><span id="setandzip-offline-banner-text"></span></span>`;
+    banner.innerHTML = `<span class="inline-flex items-center gap-2"><i class="fa-solid fa-wifi text-[11px] opacity-80"></i><span id="donepacking-offline-banner-text"></span></span>`;
     document.body.prepend(banner);
     return banner;
   }
 
   function updateAppOfflineBanner() {
     const banner = ensureOfflineBannerEl();
-    const txt = document.getElementById('setandzip-offline-banner-text');
+    const txt = document.getElementById('donepacking-offline-banner-text');
     if (txt) txt.textContent = s2t('offlineBanner');
     const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
     banner.classList.toggle('hidden', !isOffline);
@@ -2041,7 +2043,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'setandzip-my-data.json';
+      a.download = 'donepacking-my-data.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2484,13 +2486,517 @@
     enhanceDepartureChecksRailCard();
   };
 
+  /* ==========================================================================
+     8. LOGIN PAGE 42-SECOND PRODUCT TOUR BUTTON + 5-LANGUAGE SUBTITLE LIGHTBOX
+        Sits cleanly in the existing empty end slot of the login hero brand row
+        (zero added page height), lazy-loads MP4 only on click, and displays
+        crisp RTL/LTR WebVTT subtitles across HE / EN / RU / FR / ES.
+     ========================================================================== */
+  const TOUR_I18N = {
+    he: {
+      triggerBtn: 'צפו בהדגמה',
+      modalTitle: 'הדגמת DonePacking — סיור מהיר',
+      langLabel: 'שפה:',
+      ccLabel: 'כתוביות',
+      muteTitle: 'השתק / הפעל שמע',
+      ctaBtn: 'מתחילים לארוז',
+      loadingCue: 'לחצו על הפעלה כדי לצפות בהדגמה...',
+    },
+    en: {
+      triggerBtn: 'Watch Demo',
+      modalTitle: 'DonePacking — Quick Video Tour',
+      langLabel: 'Language:',
+      ccLabel: 'CC',
+      muteTitle: 'Mute / Unmute audio',
+      ctaBtn: 'Start packing',
+      loadingCue: 'Press play to watch the demo...',
+    },
+    ru: {
+      triggerBtn: 'Смотреть демо',
+      modalTitle: 'Демо DonePacking — краткий обзор',
+      langLabel: 'Язык:',
+      ccLabel: 'Субтитры',
+      muteTitle: 'Выкл / Вкл звук',
+      ctaBtn: 'Начать сбор',
+      loadingCue: 'Нажмите «Воспроизвести», чтобы посмотреть демо...',
+    },
+    fr: {
+      triggerBtn: 'Voir la démo',
+      modalTitle: 'Démo DonePacking — aperçu rapide',
+      langLabel: 'Langue :',
+      ccLabel: 'Sous-titres',
+      muteTitle: 'Couper / Activer le son',
+      ctaBtn: 'Commencer',
+      loadingCue: 'Appuyez sur lecture pour lancer la démo...',
+    },
+    es: {
+      triggerBtn: 'Ver demo',
+      modalTitle: 'Demo de DonePacking — recorrido rápido',
+      langLabel: 'Idioma:',
+      ccLabel: 'Subtítulos',
+      muteTitle: 'Silenciar / Activar audio',
+      ctaBtn: 'Empezar',
+      loadingCue: 'Pulsa reproducir para ver la demo...',
+    },
+  };
+
+  const TOUR_LANGS = [
+    { code: 'he', label: 'עברית', dir: 'rtl' },
+    { code: 'en', label: 'EN', dir: 'ltr' },
+    { code: 'ru', label: 'RU', dir: 'ltr' },
+    { code: 'fr', label: 'FR', dir: 'ltr' },
+    { code: 'es', label: 'ES', dir: 'ltr' },
+  ];
+
+  let _tourConfig = {
+    videoUrl: null,
+    posterUrl: null,
+    lang: 'en',
+    captionsOn: true,
+    audioMuted: false,
+  };
+
+  function tourT(key) {
+    const lang = (typeof currentLang !== 'undefined' && TOUR_I18N[currentLang]) ? currentLang : 'en';
+    return TOUR_I18N[lang][key] || TOUR_I18N.en[key] || key;
+  }
+
+  function getTourMediaBase() {
+    if (!_tourConfig.videoUrl) return '/media';
+    const idx = _tourConfig.videoUrl.lastIndexOf('/');
+    return idx > 0 ? _tourConfig.videoUrl.slice(0, idx) : '/media';
+  }
+
+  function updateTourLabels() {
+    const btnLbl = document.getElementById('login-tour-btn-label');
+    if (btnLbl) btnLbl.textContent = tourT('triggerBtn');
+    const titleEl = document.getElementById('intro-tour-title');
+    if (titleEl) titleEl.textContent = tourT('modalTitle');
+    const langLbl = document.getElementById('intro-tour-lang-label');
+    if (langLbl) langLbl.textContent = tourT('langLabel');
+    const ccLbl = document.getElementById('intro-tour-cc-text');
+    if (ccLbl) ccLbl.textContent = tourT('ccLabel');
+    const muteBtn = document.getElementById('intro-tour-mute-btn');
+    if (muteBtn) muteBtn.title = tourT('muteTitle');
+    const ctaBtn = document.getElementById('intro-tour-cta-btn');
+    if (ctaBtn) ctaBtn.textContent = tourT('ctaBtn');
+  }
+
+  function injectLoginTourTrigger() {
+    if (document.getElementById('login-tour-trigger-btn')) {
+      updateTourLabels();
+      return;
+    }
+    const authScreen = document.getElementById('auth-screen');
+    if (!authScreen) return;
+    // Target the existing hero brand header bar (flex items-center justify-between gap-3) -> zero extra vertical height!
+    const brandBar = authScreen.querySelector('.flex.items-center.justify-between.gap-3');
+    if (!brandBar) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'login-tour-trigger-btn';
+    btn.type = 'button';
+    btn.setAttribute('onclick', 'openIntroTourModal()');
+    btn.className = 'hidden items-center gap-2.5 px-4 py-2 rounded-full bg-[#2F5D46] hover:bg-[#244A37] dark:bg-[#22C55E] dark:hover:bg-[#16A34A] text-white dark:text-[#0E1014] shadow-[0_6px_18px_rgba(47,93,70,0.30)] hover:shadow-[0_8px_22px_rgba(47,93,70,0.40)] ring-2 ring-[#2F5D46]/20 hover:ring-[#2F5D46]/35 dark:ring-[#22C55E]/25 text-[13px] font-bold tracking-tight transition-all shrink-0 cursor-pointer group hover:-translate-y-[1px]';
+    btn.innerHTML = `
+      <span class="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/20 dark:bg-black/15 shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/40 dark:bg-black/25 opacity-60" style="animation-duration: 2.6s;"></span>
+        <i class="fa-solid fa-play text-[10px] translate-x-[0.5px] relative"></i>
+      </span>
+      <span id="login-tour-btn-label"></span>
+    `;
+    brandBar.appendChild(btn);
+    updateTourLabels();
+    if (_tourConfig.videoUrl) {
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+    }
+  }
+
+  function renderTourSubtitleBar(text) {
+    const bar = document.getElementById('intro-tour-subtitle-bar');
+    const txt = document.getElementById('intro-tour-subtitle-text');
+    if (!bar || !txt) return;
+    if (!_tourConfig.captionsOn) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    const langCode = _tourConfig.lang || 'en';
+    const meta = TOUR_LANGS.find(l => l.code === langCode) || { dir: 'ltr' };
+    txt.dir = meta.dir;
+    txt.lang = langCode;
+    txt.textContent = text || tourT('loadingCue');
+    txt.classList.toggle('opacity-65', !text);
+  }
+
+  function updateTourControlPills() {
+    TOUR_LANGS.forEach(l => {
+      const el = document.getElementById(`intro-tour-lang-${l.code}`);
+      if (!el) return;
+      const act = _tourConfig.lang === l.code;
+      el.className = act
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#B8522E] text-white transition-colors'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors';
+    });
+    const ccBtn = document.getElementById('intro-tour-cc-btn');
+    if (ccBtn) {
+      ccBtn.setAttribute('aria-pressed', _tourConfig.captionsOn ? 'true' : 'false');
+      ccBtn.className = _tourConfig.captionsOn
+        ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-[#2F5D46] text-white inline-flex items-center gap-1 transition-colors'
+        : 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors';
+    }
+    const muteBtn = document.getElementById('intro-tour-mute-btn');
+    const muteIcon = document.getElementById('intro-tour-mute-icon');
+    if (muteBtn && muteIcon) {
+      muteBtn.setAttribute('aria-pressed', _tourConfig.audioMuted ? 'true' : 'false');
+      muteIcon.className = _tourConfig.audioMuted
+        ? 'fa-solid fa-volume-xmark text-xs text-rose-500'
+        : 'fa-solid fa-volume-high text-xs text-[#2F5D46] dark:text-[#4ADE80]';
+    }
+  }
+
+  function syncActiveTrackCue() {
+    const video = document.getElementById('intro-tour-video');
+    if (!video || !video.textTracks) return;
+    const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const chosen = _tourConfig.lang || 'en';
+    let activeCueText = '';
+    for (let i = 0; i < video.textTracks.length; i++) {
+      const tr = video.textTracks[i];
+      if (_tourConfig.captionsOn && tr.language === chosen) {
+        tr.mode = isFullscreen ? 'showing' : 'hidden';
+        if (tr.activeCues && tr.activeCues.length > 0) {
+          activeCueText = Array.from(tr.activeCues).map(c => c.text).join(' ');
+        }
+      } else {
+        tr.mode = 'disabled';
+      }
+    }
+    renderTourSubtitleBar(activeCueText);
+  }
+
+  const TOUR_MEDIA_VER = '3';
+
+  function withMediaVer(url) {
+    if (!url) return url;
+    return url.includes('?') ? `${url}&v=${TOUR_MEDIA_VER}` : `${url}?v=${TOUR_MEDIA_VER}`;
+  }
+
+  function loadTourAudioForLang(langCode, resumeIfPlaying = true) {
+    const video = document.getElementById('intro-tour-video');
+    const audio = document.getElementById('intro-tour-audio');
+    if (!video || !audio) return;
+    const src = withMediaVer(`${getTourMediaBase()}/tour-audio-${langCode}.mp3`);
+    if (audio.dataset.loadedSrc === src) {
+      audio.muted = video.muted || _tourConfig.audioMuted;
+      audio.volume = video.volume;
+      return;
+    }
+    const wasPlaying = resumeIfPlaying && !video.paused && !video.ended;
+    const targetTime = video.currentTime || 0;
+    audio.pause();
+    audio.dataset.loadedSrc = src;
+    audio.src = src;
+    audio.muted = video.muted || _tourConfig.audioMuted;
+    audio.volume = video.volume;
+    audio.playbackRate = video.playbackRate || 1;
+    const onReady = () => {
+      try {
+        if (Math.abs((audio.currentTime || 0) - (video.currentTime || targetTime)) > 0.15) {
+          audio.currentTime = video.currentTime || targetTime;
+        }
+      } catch (_) {}
+      if (wasPlaying && !video.paused && !video.ended) {
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    };
+    audio.addEventListener('loadedmetadata', onReady, { once: true });
+    audio.load();
+  }
+
+  window.setIntroTourLang = function (langCode) {
+    if (!TOUR_LANGS.some(l => l.code === langCode)) return;
+    _tourConfig.lang = langCode;
+    updateTourControlPills();
+    syncActiveTrackCue();
+    loadTourAudioForLang(langCode, true);
+  };
+
+  window.toggleIntroTourCaptions = function () {
+    _tourConfig.captionsOn = !_tourConfig.captionsOn;
+    updateTourControlPills();
+    syncActiveTrackCue();
+  };
+
+  window.toggleIntroTourMute = function () {
+    const video = document.getElementById('intro-tour-video');
+    const audio = document.getElementById('intro-tour-audio');
+    const nextMuted = !_tourConfig.audioMuted;
+    _tourConfig.audioMuted = nextMuted;
+    if (video) video.muted = nextMuted;
+    if (audio) audio.muted = nextMuted;
+    // Automatically ensure captions stay visible whenever user mutes audio!
+    if (nextMuted && !_tourConfig.captionsOn) {
+      _tourConfig.captionsOn = true;
+    }
+    updateTourControlPills();
+    syncActiveTrackCue();
+  };
+
+  function bindVideoAudioSync(video, audio) {
+    if (!video || !audio || video.dataset.audioSynced === '1') return;
+    video.dataset.audioSynced = '1';
+
+    video.addEventListener('play', () => {
+      loadTourAudioForLang(_tourConfig.lang, false);
+      try {
+        if (Math.abs((audio.currentTime || 0) - video.currentTime) > 0.2) {
+          audio.currentTime = video.currentTime;
+        }
+      } catch (_) {}
+      audio.volume = video.volume;
+      audio.muted = video.muted || _tourConfig.audioMuted;
+      audio.playbackRate = video.playbackRate || 1;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    });
+
+    video.addEventListener('pause', () => {
+      try { audio.pause(); } catch (_) {}
+    });
+
+    video.addEventListener('ended', () => {
+      try { audio.pause(); } catch (_) {}
+    });
+
+    video.addEventListener('waiting', () => {
+      try { audio.pause(); } catch (_) {}
+    });
+
+    video.addEventListener('playing', () => {
+      try {
+        if (Math.abs((audio.currentTime || 0) - video.currentTime) > 0.2) {
+          audio.currentTime = video.currentTime;
+        }
+        if (audio.paused) {
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (_) {}
+    });
+
+    const alignTime = () => {
+      try {
+        if (Math.abs((audio.currentTime || 0) - video.currentTime) > 0.15) {
+          audio.currentTime = video.currentTime;
+        }
+      } catch (_) {}
+    };
+    video.addEventListener('seeking', alignTime);
+    video.addEventListener('seeked', () => {
+      alignTime();
+      if (!video.paused && !video.ended && audio.paused) {
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    });
+
+    video.addEventListener('timeupdate', () => {
+      if (!video.paused && !audio.paused && Math.abs((audio.currentTime || 0) - video.currentTime) > 0.28) {
+        try { audio.currentTime = video.currentTime; } catch (_) {}
+      }
+    });
+
+    video.addEventListener('ratechange', () => {
+      audio.playbackRate = video.playbackRate || 1;
+    });
+
+    video.addEventListener('volumechange', () => {
+      const isMutedNow = Boolean(video.muted || video.volume === 0);
+      _tourConfig.audioMuted = isMutedNow;
+      audio.volume = video.volume;
+      audio.muted = video.muted;
+      if (isMutedNow && !_tourConfig.captionsOn) {
+        _tourConfig.captionsOn = true;
+        syncActiveTrackCue();
+      }
+      updateTourControlPills();
+    });
+  }
+
+  function ensureIntroTourModal() {
+    let modal = document.getElementById('intro-tour-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'intro-tour-modal';
+    modal.className = 'hidden fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm items-center justify-center p-3 sm:p-6';
+    modal.addEventListener('click', (e) => { if (e.target === modal) window.closeIntroTourModal(); });
+    modal.innerHTML = `
+      <div class="mc-card w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+        <div class="px-4 sm:px-5 py-3 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-surface-elevated)]">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="/icons/icon.svg" alt="" class="w-5 h-5 rounded shrink-0" />
+            <h3 id="intro-tour-title" class="nordic-serif text-sm sm:text-base font-bold text-[var(--text-primary)] truncate"></h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="inline-flex items-center gap-0.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-lg px-1.5 py-1">
+              <span id="intro-tour-lang-label" class="text-[10.5px] font-semibold text-[var(--text-muted)] mx-1 hidden sm:inline"></span>
+              ${TOUR_LANGS.map(l => `<button type="button" id="intro-tour-lang-${l.code}" onclick="setIntroTourLang('${l.code}')">${l.label}</button>`).join('')}
+            </div>
+            <button type="button" id="intro-tour-mute-btn" onclick="toggleIntroTourMute()" class="w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--bg-surface-hover)] transition-colors">
+              <i id="intro-tour-mute-icon" class="fa-solid fa-volume-high text-xs"></i>
+            </button>
+            <button type="button" id="intro-tour-cc-btn" onclick="toggleIntroTourCaptions()">
+              <i class="fa-regular fa-closed-captioning text-xs"></i>
+              <span id="intro-tour-cc-text"></span>
+            </button>
+            <button type="button" onclick="closeIntroTourModal()" aria-label="Close" class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#111318] relative">
+          <video id="intro-tour-video" class="w-full aspect-video max-h-[66vh] block bg-[#FAF8F4]" controls playsinline preload="none" crossorigin="anonymous"></video>
+          <audio id="intro-tour-audio" preload="none" crossorigin="anonymous"></audio>
+        </div>
+
+        <div id="intro-tour-subtitle-bar" class="px-4 sm:px-6 py-3 bg-[#1C1F26] text-[#F8FAFC] border-t border-white/10 min-h-[54px] flex items-center justify-center text-center">
+          <p id="intro-tour-subtitle-text" class="text-sm sm:text-[15px] font-medium leading-snug max-w-2xl"></p>
+        </div>
+
+        <div class="px-4 sm:px-5 py-2.5 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] flex items-center justify-end gap-2">
+          <button type="button" id="intro-tour-cta-btn" onclick="closeIntroTourModal()" class="px-4 py-1.5 rounded-lg bg-[#B8522E] hover:bg-[#9E4424] text-white text-xs font-bold transition-colors"></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.addEventListener('fullscreenchange', syncActiveTrackCue);
+    document.addEventListener('webkitfullscreenchange', syncActiveTrackCue);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('intro-tour-modal');
+        if (m && !m.classList.contains('hidden')) window.closeIntroTourModal();
+      }
+    });
+    return modal;
+  }
+
+  function hydrateTourVideoSources() {
+    const video = document.getElementById('intro-tour-video');
+    const audio = document.getElementById('intro-tour-audio');
+    if (!video || !_tourConfig.videoUrl || video.dataset.hydrated === _tourConfig.videoUrl) return;
+    video.dataset.hydrated = _tourConfig.videoUrl;
+    if (_tourConfig.posterUrl) video.setAttribute('poster', _tourConfig.posterUrl);
+    const mediaBase = getTourMediaBase();
+    video.innerHTML = `
+      <source src="${escapeHtml(withMediaVer(_tourConfig.videoUrl))}" type="video/mp4" />
+      ${TOUR_LANGS.map(l => `<track kind="subtitles" srclang="${l.code}" label="${l.label}" src="${escapeHtml(withMediaVer(`${mediaBase}/tour-${l.code}.vtt`))}" />`).join('')}
+    `;
+    bindVideoAudioSync(video, audio);
+    const wireTracks = () => {
+      for (let i = 0; i < video.textTracks.length; i++) {
+        const tr = video.textTracks[i];
+        tr.oncuechange = syncActiveTrackCue;
+      }
+      syncActiveTrackCue();
+    };
+    video.addEventListener('loadedmetadata', wireTracks, { once: true });
+    video.load();
+    wireTracks();
+  }
+
+  window.openIntroTourModal = function () {
+    if (!_tourConfig.videoUrl) return;
+    const modal = ensureIntroTourModal();
+    updateTourLabels();
+    const preferred = (typeof currentLang !== 'undefined' && TOUR_LANGS.some(l => l.code === currentLang)) ? currentLang : 'en';
+    _tourConfig.lang = preferred;
+    _tourConfig.captionsOn = true;
+    hydrateTourVideoSources();
+    updateTourControlPills();
+    syncActiveTrackCue();
+    loadTourAudioForLang(preferred, false);
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    const video = document.getElementById('intro-tour-video');
+    const audio = document.getElementById('intro-tour-audio');
+    if (video) {
+      try {
+        video.muted = _tourConfig.audioMuted;
+        video.currentTime = 0;
+        if (audio) {
+          audio.muted = _tourConfig.audioMuted;
+          audio.volume = video.volume;
+          audio.currentTime = 0;
+        }
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+  };
+
+  window.closeIntroTourModal = function () {
+    const modal = document.getElementById('intro-tour-modal');
+    const video = document.getElementById('intro-tour-video');
+    const audio = document.getElementById('intro-tour-audio');
+    if (video) { try { video.pause(); } catch (_) {} }
+    if (audio) { try { audio.pause(); } catch (_) {} }
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  async function initIntroTourConfig() {
+    injectLoginTourTrigger();
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.intro_video_url) {
+        _tourConfig.videoUrl = data.intro_video_url;
+        _tourConfig.posterUrl = data.intro_video_poster_url || null;
+        const btn = document.getElementById('login-tour-trigger-btn');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Keep tour button, audio, & captions synced whenever user switches language on the login screen
+  if (typeof window.applyLanguageToDOM === 'function' && !window.applyLanguageToDOM._tourWrapped) {
+    const _origLangTour = window.applyLanguageToDOM;
+    window.applyLanguageToDOM = function (...args) {
+      const out = _origLangTour.apply(this, args);
+      updateTourLabels();
+      const modal = document.getElementById('intro-tour-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        const preferred = (typeof currentLang !== 'undefined' && TOUR_LANGS.some(l => l.code === currentLang)) ? currentLang : 'en';
+        window.setIntroTourLang(preferred);
+      }
+      return out;
+    };
+    window.applyLanguageToDOM._tourWrapped = true;
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initStage2Enhancements();
       enhanceDepartureChecksRailCard();
+      initIntroTourConfig();
     });
   } else {
     initStage2Enhancements();
     enhanceDepartureChecksRailCard();
+    initIntroTourConfig();
   }
 })();

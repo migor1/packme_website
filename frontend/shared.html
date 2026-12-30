@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" id="meta-theme-color" content="#FAF8F4" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="SetAndZip" />
-  <meta property="og:title" content="SetAndZip — Shared Packing List" />
+  <meta property="og:site_name" content="DonePacking" />
+  <meta property="og:title" content="DonePacking — Shared Packing List" />
   <meta property="og:description" content="Tap to check off &amp; update items live · No account needed" />
   <meta property="og:image" content="__OG_IMAGE_URL__" />
-  <title>SetAndZip — Shared List</title>
+  <title>DonePacking — Shared List</title>
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -162,7 +162,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <span dir="ltr" class="inline-flex items-center gap-2 shrink-0">
           <img src="/icons/icon.svg" alt="" class="w-6 h-6 rounded-md shrink-0" />
-          <span class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">SetAndZip<span class="text-[#B8522E]">.</span></span>
+          <span class="nordic-serif text-xl font-bold tracking-tight text-[var(--text-primary)]">DonePacking<span class="text-[#B8522E]">.</span></span>
         </span>
         <span id="shared-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-hairline)] truncate"></span>
       </div>
@@ -260,7 +260,7 @@
         sharedBadge: 'רשימה משותפת',
         tobuyBadge: 'רשימת קניות משותפת',
         errTitle: 'הקישור אינו פעיל או שפג תוקפו',
-        errDesc: 'בקשו מבעל הטיול לשלוח קישור חדש מעמוד השיתוף ב-SetAndZip.',
+        errDesc: 'בקשו מבעל הטיול לשלוח קישור חדש מעמוד השיתוף ב-DonePacking.',
         errTempTitle: 'לא ניתן לטעון את הרשימה כרגע',
         errTempDesc: 'אירעה שגיאה זמנית. לחצו על כפתור הרענון למעלה כדי לנסות שוב.',
         liveEditHint: 'ללא צורך בהתחברות — כל סימון נשמר ומסונכרן מיידית',
@@ -291,7 +291,7 @@
         sharedBadge: 'Общий список',
         tobuyBadge: 'Список покупок',
         errTitle: 'Ссылка недействительна или устарела',
-        errDesc: 'Попросите владельца поездки отправить новую ссылку из SetAndZip.',
+        errDesc: 'Попросите владельца поездки отправить новую ссылку из DonePacking.',
         errTempTitle: 'Не удалось загрузить список',
         errTempDesc: 'Временная ошибка. Нажмите кнопку обновления сверху, чтобы попробовать снова.',
         liveEditHint: 'Вход не нужен — отметки сразу синхронизируются',
@@ -322,7 +322,7 @@
         sharedBadge: 'Shared List',
         tobuyBadge: 'Shared Shopping List',
         errTitle: 'This share link has expired or been revoked',
-        errDesc: 'Ask the trip owner to share a fresh link from SetAndZip.',
+        errDesc: 'Ask the trip owner to share a fresh link from DonePacking.',
         errTempTitle: 'Could not load this list right now',
         errTempDesc: 'Something went wrong temporarily. Tap the refresh button above to try again.',
         liveEditHint: 'No login needed — changes sync live automatically',
@@ -353,7 +353,7 @@
         sharedBadge: 'Liste partagée',
         tobuyBadge: 'Liste d’achats partagée',
         errTitle: 'Ce lien de partage a expiré ou été révoqué',
-        errDesc: 'Demandez au propriétaire du voyage d’envoyer un nouveau lien depuis SetAndZip.',
+        errDesc: 'Demandez au propriétaire du voyage d’envoyer un nouveau lien depuis DonePacking.',
         errTempTitle: 'Impossible de charger cette liste',
         errTempDesc: 'Erreur temporaire. Touchez le bouton d’actualisation ci-dessus pour réessayer.',
         liveEditHint: 'Sans inscription — chaque coche est synchronisée en direct',
@@ -384,7 +384,7 @@
         sharedBadge: 'Lista compartida',
         tobuyBadge: 'Lista de compras compartida',
         errTitle: 'Este enlace ha caducado o fue revocado',
-        errDesc: 'Pide al propietario del viaje que envíe un nuevo enlace desde SetAndZip.',
+        errDesc: 'Pide al propietario del viaje que envíe un nuevo enlace desde DonePacking.',
         errTempTitle: 'No se pudo cargar la lista',
         errTempDesc: 'Ocurrió un error temporal. Pulsa el botón de actualizar arriba para reintentar.',
         liveEditHint: 'Sin registro — los cambios se sincronizan al instante',
@@ -674,7 +674,7 @@
     function renderSharedView() {
       if (!sharedData) return;
       const isToBuy = sharedData.scope_type === 'tobuy';
-      document.title = `${sharedData.label || sharedData.trip_title} — SetAndZip`;
+      document.title = `${sharedData.label || sharedData.trip_title} — DonePacking`;
       document.getElementById('shared-mode-badge').textContent = isToBuy ? gt('tobuyBadge') : gt('sharedBadge');
       document.getElementById('shared-subtitle').textContent = sharedData.destination
         ? `${sharedData.trip_title} · ${sharedData.destination}`

@@ -1,8 +1,8 @@
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:///./test_setandzip.db"
+os.environ["DATABASE_URL"] = "sqlite:///./test_donepacking.db"
 os.environ["JWT_SECRET"] = "test-secret-key-at-least-32-characters-long"
-os.environ["ADMIN_EMAIL"] = "admin@setandzip.dev"
+os.environ["ADMIN_EMAIL"] = "admin@donepacking.app"
 os.environ["ADMIN_PASSWORD"] = "TestAdminPass123!"
 os.environ["ADMIN_PORTAL_SLUG"] = "ops-secret99x"
 os.environ["ALLOW_PUBLIC_SIGNUP"] = "false"
@@ -58,7 +58,7 @@ def test_full_multi_user_and_master_list_workflow():
         # 3. Admin login succeeds and receives secret admin_portal_path
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
         assert login.json()["role"] == "admin"
@@ -340,7 +340,7 @@ def test_family_packing_partial_qty_and_next_time_note():
     with TestClient(app) as client:
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
 
@@ -430,7 +430,7 @@ def test_scoped_no_login_guest_share_links():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         trip = client.post("/api/trips", json={"title": "Family Ski Trip", "seed_defaults": False}).json()
@@ -519,11 +519,11 @@ def test_scoped_no_login_guest_share_links():
             s_res = guest.get(f"/api/shared/{seeded_link['token']}")
             assert s_res.status_code == 200
             assert len(s_res.json()["preset_translations"]) > 0
-            # Verify /s/{token} HTML serves generic privacy-masked SetAndZip OG tags without leaking trip title
+            # Verify /s/{token} HTML serves generic privacy-masked DonePacking OG tags without leaking trip title
             html_res = guest.get(f"/s/{seeded_link['token']}")
             assert html_res.status_code == 200
-            assert 'og:site_name" content="SetAndZip"' in html_res.text
-            assert 'og:title" content="SetAndZip — Shared Packing List"' in html_res.text
+            assert 'og:site_name" content="DonePacking"' in html_res.text
+            assert 'og:title" content="DonePacking — Shared Packing List"' in html_res.text
             assert "/icons/icon-512.png" in html_res.text
             assert "Seeded Preset Trip" not in html_res.text
 
@@ -532,7 +532,7 @@ def test_custom_categories_workflow():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         # Save custom category in user preferences
@@ -570,7 +570,7 @@ def test_preset_library_and_bulk_add_items():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         # Pre-defined library returns grouped lists without private classic_* keys
@@ -657,7 +657,7 @@ def test_public_self_registration_localized_workspace(monkeypatch):
             reg = client.post(
                 "/api/auth/register",
                 json={
-                    "email": "sofia@setandzip.com",
+                    "email": "sofia@donepacking.app",
                     "password": "StrongPassword123!",
                     "display_name": "Sofía",
                     "lang": "es",
@@ -681,7 +681,7 @@ def test_public_self_registration_localized_workspace(monkeypatch):
             dup = client.post(
                 "/api/auth/register",
                 json={
-                    "email": "sofia@setandzip.com",
+                    "email": "sofia@donepacking.app",
                     "password": "StrongPassword123!",
                     "display_name": "Sofía 2",
                     "lang": "es",
@@ -697,7 +697,7 @@ def test_optional_named_bags_lifecycle():
     with TestClient(app) as client:
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
         trips = client.get("/api/trips").json()
@@ -759,7 +759,7 @@ def test_scale_quantities_and_everyday_mini_templates():
     with TestClient(app) as client:
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
 
@@ -843,7 +843,7 @@ def test_food_drinks_category_and_remove_skipped_items():
     with TestClient(app) as client:
         login = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert login.status_code == 200
 
@@ -930,14 +930,14 @@ def test_login_rate_limit_and_reset():
         for _ in range(8):
             res = client.post(
                 "/api/auth/login",
-                json={"email": "admin@setandzip.dev", "password": "WrongPassword999!"},
+                json={"email": "admin@donepacking.app", "password": "WrongPassword999!"},
             )
             assert res.status_code == 401
 
         # 9th attempt for same email is blocked with 429
         blocked = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert blocked.status_code == 429
 
@@ -945,7 +945,7 @@ def test_login_rate_limit_and_reset():
         _LOGIN_RATE_BUCKETS.clear()
         ok = client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         )
         assert ok.status_code == 200
 
@@ -955,12 +955,12 @@ def test_session_revocation_change_password_and_logout_all():
         # Admin creates a regular user so we don't mutate the admin password
         assert client_a.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
         created = client_a.post(
             "/api/internal/ops-secret99x/users",
             json={
-                "email": "revoker@setandzip.dev",
+                "email": "revoker@donepacking.app",
                 "password": "OldPassword123!",
                 "display_name": "Revoker",
                 "role": "user",
@@ -969,14 +969,14 @@ def test_session_revocation_change_password_and_logout_all():
         assert created.status_code == 201
         client_a.post("/api/auth/logout")
 
-        # Both devices sign in as revoker@setandzip.dev
+        # Both devices sign in as revoker@donepacking.app
         assert client_a.post(
             "/api/auth/login",
-            json={"email": "revoker@setandzip.dev", "password": "OldPassword123!"},
+            json={"email": "revoker@donepacking.app", "password": "OldPassword123!"},
         ).status_code == 200
         assert client_b.post(
             "/api/auth/login",
-            json={"email": "revoker@setandzip.dev", "password": "OldPassword123!"},
+            json={"email": "revoker@donepacking.app", "password": "OldPassword123!"},
         ).status_code == 200
         assert client_a.get("/api/trips").status_code == 200
         assert client_b.get("/api/trips").status_code == 200
@@ -1005,7 +1005,7 @@ def test_skip_nudge_survives_remove_skipped_and_trip_delete():
     with TestClient(app) as client:
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
 
         # Trip 1: skip "Heavy ski boots", then remove_skipped
@@ -1048,9 +1048,9 @@ def test_health_gating_in_prod_and_startup_secret_guard(monkeypatch):
 
     prod_settings = Settings(
         app_env="prod",
-        database_url="sqlite:///./test_setandzip.db",
+        database_url="sqlite:///./test_donepacking.db",
         jwt_secret="prod-super-strong-secret-key-at-least-32-chars",
-        admin_email="admin@setandzip.dev",
+        admin_email="admin@donepacking.app",
         admin_password="ProdStrongPassword123!",
         admin_portal_slug="ops-secret99x",
     )
@@ -1068,7 +1068,7 @@ def test_health_gating_in_prod_and_startup_secret_guard(monkeypatch):
         monkeypatch.undo()
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
         monkeypatch.setattr(main_mod, "get_settings", lambda: prod_settings)
         # Need same jwt_secret for cookie check: use the active secret
@@ -1097,7 +1097,7 @@ def test_user_data_export_and_self_delete_account():
         # Log in as sole active admin -> self-delete must be blocked
         assert client.post(
             "/api/auth/login",
-            json={"email": "admin@setandzip.dev", "password": "TestAdminPass123!"},
+            json={"email": "admin@donepacking.app", "password": "TestAdminPass123!"},
         ).status_code == 200
         sole_del = client.request(
             "DELETE",
@@ -1111,7 +1111,7 @@ def test_user_data_export_and_self_delete_account():
         assert client.post(
             "/api/internal/ops-secret99x/users",
             json={
-                "email": "privacy@setandzip.dev",
+                "email": "privacy@donepacking.app",
                 "password": "PrivacyUser123!",
                 "display_name": "Privacy User",
                 "role": "user",
@@ -1121,7 +1121,7 @@ def test_user_data_export_and_self_delete_account():
 
         assert client.post(
             "/api/auth/login",
-            json={"email": "privacy@setandzip.dev", "password": "PrivacyUser123!"},
+            json={"email": "privacy@donepacking.app", "password": "PrivacyUser123!"},
         ).status_code == 200
 
         trip = client.post("/api/trips", json={"title": "Athens Family", "seed_defaults": False}).json()
@@ -1144,7 +1144,7 @@ def test_user_data_export_and_self_delete_account():
         assert exp.status_code == 200
         assert "attachment" in exp.headers.get("content-disposition", "")
         data = exp.json()
-        assert data["user"]["email"] == "privacy@setandzip.dev"
+        assert data["user"]["email"] == "privacy@donepacking.app"
         assert any(tr["title"] == "Athens Family" for tr in data["trips"])
         athens = next(tr for tr in data["trips"] if tr["title"] == "Athens Family")
         assert any(it["text"] == "Sunscreen SPF50" for it in athens["items"])
@@ -1169,7 +1169,7 @@ def test_user_data_export_and_self_delete_account():
         assert client.get(f"/api/shared/{share['token']}").status_code == 404
         assert client.post(
             "/api/auth/login",
-            json={"email": "privacy@setandzip.dev", "password": "PrivacyUser123!"},
+            json={"email": "privacy@donepacking.app", "password": "PrivacyUser123!"},
         ).status_code == 401
 
 

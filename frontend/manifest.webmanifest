@@ -1,12 +1,12 @@
 {
-  "name": "SetAndZip — Family & Travel Packing Lists",
-  "short_name": "SetAndZip",
-  "description": "Calm family & travel packing checklists with multi-person lists, pre-trip shopping, hotel room checks, and live no-login share links.",
+  "name": "DonePacking — Family & Travel Packing Lists",
+  "short_name": "DonePacking",
+  "description": "Calm family & travel packing checklists with multi-person lists, pre-trip shopping, departure checks, and live no-login share links.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FAF8F4",
-  "theme_color": "#B8522E",
+  "theme_color": "#2F5D46",
   "icons": [
     {
       "src": "/icons/icon.svg",

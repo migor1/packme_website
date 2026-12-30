@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hmac
 import json
+import mimetypes
 from pathlib import Path
 import secrets
 import time
@@ -201,7 +202,7 @@ async def lifespan(_app: FastAPI):
 _initial_settings = get_settings()
 _expose_docs = _initial_settings.app_env.lower() in ("local", "development", "test")
 app = FastAPI(
-    title="SetAndZip Packing Checklist API",
+    title="DonePacking Packing Checklist API",
     version="2.2.0",
     lifespan=lifespan,
     docs_url="/docs" if _expose_docs else None,
@@ -498,7 +499,7 @@ def health_check(
     settings = get_settings()
     payload: dict = {
         "status": "ok",
-        "service": "setandzip-api",
+        "service": "donepacking-api",
         "db_connected": True,
     }
     if settings.app_env.lower() in ("local", "development", "test") or (user is not None and user.role == "admin"):
@@ -526,11 +527,20 @@ def auth_me(user: User | None = Depends(get_optional_user)):
         if (user is not None and user.role == "admin")
         else None
     )
+    media_dir = _frontend_dir / "media"
+    video_url = settings.intro_video_url.strip() or (
+        "/media/donepacking-tour.mp4" if (media_dir / "donepacking-tour.mp4").exists() else None
+    )
+    poster_url = settings.intro_video_poster_url.strip() or (
+        "/media/donepacking-tour-poster.jpg" if (media_dir / "donepacking-tour-poster.jpg").exists() else None
+    )
     return AuthStatusResponse(
         authenticated=user is not None,
         allow_public_signup=settings.allow_public_signup,
         user=UserResponse.model_validate(user) if user else None,
         admin_portal_path=portal_path,
+        intro_video_url=video_url,
+        intro_video_poster_url=poster_url,
     )
 
 
@@ -799,7 +809,7 @@ def export_my_data(
     return Response(
         content=json.dumps(export_payload, ensure_ascii=False, indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": 'attachment; filename="setandzip-my-data.json"'},
+        headers={"Content-Disposition": 'attachment; filename="donepacking-my-data.json"'},
     )
 
 
@@ -3276,6 +3286,11 @@ def patch_shared_item(
 # Static Frontend Fallback
 # ==============================================================================
 
+# Ensure WebVTT, MP4, & MP3 MIME types are registered across Windows/Linux platforms
+mimetypes.add_type("text/vtt", ".vtt")
+mimetypes.add_type("video/mp4", ".mp4")
+mimetypes.add_type("audio/mpeg", ".mp3")
+
 _frontend_dir = Path(__file__).resolve().parents[1] / "frontend"
 if not _frontend_dir.exists():
     _frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
@@ -3283,6 +3298,8 @@ if not _frontend_dir.exists():
 if _frontend_dir.exists():
     if (_frontend_dir / "icons").exists():
         app.mount("/icons", StaticFiles(directory=str(_frontend_dir / "icons")), name="icons")
+    if (_frontend_dir / "media").exists():
+        app.mount("/media", StaticFiles(directory=str(_frontend_dir / "media")), name="media")
 
     @app.get("/manifest.webmanifest", include_in_schema=False)
     def serve_manifest():

@@ -124,6 +124,8 @@ class AuthStatusResponse(BaseModel):
     allow_public_signup: bool
     user: UserResponse | None = None
     admin_portal_path: str | None = None
+    intro_video_url: str | None = None
+    intro_video_poster_url: str | None = None
 
 
 # --- Composable Pre-Defined Presets Schemas ---

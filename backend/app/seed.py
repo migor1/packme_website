@@ -174,11 +174,16 @@ def bootstrap_admin_user(db: Session) -> User | None:
     target_email = settings.admin_email.strip().lower()
     user_count = db.scalar(select(func.count()).select_from(User))
     if user_count and user_count > 0:
-        # Seamless brand migration: upgrade legacy default admin@packme.dev -> admin@setandzip.dev
-        if target_email == "admin@setandzip.dev":
+        # Seamless brand migration: upgrade legacy default admin emails -> admin@donepacking.app
+        if target_email == "admin@donepacking.app":
             existing_target = db.scalar(select(User).where(User.email == target_email))
             if not existing_target:
-                legacy_admin = db.scalar(select(User).where(User.email == "admin@packme.dev", User.role == "admin"))
+                legacy_admin = db.scalar(
+                    select(User).where(
+                        User.email.in_(("admin@setandzip.dev", "admin@packme.dev")),
+                        User.role == "admin",
+                    )
+                )
                 if legacy_admin:
                     legacy_admin.email = target_email
                     db.commit()

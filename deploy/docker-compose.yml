@@ -52,6 +52,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Admin}
       ADMIN_PORTAL_SLUG: ${ADMIN_PORTAL_SLUG:-ops-k9m4v2x8}
+      INTRO_VIDEO_URL: ${INTRO_VIDEO_URL:-}
+      INTRO_VIDEO_POSTER_URL: ${INTRO_VIDEO_POSTER_URL:-}
     networks:
       - internal
 

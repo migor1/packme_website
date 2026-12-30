@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setandzip-static-v18';
+const CACHE_NAME = 'donepacking-static-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Never cache API calls or non-GET requests (always hit live backend)
-  if (request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/s/')) {
+  // Never cache API calls, media videos, or non-GET requests (always hit live backend/CDN with Range support)
+  if (request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/s/') || url.pathname.startsWith('/media/')) {
     return;
   }
 

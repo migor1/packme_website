@@ -1,8 +1,8 @@
-# SetAndZip — Family & Travel Packing Checklist PWA on AWS (`il-central-1`)
+# DonePacking (`donepacking.app`) — Family & Travel Packing Checklist PWA on AWS (`il-central-1`)
 
 A multi-user, 5-language (**Hebrew RTL · English · Russian · French · Spanish**) family & travel packing checklist PWA (**To Pack / Packed ✓ / Not Needed ⊘**) backed by **FastAPI + SQLAlchemy 2.0 + Alembic + self-hosted PostgreSQL 17**, provisioned on AWS Tel Aviv (`il-central-1`) with **Terraform**, deployed via **GitHub Actions OIDC + AWS SSM (zero-SSH)**, and served over **automatic Let's Encrypt HTTPS via Caddy 2.9** (with optional Tailscale & AWS SSM port-forward fallbacks).
 
-> For full Mermaid architecture diagrams, end-to-end CI/CD & DR sequence flows, IAM least-privilege matrix, Checkov FinOps policy, cost model, and the custom-domain (`setandzip.com`) launch steps, see **[docs/AWS_INFRASTRUCTURE.md](docs/AWS_INFRASTRUCTURE.md)**.
+> For full Mermaid architecture diagrams, end-to-end CI/CD & DR sequence flows, IAM least-privilege matrix, Checkov FinOps policy, cost model, and the custom-domain (`donepacking.app`) launch steps, see **[docs/AWS_INFRASTRUCTURE.md](docs/AWS_INFRASTRUCTURE.md)**. *(Note: existing AWS `dev` infrastructure identifiers remain generic/unchanged to avoid destructive recreates.)*
 
 ---
 

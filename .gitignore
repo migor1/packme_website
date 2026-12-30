@@ -31,6 +31,11 @@ override.tf.json
 *.sqlite3
 pgdata/
 
+# Large generated demo media (hosted in shared Media S3 + CloudFront CDN)
+frontend/media/*.mp4
+frontend/media/*.mp3
+frontend/media/*.jpg
+
 # OS & IDEs
 .DS_Store
 Thumbs.db
