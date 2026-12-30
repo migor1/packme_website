@@ -4,7 +4,7 @@ sqlalchemy==2.0.38
 psycopg[binary]==3.2.4
 alembic==1.14.1
 pydantic[email]==2.10.6
-pydantic-settings==2.7.1
+pydantic-settings==2.16.4
 PyJWT==2.10.1
 argon2-cffi==23.1.0
 python-multipart==0.0.20
